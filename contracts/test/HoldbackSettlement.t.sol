@@ -6,13 +6,15 @@ import {HoldbackSettlement} from "../src/HoldbackSettlement.sol";
 import {IHoldbackSettlement as I} from "../src/IHoldbackSettlement.sol";
 import {MockToken, MockBeacon, MockMulticall} from "./Mocks.sol";
 import {IHoldbackFunding} from "../src/IHoldbackFunding.sol";
-import {Permit2} from "permit2/Permit2.sol";
+interface IPermit2Domain {
+    function DOMAIN_SEPARATOR() external view returns (bytes32);
+}
 
 contract HoldbackSettlementTest is Test {
     HoldbackSettlement s;
     MockToken token;
     MockBeacon beacon;
-    Permit2 permit2;
+    IPermit2Domain permit2;
 
     uint256 constant BUYER_PK = 0xB0;
     uint256 constant SELLER_PK = 0x5E;
@@ -41,7 +43,7 @@ contract HoldbackSettlementTest is Test {
         vm.warp(T0);
         token = new MockToken();
         beacon = new MockBeacon();
-        permit2 = new Permit2();
+        permit2 = IPermit2Domain(deployCode("out/Permit2.sol/Permit2.json"));
         s = new HoldbackSettlement(address(token), beacon, MARGIN, address(permit2));
         buyer = vm.addr(BUYER_PK);
         seller = vm.addr(SELLER_PK);

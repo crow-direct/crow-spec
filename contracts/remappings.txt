@@ -1,4 +1,4 @@
 solady/=lib/solady/src/
 forge-std/=lib/forge-std/src/
 permit2/=lib/permit2/src/
-solmate/=lib/solmate/
+solmate/=lib/permit2/lib/solmate/

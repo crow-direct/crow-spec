@@ -63,4 +63,4 @@ The runtime size of the settlement contract is 22,376 bytes, and of the funding 
 forge test
 ```
 
-The `lib/` folder holds copies of forge-std and three Solady files, with their licenses, and, for tests only, Uniswap Permit2 at commit `cc56ad0` (https://github.com/Uniswap/permit2). Two test-only changes to that copy: its `pragma solidity 0.8.17` is relaxed to `^0.8.17` so it compiles with 0.8.28, and `lib/solmate/` is a minimal stand-in for the two solmate files Permit2 imports. A deployment calls the canonical Permit2 already on chain, not this copy.
+The `lib/` folder holds copies of forge-std and three Solady files, with their licenses. Uniswap Permit2 is a git submodule at `lib/permit2`, commit `cc56ad0` (https://github.com/Uniswap/permit2), with its own dependencies; the tests compile it with its pinned solc 0.8.17 and deploy it from its build output. A deployment calls the canonical Permit2 already on chain.
