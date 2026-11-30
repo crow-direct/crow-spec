@@ -2,6 +2,12 @@
 
 The version is `v0.2` followed by a four-digit counter; each published change adds one.
 
+## v0.20011, 2026-11-30
+
+- Protocol fees (7.5.6): every service, the settlement program and any judge program, declares a protocol fee fixed at deploy; it may be 0 with no recipient. Settlement refuses terms that omit a non-zero one.
+- Judge programs (7.3): when the terms name adjudicators they also name a judge program that checks decisions; it holds no money and has no owner. Adds a `judge` field to the terms.
+- Conformance levels reordered: L0 settle, L1 revisit, L2 judge.
+
 ## v0.20010, 2026-11-30
 
 - EVM binding: funding by ERC-3009 or Permit2 through a funding adapter, each bound to one deal by the commitment ID. Permit2 lets any ERC-20 fund a deal. Authorizations anyone could submit to the token directly are refused.
