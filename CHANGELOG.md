@@ -2,6 +2,11 @@
 
 The version is `v0.2` followed by a four-digit counter; each published change adds one.
 
+## v0.20012, 2026-11-30
+
+- Judge programs become verifier programs, and the terms field `judge` becomes `verifier`: they verify decisions; adjudicators judge.
+- Two kinds (7.3): a simple verifier for deals no panel can judge, whose primary commits to no seed, and a panel-draw verifier, which also proves each panel was drawn fairly, required when a panel may judge.
+
 ## v0.20011, 2026-11-30
 
 - Protocol fees (7.5.6): every service, the settlement program and any judge program, declares a protocol fee fixed at deploy; it may be 0 with no recipient. Settlement refuses terms that omit a non-zero one.
