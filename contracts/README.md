@@ -1,15 +1,15 @@
 # Holdback settlement contracts, v0.2
 
-**State:** draft, not audited, for local chains and test networks only.
+**State:** draft, not audited, for local chains and test networks only. Not deployed anywhere.
 
-`HoldbackSettlement` is the EVM binding of [`protocol.md`](../protocol.md) v0.20007 at conformance level L2, the highest it defines. It holds a buyer's money against work a seller delivers, and pays it out by the terms both signed.
+`HoldbackSettlement` is the EVM binding of [`protocol.md`](../protocol.md) v0.20008 (its field names and event set; v0.20008 is tagged here once it merges) at conformance level L2, the highest it defines. It holds a buyer's money against work a seller delivers, and pays it out by the terms both signed.
 
 | File | What it holds |
 | --- | --- |
 | `src/IHoldbackSettlement.sol` | Every type, event, error and function, with all descriptions |
 | `src/HoldbackSettlement.sol` | The implementation, with no comments: the interface describes it |
 | `src/IHoldbackBeacon.sol` | The randomness beacon the fallback and appeal seeds come from |
-| `test/` | One test per path, and an EIP-712 encoding checked independently |
+| `test/` | One test per path, an EIP-712 encoding checked independently, and a deal rebuilt from its events |
 
 ## Against x402
 
@@ -41,13 +41,13 @@ Measured on 2026-11-30 with `forge test --gas-report`, against the mock ERC-3009
 
 | Step | Gas |
 | --- | --- |
-| Agree and fund | 190,179 |
-| Deliver | 120,021 |
-| Decide | 138,864 |
-| Buyer accepts | 110,675 |
-| Waiver | 101,367 |
+| Agree and fund | 192,055 |
+| Deliver | 120,051 |
+| Decide | 138,918 |
+| Buyer accepts | 123,355 |
+| Waiver | 101,409 |
 
-The runtime size is 17,647 bytes, against the EIP-170 limit of 24,576 bytes.
+The runtime size is 17,880 bytes, against the EIP-170 limit of 24,576 bytes.
 
 ## Run
 
