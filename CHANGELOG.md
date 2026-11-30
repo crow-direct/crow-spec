@@ -2,6 +2,11 @@
 
 The version is `v0.2` followed by a four-digit counter; each published change adds one.
 
+## v0.20006, 2026-11-30
+
+- Seed rule 1: the terms change only by a change the buyer and the seller both sign (two of two). New section 7.6: a waiver, or an atomic replacement.
+- Seller retries (proposed): a count above 1 needs a grace period; a redelivery is judged as a first delivery, under a seed fixed per attempt; the adjudicator's fee is paid once.
+
 ## v0.20005, 2026-11-30
 
 - The hold is the price plus every fee the terms name, not only the adjudicator's. New section 7.5: each fee names its amount, recipient and the ends that pay it, and returns to the buyer otherwise. Fee recipients join the parties.
