@@ -4,7 +4,7 @@ pragma solidity 0.8.28;
 import {Test, Vm} from "forge-std/Test.sol";
 import {HoldbackSettlement} from "../src/HoldbackSettlement.sol";
 import {IHoldbackSettlement as I} from "../src/IHoldbackSettlement.sol";
-import {MockToken, MockBeacon} from "./Mocks.sol";
+import {MockToken, MockBeacon, MockMulticall} from "./Mocks.sol";
 
 contract HoldbackSettlementTest is Test {
     HoldbackSettlement s;
@@ -96,6 +96,14 @@ contract HoldbackSettlementTest is Test {
     }
 
     function _offer(I.Terms memory t) internal view returns (I.Offer memory o) {
+        uint256 hold = t.price;
+        for (uint256 i; i < t.fees.length; ++i) {
+            hold += t.fees[i].amount;
+        }
+        return _offerFor(t, hold);
+    }
+
+    function _offerFor(I.Terms memory t, uint256 owed) internal view returns (I.Offer memory o) {
         bytes32 id = s.commitmentIdOf(t);
         o.terms = t;
         o.sellerSignature = _sign(SELLER_PK, id);
@@ -106,11 +114,7 @@ contract HoldbackSettlementTest is Test {
         o.acceptanceSignature = _sign(PRIMARY_PK, _hAcceptance(o.acceptance));
         o.agreement = I.Agreement(id, buyer, keccak256("agree"), T0 + 150);
         o.agreementSignature = _sign(BUYER_PK, _hAgreement(o.agreement));
-        uint256 hold = t.price;
-        for (uint256 i; i < t.fees.length; ++i) {
-            hold += t.fees[i].amount;
-        }
-        bytes32 auth = keccak256(abi.encode(token.RECEIVE_TYPEHASH(), payment, address(s), hold, 0, T0 + 200, id));
+        bytes32 auth = keccak256(abi.encode(token.RECEIVE_TYPEHASH(), payment, address(s), owed, 0, T0 + 200, id));
         (uint8 v, bytes32 r, bytes32 sg) = vm.sign(PAYMENT_PK, token.digest(auth));
         o.funding = I.Funding(0, T0 + 200, abi.encodePacked(r, sg, v));
     }
@@ -487,6 +491,115 @@ contract HoldbackSettlementTest is Test {
         assertEq(paid, PRICE + ADJ_FEE + PROTOCOL_FEE, "the events account for the whole hold");
         assertEq(stage, uint8(s.dealOf(id).stage));
         assertTrue(keyReleased);
+    }
+
+    function _variation(I.Terms memory t, I.Terms memory n)
+        internal
+        view
+        returns (I.Variation memory v, bytes memory bs, bytes memory ss)
+    {
+        v = I.Variation(s.commitmentIdOf(t), s.commitmentIdOf(n), keccak256("vary"), uint64(block.timestamp + 50));
+        bytes32 h = keccak256(
+            abi.encode(
+                keccak256("Variation(bytes32 commitmentId,bytes32 nextCommitmentId,bytes32 nonce,uint64 expiresAt)"),
+                v.commitmentId,
+                v.nextCommitmentId,
+                v.nonce,
+                v.expiresAt
+            )
+        );
+        bs = _sign(BUYER_PK, h);
+        ss = _sign(SELLER_PK, h);
+    }
+
+    function test_variationFundsOnlyTheDifference() public {
+        I.Terms memory t = _terms();
+        bytes32 oldId = _fund(t);
+        I.Terms memory n = _terms();
+        n.deliverBy = t.deliverBy + 1000;
+        n.judgeBy = t.judgeBy + 1000;
+        n.fallbackBy = t.fallbackBy + 1000;
+        n.price = PRICE + 200;
+        n.nonce = keccak256("varied terms");
+        (I.Variation memory v, bytes memory bs, bytes memory ss) = _variation(t, n);
+        bytes32 newId = s.vary(t, v, bs, ss, _offerFor(n, 200));
+        assertEq(uint8(s.dealOf(oldId).stage), uint8(I.Stage.Varied));
+        assertEq(uint8(s.dealOf(newId).stage), uint8(I.Stage.Held));
+        assertEq(token.balanceOf(address(s)), PRICE + 200 + ADJ_FEE + PROTOCOL_FEE);
+        assertEq(token.balanceOf(payment), 1_000_000 - PRICE - 200 - ADJ_FEE - PROTOCOL_FEE);
+        vm.warp(t.deliverBy + 10);
+        _deliver(n, 1);
+        _decide(n, _decision(n, 0, 0));
+        assertEq(token.balanceOf(payout), PRICE + 200);
+        _assertEmpty();
+    }
+
+    function test_variationRefundsASmallerHold() public {
+        I.Terms memory t = _terms();
+        _fund(t);
+        I.Terms memory n = _terms();
+        n.price = PRICE - 300;
+        n.nonce = keccak256("cheaper terms");
+        (I.Variation memory v, bytes memory bs, bytes memory ss) = _variation(t, n);
+        s.vary(t, v, bs, ss, _offerFor(n, 0));
+        assertEq(token.balanceOf(payment), 1_000_000 - (PRICE - 300) - ADJ_FEE - PROTOCOL_FEE);
+        assertEq(token.balanceOf(address(s)), PRICE - 300 + ADJ_FEE + PROTOCOL_FEE);
+    }
+
+    function test_variationNeedsBothAndNoDelivery() public {
+        I.Terms memory t = _terms();
+        _fund(t);
+        I.Terms memory n = _terms();
+        n.nonce = keccak256("other terms");
+        (I.Variation memory v, bytes memory bs,) = _variation(t, n);
+        I.Offer memory o = _offerFor(n, 0);
+        vm.expectRevert(I.BadSignature.selector);
+        s.vary(t, v, bs, bs, o);
+        _deliver(t, 1);
+        (I.Variation memory v2, bytes memory bs2, bytes memory ss2) = _variation(t, n);
+        vm.expectRevert(abi.encodeWithSelector(I.WrongStage.selector, I.Stage.Delivered));
+        s.vary(t, v2, bs2, ss2, o);
+    }
+
+    function test_lateWorkSettlesWithItsKey() public {
+        I.Terms memory t = _terms();
+        bytes32 id = _fund(t);
+        vm.warp(t.deliverBy + 60);
+        I.Delivery memory dv = _delivery(id, 1);
+        bytes32 dh = s.deliveryHashOf(dv);
+        bytes memory ds = _sign(SELLER_PK, dh);
+        I.Payout[] memory p = new I.Payout[](2);
+        p[0] = I.Payout(payout, 900);
+        p[1] = I.Payout(payment, 100);
+        I.Settlement memory m = I.Settlement(id, dh, p, true, keccak256("late"), uint64(block.timestamp + 50));
+        bytes memory bs = _sign(BUYER_PK, _hSettlement(m));
+        bytes memory ss = _sign(SELLER_PK, _hSettlement(m));
+        vm.expectRevert(I.BadSignature.selector);
+        s.settleLate(t, m, bs, ss, dv, bs, KEY);
+        s.settleLate(t, m, bs, ss, dv, ds, KEY);
+        assertEq(uint8(s.dealOf(id).stage), uint8(I.Stage.Settled));
+        assertEq(token.balanceOf(payout), 900);
+        _assertEmpty();
+    }
+
+    function test_deliverAndDecideInOneTransaction() public {
+        I.Terms memory t = _terms();
+        bytes32 id = _fund(t);
+        I.Delivery memory dv = _delivery(id, 1);
+        bytes32 dh = s.deliveryHashOf(dv);
+        bytes memory ds = _sign(SELLER_PK, dh);
+        I.Decision memory m = _decision(t, 0, 0);
+        m.attempt = 1;
+        m.deliveryHash = dh;
+        m.seed = keccak256(abi.encodePacked(S2));
+        bytes memory ms = _sign(PRIMARY_PK, _hDecision(m));
+        bytes[] memory calls = new bytes[](2);
+        calls[0] = abi.encodeCall(s.deliver, (t, dv, ds));
+        calls[1] = abi.encodeCall(s.decide, (t, m, ms));
+        new MockMulticall().aggregate(address(s), calls);
+        assertEq(uint8(s.dealOf(id).stage), uint8(I.Stage.Released));
+        assertEq(token.balanceOf(payout), PRICE);
+        _assertEmpty();
     }
 
     function test_ignoresANonCriticalExtension() public {

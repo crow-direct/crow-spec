@@ -20,6 +20,8 @@ import {IHoldbackBeacon} from "./IHoldbackBeacon.sol";
 ///      - **Field names.** Every struct field and every EIP-712 type string uses `protocol.md` section 13's names.
 ///      - **Events.** One event per state change, as `protocol.md` 6.10 lists, with the commitment ID as the first
 ///        indexed topic. Folding a deal's events with its terms gives its stage, payments and released key.
+///      - **Steps compose.** No function reads the caller, so any multicall contract can bundle steps into one
+///        transaction, such as a delivery and its decision, or funding and a delivery.
 ///      - **Enums in typed data.** The role, outcome and default outcome are `uint8` codes, listed below.
 ///      - **Ends of a deal**, as bits of `Fee.paidAt`: 1 accept, 2 reject, 4 buyer's accept before any decision,
 ///        8 reclaim, 16 default outcome, 32 waiver.
@@ -27,8 +29,8 @@ interface IHoldbackSettlement {
     /// @notice Where a deal stands.
     /// @dev `None`: not funded. `Held`: funded, waiting for a delivery. `Delivered`: waiting for the primary
     ///      adjudicator, the buyer, or a timeout. `FallbackJudging`: the fallback adjudicator's turn. `Escalated`: the
-    ///      appeal adjudicator's turn. `Rejected`: a reject holds the price for the grace period. `Released`, `Refunded`
-    ///      and `Settled` are final.
+    ///      appeal adjudicator's turn. `Rejected`: a reject holds the price for the grace period. `Released`, `Refunded`,
+    ///      `Settled` and `Varied` are final; `Varied` means the hold moved to new terms.
     enum Stage {
         None,
         Held,
@@ -38,7 +40,8 @@ interface IHoldbackSettlement {
         Rejected,
         Released,
         Refunded,
-        Settled
+        Settled,
+        Varied
     }
 
     /// @notice A fee beside the price (`protocol.md` 7.5).
@@ -158,9 +161,10 @@ interface IHoldbackSettlement {
         uint64 expiresAt;
     }
 
-    /// @notice The buyer's payment account's ERC-3009 `ReceiveWithAuthorization` for the hold.
-    /// @dev The authorization's `from` is the terms' `buyerPayment`, its `to` this contract, its `value` the price
-    ///      plus every fee, and its nonce the commitment ID.
+    /// @notice The buyer's payment account's ERC-3009 `ReceiveWithAuthorization` for the amount owed.
+    /// @dev The authorization's `from` is the terms' `buyerPayment`, its `to` this contract, its nonce the commitment
+    ///      ID, and its `value` the amount owed: the price plus every fee, or for a variation only the amount by which
+    ///      the new hold exceeds the old. Ignored when nothing is owed.
     /// @param validAfter The authorization's start.
     /// @param validBefore The authorization's end.
     /// @param signature The payment account's signature, checked by the token.
@@ -328,6 +332,18 @@ interface IHoldbackSettlement {
         uint64 expiresAt;
     }
 
+    /// @notice A variation both parties sign: the deal's hold moves to new terms (`protocol.md` 7.6).
+    /// @param commitmentId The deal varied, which must be in `Held`.
+    /// @param nextCommitmentId The new terms' commitment ID.
+    /// @param nonce Unique per variation.
+    /// @param expiresAt Must be applied before this time.
+    struct Variation {
+        bytes32 commitmentId;
+        bytes32 nextCommitmentId;
+        bytes32 nonce;
+        uint64 expiresAt;
+    }
+
     /// @notice The record stored for each funded deal.
     /// @param stage Where the deal stands.
     /// @param attempt The number of deliveries posted.
@@ -368,6 +384,8 @@ interface IHoldbackSettlement {
     event KeyReleased(bytes32 indexed commitmentId, bytes buyerKey);
     /// @notice Tokens left the hold.
     event Paid(bytes32 indexed commitmentId, address indexed to, uint256 amount);
+    /// @notice A deal's hold moved to new terms.
+    event Varied(bytes32 indexed commitmentId, bytes32 indexed nextCommitmentId);
     /// @notice A deal reached a final stage.
     event Closed(bytes32 indexed commitmentId, Stage stage);
 
@@ -450,6 +468,46 @@ interface IHoldbackSettlement {
         bytes calldata sellerSignature,
         bytes calldata buyerKey
     ) external;
+
+    /// @notice Applies a waiver both parties signed that names late work: a delivery the seller signed but did not post.
+    /// @dev Only in `Held`. Checks the seller's signature over the delivery, records it as attempt 1, then applies the
+    ///      waiver as `settle` does; a released key must be the one that delivery committed. A reclaim may race it after
+    ///      `deliverBy`, and the first step applied wins.
+    /// @param terms The terms.
+    /// @param settlement The waiver, whose `deliveryHash` is the late delivery's hash.
+    /// @param buyerSignature The buyer's signature over the waiver.
+    /// @param sellerSignature The seller's signature over the same waiver.
+    /// @param delivery The late delivery.
+    /// @param deliverySignature The seller's signature over the delivery.
+    /// @param buyerKey The buyer's sealed key when the waiver releases it; empty otherwise.
+    function settleLate(
+        Terms calldata terms,
+        Settlement calldata settlement,
+        bytes calldata buyerSignature,
+        bytes calldata sellerSignature,
+        Delivery calldata delivery,
+        bytes calldata deliverySignature,
+        bytes calldata buyerKey
+    ) external;
+
+    /// @notice Varies a deal: moves its hold to new terms between the same buyer and seller, with the same payment
+    ///         account, without the money leaving the contract.
+    /// @dev Only in `Held`, before any delivery. The old deal closes as `Varied` and pays no fee. The new deal is
+    ///      funded as `agreeAndFund` funds it, except that only the amount by which its hold exceeds the old hold is
+    ///      pulled, and a smaller hold returns the difference to the buyer's payment account.
+    /// @param terms The old terms.
+    /// @param variation The variation both parties signed.
+    /// @param buyerSignature The buyer's signature over the variation.
+    /// @param sellerSignature The seller's signature over the variation.
+    /// @param next The new deal's offer.
+    /// @return commitmentId The new deal's ID.
+    function vary(
+        Terms calldata terms,
+        Variation calldata variation,
+        bytes calldata buyerSignature,
+        bytes calldata sellerSignature,
+        Offer calldata next
+    ) external returns (bytes32 commitmentId);
 
     /// @notice Replaces a deal: applies a waiver of the old deal and funds new terms between the same buyer and
     ///         seller, in one transaction. Either both happen or neither does.

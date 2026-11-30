@@ -61,3 +61,16 @@ contract MockBeacon is IHoldbackBeacon {
         return keccak256(abi.encode("value", round));
     }
 }
+
+contract MockMulticall {
+    function aggregate(address target, bytes[] calldata calls) external {
+        for (uint256 i; i < calls.length; ++i) {
+            (bool ok, bytes memory ret) = target.call(calls[i]);
+            if (!ok) {
+                assembly {
+                    revert(add(ret, 32), mload(ret))
+                }
+            }
+        }
+    }
+}

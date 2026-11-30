@@ -92,6 +92,8 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
             PAYOUT_T
         )
     );
+    bytes32 internal constant VARIATION_TYPEHASH =
+        keccak256("Variation(bytes32 commitmentId,bytes32 nextCommitmentId,bytes32 nonce,uint64 expiresAt)");
     bytes32 internal constant VERSION_HASH = keccak256("0.2");
 
     address public immutable TOKEN;
@@ -109,7 +111,7 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
     }
 
     function agreeAndFund(Offer calldata offer) external returns (bytes32) {
-        return _agreeAndFund(offer);
+        return _agreeAndFund(offer, 0);
     }
 
     function deliver(Terms calldata t, Delivery calldata dv, bytes calldata sellerSignature) external {
@@ -255,7 +257,54 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
     ) external returns (bytes32) {
         if (m.releaseKey || next.terms.buyer != t.buyer || next.terms.seller != t.seller) revert BadMessage();
         _settle(t, m, buyerSignature, sellerSignature, "");
-        return _agreeAndFund(next);
+        return _agreeAndFund(next, 0);
+    }
+
+    function settleLate(
+        Terms calldata t,
+        Settlement calldata m,
+        bytes calldata buyerSignature,
+        bytes calldata sellerSignature,
+        Delivery calldata dv,
+        bytes calldata deliverySignature,
+        bytes calldata buyerKey
+    ) external {
+        bytes32 id = _id(t);
+        Deal storage d = _deals[id];
+        if (d.stage != Stage.Held) revert WrongStage(d.stage);
+        if (dv.commitmentId != id || dv.attempt != 1 || dv.buyerSealedKeyHash == bytes32(0)) revert BadMessage();
+        bytes32 deliveryHash = _hashDelivery(dv);
+        _requireSigned(t.seller, deliveryHash, deliverySignature);
+        d.attempt = 1;
+        d.deliveryHash = deliveryHash;
+        d.sealedKeyHash = dv.buyerSealedKeyHash;
+        emit Delivered(id, 1, deliveryHash);
+        _settle(t, m, buyerSignature, sellerSignature, buyerKey);
+    }
+
+    function vary(
+        Terms calldata t,
+        Variation calldata v,
+        bytes calldata buyerSignature,
+        bytes calldata sellerSignature,
+        Offer calldata next
+    ) external returns (bytes32) {
+        bytes32 id = _id(t);
+        Deal storage d = _deals[id];
+        if (d.stage != Stage.Held) revert WrongStage(d.stage);
+        Terms calldata n = next.terms;
+        if (
+            v.commitmentId != id || v.nextCommitmentId != _id(n) || n.buyer != t.buyer || n.seller != t.seller
+                || n.buyerPayment != t.buyerPayment
+        ) revert BadMessage();
+        if (block.timestamp >= v.expiresAt) revert Expired();
+        bytes32 h = keccak256(abi.encode(VARIATION_TYPEHASH, v.commitmentId, v.nextCommitmentId, v.nonce, v.expiresAt));
+        _requireSigned(t.buyer, h, buyerSignature);
+        _requireSigned(t.seller, h, sellerSignature);
+        d.feesSettled = true;
+        _close(id, d, Stage.Varied);
+        emit Varied(id, v.nextCommitmentId);
+        return _agreeAndFund(next, t.price + _feeTotal(t));
     }
 
     function reclaim(Terms calldata t) external {
@@ -329,7 +378,7 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
         return _hashTypedData(structHash);
     }
 
-    function _agreeAndFund(Offer calldata o) internal returns (bytes32 id) {
+    function _agreeAndFund(Offer calldata o, uint256 carried) internal returns (bytes32 id) {
         Terms calldata t = o.terms;
         id = _id(t);
         Deal storage d = _deals[id];
@@ -356,10 +405,18 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
         d.stage = Stage.Held;
         uint256 hold = t.price + _feeTotal(t);
         emit Funded(id, t.buyer, t.seller, hold);
-        if (hold > 0) {
+        if (hold > carried) {
             IERC3009(TOKEN).receiveWithAuthorization(
-                t.buyerPayment, address(this), hold, o.funding.validAfter, o.funding.validBefore, id, o.funding.signature
+                t.buyerPayment,
+                address(this),
+                hold - carried,
+                o.funding.validAfter,
+                o.funding.validBefore,
+                id,
+                o.funding.signature
             );
+        } else {
+            _pay(id, t.buyerPayment, carried - hold);
         }
     }
 

@@ -2,7 +2,7 @@
 
 **State:** draft, not audited, for local chains and test networks only. Not deployed anywhere.
 
-`HoldbackSettlement` is the EVM binding of [`protocol.md`](../protocol.md) v0.20008 (its field names and event set; v0.20008 is tagged here once it merges) at conformance level L2, the highest it defines. It holds a buyer's money against work a seller delivers, and pays it out by the terms both signed.
+`HoldbackSettlement` is the EVM binding of [`protocol.md`](../protocol.md) v0.20009 (field names, events, variation and late work; each version is tagged here once it merges) at conformance level L2, the highest it defines. It holds a buyer's money against work a seller delivers, and pays it out by the terms both signed.
 
 | File | What it holds |
 | --- | --- |
@@ -32,6 +32,8 @@ This contract is for work worth checking. An x402 client already knows its one s
 - **Nothing stored before funding.** Every call carries the terms, and the contract re-hashes them to the commitment ID. A deal's stored record is seven fields in four storage words.
 - **Custody in the contract.** The hold is plain token balance: no external escrow and no expiry margin. Every stage has an exit anyone can trigger.
 - **Fees as data.** Each fee names its recipient and the ends that pay it. The adjudicator's fee follows fixed rules and is settled once, at the first accept or reject.
+- **Changes by both parties.** A waiver splits the price as both agree, also for late work the seller signed but never posted. A variation moves the hold to new terms without the money leaving the contract, so only a difference is funded or refunded.
+- **Steps compose.** No function reads the caller, so a multicall contract can bundle steps, such as a delivery and its decision, into one transaction.
 - **Retries without new machinery.** A retry is a delivery with the next attempt number. The primary commits to a hash chain of seeds, one per attempt.
 - **Signatures.** EIP-712 under domain `Holdback`, version `0.2`. ECDSA for keys, ERC-1271 for contracts.
 
@@ -41,13 +43,15 @@ Measured on 2026-11-30 with `forge test --gas-report`, against the mock ERC-3009
 
 | Step | Gas |
 | --- | --- |
-| Agree and fund | 192,055 |
-| Deliver | 120,051 |
-| Decide | 138,918 |
-| Buyer accepts | 123,355 |
-| Waiver | 101,409 |
+| Agree and fund | 192,104 |
+| Deliver | 120,107 |
+| Decide | 138,985 |
+| Buyer accepts | 123,414 |
+| Waiver | 101,458 |
+| Late-work waiver | 145,806 |
+| Variation | 153,924 |
 
-The runtime size is 17,880 bytes, against the EIP-170 limit of 24,576 bytes.
+The runtime size is 22,142 bytes, against the EIP-170 limit of 24,576 bytes.
 
 ## Run
 
