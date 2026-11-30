@@ -2,6 +2,10 @@
 
 The version is `v0.2` followed by a four-digit counter; each published change adds one.
 
+## v0.20005, 2026-11-30
+
+- The hold is the price plus every fee the terms name, not only the adjudicator's. New section 7.5: each fee names its amount, recipient and the ends that pay it, and returns to the buyer otherwise. Fee recipients join the parties.
+
 ## v0.20004, 2026-11-30
 
 - `protocol.md` stands alone: it cites only external standards and defines its own terms.
