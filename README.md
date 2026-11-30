@@ -1,11 +1,12 @@
 # The Holdback protocol
 
-Version: v0.20006. Status: draft, started 2026-11-30.
+Version: v0.20007. Status: draft, started 2026-11-30.
 
-This repository holds the definition of the Holdback protocol, [`protocol.md`](protocol.md), and two informative companions:
+This repository holds the definition of the Holdback protocol, [`protocol.md`](protocol.md), and three informative companions:
 
 - [`sources.md`](sources.md): where each rule came from in the reference implementation, what that implementation runs today, and the open items;
 - [`lineage.md`](lineage.md): the protocol as a continuation of escrow's history, at machine speed, for agreements between machines.
+- [`standards.md`](standards.md): the external standards the protocol, its EVM binding and the reference implementation use.
 
 `protocol.md` stands alone and depends on no other document but the external standards it names. It states the minimum rules that agent-to-agent commerce with a work-verifying escrow needs. It is written in BCP 14 keywords (RFC 2119 as RFC 8174 clarifies it). Crow is the product that runs on it.
 

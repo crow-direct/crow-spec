@@ -2,6 +2,26 @@
 
 The version is `v0.2` followed by a four-digit counter; each published change adds one.
 
+## v0.20007, 2026-11-30
+
+- Section 13 lists every signed message's fields, independent of any platform.
+- Section 12 adds conformance levels: L0 settle, L1 judge, L2 revisit.
+- Section 6 adds a robustness rule (ignore unknown fields when reading, refuse them when signing) and an extension rule (critical extensions are refused when unknown).
+- One version number: the signing domain carries `v0.2`'s number, `0.2`.
+- The document leaves draft only when two independent implementations interoperate.
+- `sources.md` adds a note on interoperation with x402.
+- Section 8.2: the work's encryption must be authenticated encryption secure by current industry standard, and each key's sealing scheme likewise; the binding names both and each delivery records them. The EVM binding names AES-256-GCM and the NaCl box.
+- New `standards.md`: the external standards the core names, those the EVM binding names, and the reference implementation's choices.
+
+- Seed rule 5 splits in two: rule 5, work is committed before it is judged; rule 6, the key must work. Later rules move up by one, to eleven.
+- Section 8: the key must work. The buyer's sealed key is a deterministic function of the content key, committed in the signed delivery; before it accepts, the deciding adjudicator establishes, by opening the work or by a proof its policy accepts, that the key opens the work and matches the commitment; settlement releases only the committed key.
+- Section 7.4: the buyer and the seller may together split the price as they agree; the fee column covers every fee, with the adjudicator's as one case.
+- Adjudication is optional: the terms may name no adjudicator, or leave the fallback or appeal adjudicator unnamed. The default outcome becomes a term: the price to the buyer or to the seller, a refund if the terms are silent. The buyer may accept a delivery before any decision.
+- Time is counted in the binding's unit: the escalation window must be above zero, and its smallest useful length is the platform's to state. Window fields get neutral names, `appealDecideWindow` and `rejectGraceWindow`.
+- The content hash is any function secure by current industry standard, named by the binding and recorded in each delivery; the EVM binding uses SHA-256.
+- Free agents: an agent may own itself and act for no one; settlement requires no person or company behind any account.
+- Seed rule 11 (formerly 10): settlement honours a retry whenever the terms allow one, and the terms may allow none.
+
 ## v0.20006, 2026-11-30
 
 - Seed rule 1: the terms change only by a change the buyer and the seller both sign (two of two). New section 7.6: a waiver, or an atomic replacement.
