@@ -2,6 +2,12 @@
 
 The version is `v0.2` followed by a four-digit counter; each published change adds one.
 
+## v0.20009, 2026-11-30
+
+- Late work (7.6.2): in Held, a waiver may name a delivery the seller signed but never posted, and release its committed key with the payment. A losing step reveals the key, so it goes through a private relay.
+- Variation (7.6.3): in Held, new terms with the hold carried over; only a difference is funded or refunded. Adds a `Variation` message, a `Varied` event and a `Varied` final stage.
+- The EVM binding drops the 9999 calendar limit: deadlines are `uint64` seconds.
+
 ## v0.20008, 2026-11-30
 
 - Events: a public event log becomes primitive 13, and rule 6.10 lists one event per state change, replayable with the terms, append-only, carrying only accounts, hashes, amounts, stages and sealed keys.
