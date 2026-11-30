@@ -50,8 +50,8 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
     bytes32 internal constant TERMS_TYPEHASH = keccak256(
         abi.encodePacked(
             "Terms(string protocolVersion,address buyer,address seller,address buyerPayment,address sellerPayout,",
-            "bytes32 deliverableHash,bytes32 acceptanceHash,address token,uint256 price,address primary,",
-            "address fallbackAdjudicator,address appeal,bytes32 policyHash,bytes32 registryHash,Fee[] fees,",
+            "bytes32 deliverableHash,bytes32 acceptanceHash,address token,uint256 price,address primaryAdjudicator,",
+            "address fallbackAdjudicator,address appealAdjudicator,bytes32 policyHash,bytes32 registryHash,Fee[] fees,",
             "uint8 defaultOutcome,uint64 offerExpiresAt,uint64 fundBy,uint64 deliverBy,uint64 judgeBy,uint64 fallbackBy,",
             "uint64 appealDecideWindow,uint64 rejectGraceWindow,uint8 maxSubmissions,bytes buyerEncryptionKey,",
             "Extension[] extensions,bytes32 nonce,uint64 createdAt)",
@@ -102,6 +102,7 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
 
     constructor(address token, IHoldbackBeacon beacon, uint64 beaconMargin) {
         if (token == address(0) || address(beacon) == address(0)) revert ZeroArgument();
+        if (beaconMargin == 0 && block.chainid != 31337) revert ZeroArgument();
         TOKEN = token;
         BEACON = beacon;
         BEACON_MARGIN = beaconMargin;
@@ -126,7 +127,7 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
             revert BadMessage();
         }
         if (
-            (t.primary == address(0) || t.defaultOutcome == TO_SELLER)
+            (t.primaryAdjudicator == address(0) || t.defaultOutcome == TO_SELLER)
                 && keccak256(dv.buyerSealedKey.ciphertext) != dv.buyerSealedKeyHash
         ) revert BadKey();
         bytes32 deliveryHash = _hashDelivery(dv);
@@ -151,7 +152,7 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
         uint256 deadline;
         uint256 roundBase;
         if (d.stage == Stage.Delivered) {
-            adjudicator = t.primary;
+            adjudicator = t.primaryAdjudicator;
             deadline = _judgeDeadline(t, d);
             if (m.role != PRIMARY) revert BadMessage();
         } else if (d.stage == Stage.FallbackJudging) {
@@ -160,7 +161,7 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
             roundBase = _judgeDeadline(t, d);
             if (m.role != FALLBACK) revert BadMessage();
         } else if (d.stage == Stage.Escalated) {
-            adjudicator = t.appeal;
+            adjudicator = t.appealAdjudicator;
             deadline = uint256(d.clock) + t.appealDecideWindow;
             roundBase = d.clock;
             if (m.role != APPEAL || m.outcome == ESCALATE) revert BadMessage();
@@ -169,7 +170,7 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
         }
         if (adjudicator == address(0) || m.adjudicator != adjudicator) revert BadMessage();
         if (block.timestamp >= deadline) revert TooLate();
-        if (m.outcome == ESCALATE && t.appeal == address(0)) revert BadMessage();
+        if (m.outcome == ESCALATE && t.appealAdjudicator == address(0)) revert BadMessage();
         if ((m.outcome == ESCALATE) != (m.escalationKeys.length > 0)) revert BadMessage();
         if (m.role == PRIMARY) {
             bytes32 x = m.seed;
@@ -215,7 +216,7 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
         Deal storage d = _deals[id];
         if (d.stage == Stage.Rejected) {
             if (block.timestamp >= uint256(d.clock) + t.rejectGraceWindow) revert TooLate();
-        } else if (d.stage != Stage.Delivered) {
+        } else if (d.stage != Stage.Delivered && d.stage != Stage.FallbackJudging) {
             revert WrongStage(d.stage);
         }
         if (a.commitmentId != id || a.buyer != t.buyer || a.attempt != d.attempt || a.deliveryHash != d.deliveryHash) {
@@ -270,7 +271,8 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
     function triggerFallback(Terms calldata t) external {
         bytes32 id = _id(t);
         Deal storage d = _deals[id];
-        if (d.stage != Stage.Delivered || t.fallbackAdjudicator == address(0)) revert WrongStage(d.stage);
+        if (t.fallbackAdjudicator == address(0)) revert BadTerms();
+        if (d.stage != Stage.Delivered) revert WrongStage(d.stage);
         if (block.timestamp < _judgeDeadline(t, d)) revert TooEarly();
         d.stage = Stage.FallbackJudging;
         emit FallbackStarted(id);
@@ -332,7 +334,7 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
         id = _id(t);
         Deal storage d = _deals[id];
         if (d.stage != Stage.None) revert WrongStage(d.stage);
-        if (block.timestamp >= t.offerExpiresAt || block.timestamp >= t.fundBy) revert TooLate();
+        if (block.timestamp >= t.offerExpiresAt) revert TooLate();
         uint256 adjudicatorFee = _checkTerms(t);
         _requireSigned(t.seller, id, o.sellerSignature);
         Agreement calldata ag = o.agreement;
@@ -341,14 +343,14 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
         _requireSigned(
             t.buyer, keccak256(abi.encode(AGREEMENT_TYPEHASH, id, ag.buyer, ag.nonce, ag.expiresAt)), o.agreementSignature
         );
-        if (t.primary != address(0)) {
+        if (t.primaryAdjudicator != address(0)) {
             Acceptance calldata acc = o.acceptance;
             if (
-                acc.commitmentId != id || acc.adjudicator != t.primary || acc.policyHash != t.policyHash
+                acc.commitmentId != id || acc.adjudicator != t.primaryAdjudicator || acc.policyHash != t.policyHash
                     || acc.registryHash != t.registryHash || acc.fee != adjudicatorFee
             ) revert BadMessage();
             if (block.timestamp >= acc.expiresAt) revert Expired();
-            _requireSigned(t.primary, _hashAcceptance(acc), o.acceptanceSignature);
+            _requireSigned(t.primaryAdjudicator, _hashAcceptance(acc), o.acceptanceSignature);
             d.seedCommitment = acc.seedCommitment;
         }
         d.stage = Stage.Held;
@@ -365,20 +367,22 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
         if (
             keccak256(bytes(t.protocolVersion)) != VERSION_HASH || t.token != TOKEN || t.offerExpiresAt >= t.fundBy
                 || t.fundBy >= t.deliverBy || t.deliverBy >= t.judgeBy || t.judgeBy >= t.fallbackBy
-                || t.appealDecideWindow == 0 || t.maxSubmissions == 0
+                || t.appealDecideWindow == 0 || t.appealDecideWindow > type(uint32).max || t.rejectGraceWindow > type(uint32).max
+                || t.maxSubmissions == 0
                 || (t.maxSubmissions > 1 && t.rejectGraceWindow == 0) || t.defaultOutcome > TO_SELLER
                 || t.buyer == address(0) || t.seller == address(0) || t.buyerPayment == address(0)
-                || t.sellerPayout == address(0)
+                || t.sellerPayout == address(0) || t.buyerPayment == address(this) || t.sellerPayout == address(this)
         ) revert BadTerms();
-        if (t.primary == address(0) && (t.fallbackAdjudicator != address(0) || t.appeal != address(0))) {
+        if (t.primaryAdjudicator == address(0) && (t.fallbackAdjudicator != address(0) || t.appealAdjudicator != address(0))) {
             revert BadTerms();
         }
         for (uint256 i; i < t.extensions.length; ++i) {
             if (t.extensions[i].critical) revert BadTerms();
         }
         for (uint256 i; i < t.fees.length; ++i) {
+            if (t.fees[i].paidAt > 63 || t.fees[i].recipient == address(this)) revert BadTerms();
             if (t.fees[i].recipient == address(0)) {
-                if (t.primary == address(0)) revert BadTerms();
+                if (t.primaryAdjudicator == address(0)) revert BadTerms();
                 adjudicatorFee += t.fees[i].amount;
             }
         }
@@ -499,9 +503,9 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
                     t.acceptanceHash,
                     t.token,
                     t.price,
-                    t.primary,
+                    t.primaryAdjudicator,
                     t.fallbackAdjudicator,
-                    t.appeal,
+                    t.appealAdjudicator,
                     t.policyHash
                 ),
                 abi.encode(

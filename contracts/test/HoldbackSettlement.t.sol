@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.28;
 
-import {Test} from "forge-std/Test.sol";
+import {Test, Vm} from "forge-std/Test.sol";
 import {HoldbackSettlement} from "../src/HoldbackSettlement.sol";
 import {IHoldbackSettlement as I} from "../src/IHoldbackSettlement.sol";
 import {MockToken, MockBeacon} from "./Mocks.sol";
@@ -61,9 +61,9 @@ contract HoldbackSettlementTest is Test {
         t.acceptanceHash = keccak256("criteria");
         t.token = address(token);
         t.price = PRICE;
-        t.primary = primary;
+        t.primaryAdjudicator = primary;
         t.fallbackAdjudicator = fallbackAdj;
-        t.appeal = appeal;
+        t.appealAdjudicator = appeal;
         t.policyHash = keccak256("policy");
         t.registryHash = keccak256("registry");
         t.fees = fees;
@@ -81,9 +81,9 @@ contract HoldbackSettlementTest is Test {
 
     function _unadjudicated(uint8 defaultOutcome) internal view returns (I.Terms memory t) {
         t = _terms();
-        t.primary = address(0);
+        t.primaryAdjudicator = address(0);
         t.fallbackAdjudicator = address(0);
-        t.appeal = address(0);
+        t.appealAdjudicator = address(0);
         I.Fee[] memory fees = new I.Fee[](1);
         fees[0] = I.Fee(protocolFeeTo, PROTOCOL_FEE, 4 | 16);
         t.fees = fees;
@@ -425,13 +425,68 @@ contract HoldbackSettlementTest is Test {
         t = _terms();
         t.appealDecideWindow = 0;
         _expectBadTerms(t);
+        t = _terms();
+        t.appealDecideWindow = uint64(type(uint32).max) + 1;
+        _expectBadTerms(t);
+        t = _terms();
+        t.rejectGraceWindow = uint64(type(uint32).max) + 1;
+        _expectBadTerms(t);
         t = _unadjudicated(0);
-        t.appeal = appeal;
+        t.appealAdjudicator = appeal;
         _expectBadTerms(t);
         t = _terms();
         t.extensions = new I.Extension[](1);
         t.extensions[0] = I.Extension("unknown", true, bytes32(0));
         _expectBadTerms(t);
+        t = _terms();
+        t.sellerPayout = address(s);
+        _expectBadTerms(t);
+        t = _terms();
+        t.fees[1].paidAt = 64;
+        _expectBadTerms(t);
+    }
+
+    function test_zeroBeaconMarginOnlyOnALocalChain() public {
+        vm.chainId(11155111);
+        vm.expectRevert(I.ZeroArgument.selector);
+        new HoldbackSettlement(address(token), beacon, 0);
+        vm.chainId(31337);
+        new HoldbackSettlement(address(token), beacon, 0);
+    }
+
+    function test_buyerAcceptsDuringFallbackTurn() public {
+        I.Terms memory t = _terms();
+        _fund(t);
+        _deliver(t, 1);
+        vm.warp(t.judgeBy);
+        s.triggerFallback(t);
+        _accept(t);
+        assertEq(token.balanceOf(payout), PRICE);
+        assertEq(token.balanceOf(fallbackAdj), 0, "no adjudicator decided");
+        _assertEmpty();
+    }
+
+    function test_eventsReplayTheDeal() public {
+        I.Terms memory t = _terms();
+        vm.recordLogs();
+        bytes32 id = _fund(t);
+        _deliver(t, 1);
+        _decide(t, _decision(t, 0, 0));
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        uint256 paid;
+        uint8 stage;
+        bool keyReleased;
+        for (uint256 i; i < logs.length; ++i) {
+            if (logs[i].emitter != address(s)) continue;
+            assertEq(logs[i].topics[1], id, "every event names the deal");
+            bytes32 sig = logs[i].topics[0];
+            if (sig == I.Paid.selector) paid += abi.decode(logs[i].data, (uint256));
+            if (sig == I.Closed.selector) stage = abi.decode(logs[i].data, (uint8));
+            if (sig == I.KeyReleased.selector) keyReleased = true;
+        }
+        assertEq(paid, PRICE + ADJ_FEE + PROTOCOL_FEE, "the events account for the whole hold");
+        assertEq(stage, uint8(s.dealOf(id).stage));
+        assertTrue(keyReleased);
     }
 
     function test_ignoresANonCriticalExtension() public {
@@ -443,7 +498,7 @@ contract HoldbackSettlementTest is Test {
 
     function test_noEscalationWithoutAnAppealAdjudicator() public {
         I.Terms memory t = _terms();
-        t.appeal = address(0);
+        t.appealAdjudicator = address(0);
         _fund(t);
         _deliver(t, 1);
         I.Decision memory m = _decision(t, 0, 2);
@@ -599,7 +654,7 @@ contract HoldbackSettlementTest is Test {
 
     function _hTerms(I.Terms memory t) internal pure returns (bytes32) {
         bytes32 typehash = keccak256(
-            "Terms(string protocolVersion,address buyer,address seller,address buyerPayment,address sellerPayout,bytes32 deliverableHash,bytes32 acceptanceHash,address token,uint256 price,address primary,address fallbackAdjudicator,address appeal,bytes32 policyHash,bytes32 registryHash,Fee[] fees,uint8 defaultOutcome,uint64 offerExpiresAt,uint64 fundBy,uint64 deliverBy,uint64 judgeBy,uint64 fallbackBy,uint64 appealDecideWindow,uint64 rejectGraceWindow,uint8 maxSubmissions,bytes buyerEncryptionKey,Extension[] extensions,bytes32 nonce,uint64 createdAt)Extension(string id,bool critical,bytes32 bodyHash)Fee(address recipient,uint256 amount,uint8 paidAt)"
+            "Terms(string protocolVersion,address buyer,address seller,address buyerPayment,address sellerPayout,bytes32 deliverableHash,bytes32 acceptanceHash,address token,uint256 price,address primaryAdjudicator,address fallbackAdjudicator,address appealAdjudicator,bytes32 policyHash,bytes32 registryHash,Fee[] fees,uint8 defaultOutcome,uint64 offerExpiresAt,uint64 fundBy,uint64 deliverBy,uint64 judgeBy,uint64 fallbackBy,uint64 appealDecideWindow,uint64 rejectGraceWindow,uint8 maxSubmissions,bytes buyerEncryptionKey,Extension[] extensions,bytes32 nonce,uint64 createdAt)Extension(string id,bool critical,bytes32 bodyHash)Fee(address recipient,uint256 amount,uint8 paidAt)"
         );
         bytes32[] memory f = new bytes32[](t.fees.length);
         for (uint256 i; i < f.length; ++i) {
@@ -634,9 +689,9 @@ contract HoldbackSettlementTest is Test {
             t.acceptanceHash,
             t.token,
             t.price,
-            t.primary,
+            t.primaryAdjudicator,
             t.fallbackAdjudicator,
-            t.appeal,
+            t.appealAdjudicator,
             t.policyHash
         );
         bytes memory tail = abi.encode(

@@ -17,6 +17,9 @@ import {IHoldbackBeacon} from "./IHoldbackBeacon.sol";
 ///      - **Anyone submits.** Every function can be called by anyone; signatures, not the caller, carry authority.
 ///      - **Signatures.** ECDSA for an address without code and ERC-1271 for a contract, through Solady's
 ///        `SignatureCheckerLib`.
+///      - **Field names.** Every struct field and every EIP-712 type string uses `protocol.md` section 13's names.
+///      - **Events.** One event per state change, as `protocol.md` 6.10 lists, with the commitment ID as the first
+///        indexed topic. Folding a deal's events with its terms gives its stage, payments and released key.
 ///      - **Enums in typed data.** The role, outcome and default outcome are `uint8` codes, listed below.
 ///      - **Ends of a deal**, as bits of `Fee.paidAt`: 1 accept, 2 reject, 4 buyer's accept before any decision,
 ///        8 reclaim, 16 default outcome, 32 waiver.
@@ -39,12 +42,12 @@ interface IHoldbackSettlement {
     }
 
     /// @notice A fee beside the price (`protocol.md` 7.5).
-    /// @param recipient The account paid. The zero address names the adjudicator's fee, whose rules are fixed: it is
+    /// @param recipient The account paid, never this contract. The zero address names the adjudicator's fee, whose rules are fixed: it is
     ///        paid once, to the adjudicator whose accept or reject settles it, and returns to the buyer at every other
     ///        end; its `paidAt` is ignored.
     /// @param amount Base units of the settlement token.
-    /// @param paidAt The ends at which the fee is paid, as bits (see the contract description). At every other end it
-    ///        returns to the buyer's payment account.
+    /// @param paidAt The ends at which the fee is paid, as bits (see the contract description), at most 63. At every
+    ///        other end it returns to the buyer's payment account.
     struct Fee {
         address recipient;
         uint256 amount;
@@ -66,15 +69,15 @@ interface IHoldbackSettlement {
     /// @param protocolVersion Must be "0.2".
     /// @param buyer The buyer's signing account.
     /// @param seller The seller's signing account, whose signature over the terms is the offer.
-    /// @param buyerPayment Funds the hold and receives every refund.
-    /// @param sellerPayout Receives every payment to the seller.
+    /// @param buyerPayment Funds the hold and receives every refund. Not this contract.
+    /// @param sellerPayout Receives every payment to the seller. Not this contract.
     /// @param deliverableHash Body hash of the work's description.
     /// @param acceptanceHash Body hash of the acceptance criteria.
     /// @param token Must be this deployment's token.
     /// @param price Base units held for the seller.
-    /// @param primary The primary adjudicator, or zero to decline adjudication.
-    /// @param fallbackAdjudicator The fallback adjudicator, or zero. Must be zero when `primary` is.
-    /// @param appeal The appeal adjudicator, or zero. Must be zero when `primary` is.
+    /// @param primaryAdjudicator The primary adjudicator, or zero to decline adjudication.
+    /// @param fallbackAdjudicator The fallback adjudicator, or zero. Must be zero when `primaryAdjudicator` is.
+    /// @param appealAdjudicator The appeal adjudicator, or zero. Must be zero when `primaryAdjudicator` is.
     /// @param policyHash The primary's judging policy, which its acceptance must match.
     /// @param registryHash The judge registry the panels are drawn from, which its acceptance must match.
     /// @param fees Every fee beside the price.
@@ -84,8 +87,8 @@ interface IHoldbackSettlement {
     /// @param deliverBy The first delivery must happen before this time.
     /// @param judgeBy The primary's deadline for the first delivery.
     /// @param fallbackBy The fallback's deadline for the first delivery.
-    /// @param appealDecideWindow Seconds the appeal adjudicator has from an escalation. Above zero.
-    /// @param rejectGraceWindow Seconds a reject holds the price. Zero refunds at once.
+    /// @param appealDecideWindow Seconds the appeal adjudicator has from an escalation. Above zero, at most 2^32 - 1.
+    /// @param rejectGraceWindow Seconds a reject holds the price. Zero refunds at once. At most 2^32 - 1.
     /// @param maxSubmissions Deliveries the seller may post, 1 or more. Above 1 needs a grace window above zero.
     /// @param buyerEncryptionKey The buyer's public key for its sealed copy of the content key.
     /// @param extensions Extensions, if any.
@@ -101,9 +104,9 @@ interface IHoldbackSettlement {
         bytes32 acceptanceHash;
         address token;
         uint256 price;
-        address primary;
+        address primaryAdjudicator;
         address fallbackAdjudicator;
-        address appeal;
+        address appealAdjudicator;
         bytes32 policyHash;
         bytes32 registryHash;
         Fee[] fees;
@@ -386,7 +389,8 @@ interface IHoldbackSettlement {
     error BadSeed();
     /// @notice A key does not match the delivery's commitment.
     error BadKey();
-    /// @notice A constructor argument is zero.
+    /// @notice A constructor argument is zero, or the beacon margin is zero outside a local chain (chain ID 31337, where
+    ///         tests run with a beacon that needs no margin).
     error ZeroArgument();
 
     /// @notice Agrees to the terms and funds the hold, in one step.
@@ -417,8 +421,10 @@ interface IHoldbackSettlement {
     /// @param signature The adjudicator's signature over the decision.
     function decide(Terms calldata terms, Decision calldata decision, bytes calldata signature) external;
 
-    /// @notice Applies the buyer's acceptance: in `Delivered`, or in `Rejected` before the grace window ends. Pays the
-    ///         price to the seller and releases the key.
+    /// @notice Applies the buyer's acceptance before any decision (`Delivered` or `FallbackJudging`), or in `Rejected`
+    ///         before the grace window ends. Pays the price to the seller and releases the key.
+    /// @dev An acceptance names one delivery and is limited only by its own `expiresAt`: one the buyer signed before a
+    ///      reject can still be applied during the grace window that follows.
     /// @param terms The terms.
     /// @param acceptance The acceptance.
     /// @param buyerSignature The buyer's signature over the acceptance.
@@ -466,6 +472,7 @@ interface IHoldbackSettlement {
     function reclaim(Terms calldata terms) external;
 
     /// @notice Starts the fallback adjudicator's turn once the primary's judging deadline has passed.
+    /// @dev Reverts with `BadTerms` when the terms name no fallback; `triggerDefault` applies then.
     /// @param terms The terms, which must name a fallback.
     function triggerFallback(Terms calldata terms) external;
 
