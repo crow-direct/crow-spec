@@ -2,6 +2,12 @@
 
 The version is `v0.2` followed by a four-digit counter; each published change adds one.
 
+## v0.20010, 2026-11-30
+
+- EVM binding: funding by ERC-3009 or Permit2 through a funding adapter, each bound to one deal by the commitment ID. Permit2 lets any ERC-20 fund a deal. Authorizations anyone could submit to the token directly are refused.
+- EVM binding: custody may be the settlement program itself. Parameters add the funding adapter and an optional Permit2 contract.
+- `standards.md` adds Permit2; `sources.md` adds OPEN-23.
+
 ## v0.20009, 2026-11-30
 
 - Late work (7.6.2): in Held, a waiver may name a delivery the seller signed but never posted, and release its committed key with the payment. A losing step reveals the key, so it goes through a private relay.

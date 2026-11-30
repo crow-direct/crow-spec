@@ -1,6 +1,6 @@
 # The Holdback protocol
 
-Version: v0.20009. Status: draft, started 2026-11-30.
+Version: v0.20010. Status: draft, started 2026-11-30.
 
 This repository holds the definition of the Holdback protocol, [`protocol.md`](protocol.md), and three informative companions:
 
