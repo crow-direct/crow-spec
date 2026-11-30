@@ -363,7 +363,8 @@ interface IHoldbackSettlement {
         bytes32 seedCommitment;
     }
 
-    /// @notice A deal was funded.
+    /// @notice A deal was funded. `hold` is the new deal's whole hold; after a variation only the difference was
+    ///         pulled, which `Varied` lets a reader reconcile.
     event Funded(bytes32 indexed commitmentId, address indexed buyer, address indexed seller, uint256 hold);
     /// @notice A delivery was posted.
     event Delivered(bytes32 indexed commitmentId, uint8 attempt, bytes32 deliveryHash);
@@ -473,6 +474,8 @@ interface IHoldbackSettlement {
     /// @dev Only in `Held`. Checks the seller's signature over the delivery, records it as attempt 1, then applies the
     ///      waiver as `settle` does; a released key must be the one that delivery committed. A reclaim may race it after
     ///      `deliverBy`, and the first step applied wins.
+    ///      A call that loses the race still reveals its `buyerKey` in public calldata, so the buyer could open the work
+    ///      after a refund. Submit a waiver that releases the key through a private relay.
     /// @param terms The terms.
     /// @param settlement The waiver, whose `deliveryHash` is the late delivery's hash.
     /// @param buyerSignature The buyer's signature over the waiver.
