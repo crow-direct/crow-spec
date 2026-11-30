@@ -6,18 +6,8 @@ import {SignatureCheckerLib} from "solady/utils/SignatureCheckerLib.sol";
 import {SafeTransferLib} from "solady/utils/SafeTransferLib.sol";
 import {IHoldbackSettlement} from "./IHoldbackSettlement.sol";
 import {IHoldbackBeacon} from "./IHoldbackBeacon.sol";
-
-interface IERC3009 {
-    function receiveWithAuthorization(
-        address from,
-        address to,
-        uint256 value,
-        uint256 validAfter,
-        uint256 validBefore,
-        bytes32 nonce,
-        bytes memory signature
-    ) external;
-}
+import {IHoldbackFunding} from "./IHoldbackFunding.sol";
+import {HoldbackFunding} from "./HoldbackFunding.sol";
 
 contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
     uint8 internal constant PRIMARY = 0;
@@ -99,15 +89,17 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
     address public immutable TOKEN;
     IHoldbackBeacon public immutable BEACON;
     uint64 public immutable BEACON_MARGIN;
+    IHoldbackFunding public immutable FUNDING;
 
     mapping(bytes32 => Deal) internal _deals;
 
-    constructor(address token, IHoldbackBeacon beacon, uint64 beaconMargin) {
+    constructor(address token, IHoldbackBeacon beacon, uint64 beaconMargin, address permit2) {
         if (token == address(0) || address(beacon) == address(0)) revert ZeroArgument();
         if (beaconMargin == 0 && block.chainid != 31337) revert ZeroArgument();
         TOKEN = token;
         BEACON = beacon;
         BEACON_MARGIN = beaconMargin;
+        FUNDING = new HoldbackFunding(token, permit2);
     }
 
     function agreeAndFund(Offer calldata offer) external returns (bytes32) {
@@ -406,15 +398,7 @@ contract HoldbackSettlement is IHoldbackSettlement, EIP712 {
         uint256 hold = t.price + _feeTotal(t);
         emit Funded(id, t.buyer, t.seller, hold);
         if (hold > carried) {
-            IERC3009(TOKEN).receiveWithAuthorization(
-                t.buyerPayment,
-                address(this),
-                hold - carried,
-                o.funding.validAfter,
-                o.funding.validBefore,
-                id,
-                o.funding.signature
-            );
+            FUNDING.pull(t.buyerPayment, hold - carried, id, o.funding);
         } else {
             _pay(id, t.buyerPayment, carried - hold);
         }

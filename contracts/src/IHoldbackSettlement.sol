@@ -2,6 +2,7 @@
 pragma solidity 0.8.28;
 
 import {IHoldbackBeacon} from "./IHoldbackBeacon.sol";
+import {IHoldbackFunding} from "./IHoldbackFunding.sol";
 
 /// @title The Holdback settlement program, EVM binding, conformance level L2
 /// @notice Holds a buyer's funds against work a seller delivers, and pays them out by the terms both signed
@@ -12,6 +13,9 @@ import {IHoldbackBeacon} from "./IHoldbackBeacon.sol";
 ///        version is a new deployment, which parties choose by signing under its domain.
 ///      - **Domain.** EIP-712 domain `{name: "Holdback", version: "0.2", chainId, verifyingContract: this}`.
 ///      - **Custody.** The contract holds the settlement token itself. One token per deployment, fixed at deploy.
+///      - **Funding.** A separate adapter, `HoldbackFunding`, which this contract creates in its constructor, pulls the
+///        amount owed by ERC-3009 or by Permit2. Only this contract can call it. The split keeps funding methods out
+///        of the settlement logic.
 ///      - **Stateless terms.** Nothing is stored before funding. Every call carries the terms, and the contract
 ///        recomputes the commitment ID from them, so only one small record per deal is stored.
 ///      - **Anyone submits.** Every function can be called by anyone; signatures, not the caller, carry authority.
@@ -161,19 +165,6 @@ interface IHoldbackSettlement {
         uint64 expiresAt;
     }
 
-    /// @notice The buyer's payment account's ERC-3009 `ReceiveWithAuthorization` for the amount owed.
-    /// @dev The authorization's `from` is the terms' `buyerPayment`, its `to` this contract, its nonce the commitment
-    ///      ID, and its `value` the amount owed: the price plus every fee, or for a variation only the amount by which
-    ///      the new hold exceeds the old. Ignored when nothing is owed.
-    /// @param validAfter The authorization's start.
-    /// @param validBefore The authorization's end.
-    /// @param signature The payment account's signature, checked by the token.
-    struct Funding {
-        uint256 validAfter;
-        uint256 validBefore;
-        bytes signature;
-    }
-
     /// @notice Everything funding needs, in one argument.
     /// @param terms The terms.
     /// @param sellerSignature The seller's signature over the terms.
@@ -181,7 +172,9 @@ interface IHoldbackSettlement {
     /// @param acceptanceSignature The primary's signature; ignored when the terms name no primary.
     /// @param agreement The buyer's agreement.
     /// @param agreementSignature The buyer's signature.
-    /// @param funding The payment account's authorization.
+    /// @param funding The payment account's authorization for the amount owed, through the funding adapter
+    ///        (`IHoldbackFunding`): ERC-3009 or Permit2, with the commitment ID as its nonce. Ignored when nothing is
+    ///        owed.
     struct Offer {
         Terms terms;
         bytes sellerSignature;
@@ -189,7 +182,7 @@ interface IHoldbackSettlement {
         bytes acceptanceSignature;
         Agreement agreement;
         bytes agreementSignature;
-        Funding funding;
+        IHoldbackFunding.Funding funding;
     }
 
     /// @notice The content key sealed to one adjudicator.
@@ -414,7 +407,7 @@ interface IHoldbackSettlement {
 
     /// @notice Agrees to the terms and funds the hold, in one step.
     /// @dev Checks every term rule, the seller's, the primary's (if named) and the buyer's signatures, then pulls the
-    ///      price plus every fee from the buyer's payment account through ERC-3009.
+    ///      price plus every fee from the buyer's payment account through the funding adapter.
     /// @param offer The terms, the signatures and the funding authorization.
     /// @return commitmentId The deal's ID.
     function agreeAndFund(Offer calldata offer) external returns (bytes32 commitmentId);
@@ -566,6 +559,9 @@ interface IHoldbackSettlement {
 
     /// @notice The beacon for fallback and appeal seeds.
     function BEACON() external view returns (IHoldbackBeacon);
+
+    /// @notice The funding adapter this contract created.
+    function FUNDING() external view returns (IHoldbackFunding);
 
     /// @notice Seconds added to a deadline before its beacon round, so no one can choose after seeing the round.
     function BEACON_MARGIN() external view returns (uint64);

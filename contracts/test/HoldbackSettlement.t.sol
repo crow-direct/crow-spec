@@ -5,11 +5,14 @@ import {Test, Vm} from "forge-std/Test.sol";
 import {HoldbackSettlement} from "../src/HoldbackSettlement.sol";
 import {IHoldbackSettlement as I} from "../src/IHoldbackSettlement.sol";
 import {MockToken, MockBeacon, MockMulticall} from "./Mocks.sol";
+import {IHoldbackFunding} from "../src/IHoldbackFunding.sol";
+import {Permit2} from "permit2/Permit2.sol";
 
 contract HoldbackSettlementTest is Test {
     HoldbackSettlement s;
     MockToken token;
     MockBeacon beacon;
+    Permit2 permit2;
 
     uint256 constant BUYER_PK = 0xB0;
     uint256 constant SELLER_PK = 0x5E;
@@ -38,7 +41,8 @@ contract HoldbackSettlementTest is Test {
         vm.warp(T0);
         token = new MockToken();
         beacon = new MockBeacon();
-        s = new HoldbackSettlement(address(token), beacon, MARGIN);
+        permit2 = new Permit2();
+        s = new HoldbackSettlement(address(token), beacon, MARGIN, address(permit2));
         buyer = vm.addr(BUYER_PK);
         seller = vm.addr(SELLER_PK);
         payment = vm.addr(PAYMENT_PK);
@@ -114,9 +118,10 @@ contract HoldbackSettlementTest is Test {
         o.acceptanceSignature = _sign(PRIMARY_PK, _hAcceptance(o.acceptance));
         o.agreement = I.Agreement(id, buyer, keccak256("agree"), T0 + 150);
         o.agreementSignature = _sign(BUYER_PK, _hAgreement(o.agreement));
-        bytes32 auth = keccak256(abi.encode(token.RECEIVE_TYPEHASH(), payment, address(s), owed, 0, T0 + 200, id));
+        bytes32 auth =
+            keccak256(abi.encode(token.RECEIVE_TYPEHASH(), payment, address(s.FUNDING()), owed, 0, T0 + 200, id));
         (uint8 v, bytes32 r, bytes32 sg) = vm.sign(PAYMENT_PK, token.digest(auth));
-        o.funding = I.Funding(0, T0 + 200, abi.encodePacked(r, sg, v));
+        o.funding = IHoldbackFunding.Funding(0, 0, T0 + 200, abi.encodePacked(r, sg, v));
     }
 
     function _fund(I.Terms memory t) internal returns (bytes32) {
@@ -453,9 +458,9 @@ contract HoldbackSettlementTest is Test {
     function test_zeroBeaconMarginOnlyOnALocalChain() public {
         vm.chainId(11155111);
         vm.expectRevert(I.ZeroArgument.selector);
-        new HoldbackSettlement(address(token), beacon, 0);
+        new HoldbackSettlement(address(token), beacon, 0, address(0));
         vm.chainId(31337);
-        new HoldbackSettlement(address(token), beacon, 0);
+        new HoldbackSettlement(address(token), beacon, 0, address(0));
     }
 
     function test_buyerAcceptsDuringFallbackTurn() public {
@@ -600,6 +605,62 @@ contract HoldbackSettlementTest is Test {
         assertEq(uint8(s.dealOf(id).stage), uint8(I.Stage.Released));
         assertEq(token.balanceOf(payout), PRICE);
         _assertEmpty();
+    }
+
+    function _permit2Funding(bytes32 id, uint256 owed) internal view returns (IHoldbackFunding.Funding memory) {
+        bytes32 permissions = keccak256(
+            abi.encode(keccak256("TokenPermissions(address token,uint256 amount)"), address(token), owed)
+        );
+        bytes32 typehash = keccak256(
+            "PermitWitnessTransferFrom(TokenPermissions permitted,address spender,uint256 nonce,uint256 deadline,HoldbackFunding witness)HoldbackFunding(bytes32 commitmentId)TokenPermissions(address token,uint256 amount)"
+        );
+        bytes32 witness = keccak256(abi.encode(keccak256("HoldbackFunding(bytes32 commitmentId)"), id));
+        bytes32 structHash =
+            keccak256(abi.encode(typehash, permissions, address(s.FUNDING()), uint256(id), T0 + 200, witness));
+        bytes32 digest = keccak256(abi.encodePacked("\x19\x01", permit2.DOMAIN_SEPARATOR(), structHash));
+        (uint8 v, bytes32 r, bytes32 sg) = vm.sign(PAYMENT_PK, digest);
+        return IHoldbackFunding.Funding(1, 0, T0 + 200, abi.encodePacked(r, sg, v));
+    }
+
+    function test_fundsThroughPermit2() public {
+        I.Terms memory t = _terms();
+        bytes32 id = s.commitmentIdOf(t);
+        vm.prank(payment);
+        token.approve(address(permit2), type(uint256).max);
+        I.Offer memory o = _offer(t);
+        o.funding = _permit2Funding(id, PRICE + ADJ_FEE + PROTOCOL_FEE);
+        s.agreeAndFund(o);
+        assertEq(token.balanceOf(address(s)), PRICE + ADJ_FEE + PROTOCOL_FEE);
+        assertEq(token.balanceOf(address(s.FUNDING())), 0, "the adapter holds nothing");
+        _deliver(t, 1);
+        _decide(t, _decision(t, 0, 0));
+        assertEq(token.balanceOf(payout), PRICE);
+        _assertEmpty();
+    }
+
+    function test_permit2SignatureIsBoundToTheDeal() public {
+        I.Terms memory t = _terms();
+        vm.prank(payment);
+        token.approve(address(permit2), type(uint256).max);
+        I.Offer memory o = _offer(t);
+        o.funding = _permit2Funding(keccak256("another deal"), PRICE + ADJ_FEE + PROTOCOL_FEE);
+        vm.expectRevert();
+        s.agreeAndFund(o);
+    }
+
+    function test_onlyTheSettlementCanPull() public {
+        IHoldbackFunding f = s.FUNDING();
+        IHoldbackFunding.Funding memory none;
+        vm.expectRevert(IHoldbackFunding.NotSettlement.selector);
+        f.pull(payment, 1, bytes32(0), none);
+    }
+
+    function test_unknownFundingMethodRefused() public {
+        I.Terms memory t = _terms();
+        I.Offer memory o = _offer(t);
+        o.funding.method = 2;
+        vm.expectRevert(IHoldbackFunding.UnknownMethod.selector);
+        s.agreeAndFund(o);
     }
 
     function test_ignoresANonCriticalExtension() public {
