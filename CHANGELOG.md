@@ -2,6 +2,12 @@
 
 The version is `v0.2` followed by a four-digit counter; each published change adds one.
 
+## v0.20008, 2026-11-30
+
+- Events: a public event log becomes primitive 13, and rule 6.10 lists one event per state change, replayable with the terms, append-only, carrying only accounts, hashes, amounts, stages and sealed keys.
+- Field names avoid reserved words: `primaryAdjudicator`, `fallbackAdjudicator`, `appealAdjudicator`. The EVM binding uses section 13's names unchanged.
+- `standards.md` adds off-chain event standards and a mapping from ERC-8183's job events.
+
 ## v0.20007, 2026-11-30
 
 - Section 13 lists every signed message's fields, independent of any platform.
