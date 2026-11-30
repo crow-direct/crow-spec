@@ -2,6 +2,13 @@
 
 The version is `v0.2` followed by a four-digit counter; each published change adds one.
 
+## v0.20004, 2026-11-30
+
+- `protocol.md` stands alone: it cites only external standards and defines its own terms.
+- New `sources.md`: each rule's source in the reference implementation, what that implementation runs today, and the open items.
+- New `lineage.md`: each seed rule placed in the history of escrow, and what changes at machine speed.
+- The terms list the grace period and the number of delivery attempts; the state after a reject is named `Rejected`.
+
 ## v0.20003, 2026-11-30
 
 - The document carries its version at the top, and section 1 states the numbering rule.
