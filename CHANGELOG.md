@@ -2,6 +2,13 @@
 
 The version is `v0.2` followed by a four-digit counter; each published change adds one.
 
+## v0.20013, 2026-12-04
+
+- This repository holds the one canonical copy: the "Canonical copy" line names this document at the tag of its version, and implementations pin a tag instead of keeping a copy. No rule changes.
+- Section 11.1 links to the published test vectors at a tag and states that the binding's structure-hash and signature vectors are not yet published.
+- `sources.md` leaves this repository. Each implementation keeps its own map of where each rule comes from, beside its code; the README lists them.
+- New `CONTRIBUTING.md`: comments by issue or Discussion, changes by pull request, BCP 14 wording, the version rule.
+
 ## v0.20012, 2026-11-30
 
 - Judge programs become verifier programs, and the terms field `judge` becomes `verifier`: they verify decisions; adjudicators judge.

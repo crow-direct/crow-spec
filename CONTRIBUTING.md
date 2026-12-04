@@ -1,0 +1,35 @@
+# Contributing to the Holdback protocol
+
+This repository holds the protocol's definition, `protocol.md`, and its informative companions. Anyone may comment on them or propose a change.
+
+## Comments
+
+- **A question, an objection or an idea:** open a Discussion.
+- **A defect in the text:** open an issue. A defect is a rule that contradicts another rule, a rule two readers would implement differently, a term used but not defined, or a broken reference. Name the section and quote the sentence.
+
+## Changes
+
+- **Every change lands by pull request** to `main`. No one pushes to `main` directly.
+- **One change per pull request.** A pull request that changes a rule changes only that rule and what must move with it.
+- **A change to a seed rule** (section 4) needs a decision record in `decisions/` that states the rule, the reason and the alternatives, before the change lands.
+- **A rule describes behaviour, not an implementation.** No rule in `protocol.md` points to a product or its code; the document depends on nothing but the external standards in its section 15 and the bindings' published test vectors. Platform-specific choices belong to a binding (section 11).
+- **Informative companions** (`lineage.md`, `standards.md`) may cite implementations. They never add a rule.
+
+## Wording
+
+- Requirements use the BCP 14 keywords ([RFC 2119] as clarified by [RFC 8174]): MUST, MUST NOT, SHOULD, SHOULD NOT and MAY, in capitals, and only when a requirement is meant. In lower case they carry their ordinary English meaning.
+- A rule that is not settled carries "(proposed)".
+- Write in active voice and plain words. Define a term in section 2 before a rule uses it.
+
+## The version rule
+
+`protocol.md` section 1 sets the rule; this is how a pull request follows it.
+
+- The version is `v0.2` followed by a four-digit counter, such as `v0.20013`.
+- **Every published change to `protocol.md` adds one to the counter,** including a change that alters no rule, such as the "Canonical copy" line. A change to `lineage.md`, `standards.md` or this file alone does not.
+- **The `v0.2` part moves only by the editor's decision,** and must move whenever a signed message's fields change (section 13). The counter never enters the signing domain, so a counter change never invalidates a signature.
+- **A pull request that bumps the counter** updates the version in `protocol.md`, in the "For" line of each companion and in `README.md`, and adds a `CHANGELOG.md` entry with the new version, the date and one line per change.
+- **After the merge,** the editor tags the merge commit with the new version, such as `v0.20013`. Implementations pin that tag.
+
+[RFC 2119]: https://www.rfc-editor.org/rfc/rfc2119
+[RFC 8174]: https://www.rfc-editor.org/rfc/rfc8174

@@ -1,8 +1,8 @@
 # The Holdback Protocol: the seed
 
-- **Version:** v0.20012
+- **Version:** v0.20013
 - **Status:** Draft, until section 1's rule for leaving draft is met.
-- **Canonical copy:** https://github.com/rafaeldavid/crow-v0.2. Other copies follow it.
+- **Canonical copy:** this document, in https://github.com/rafaeldavid/crow-v0.2, at the tag named by its version. Implementations pin a tag; they keep no copy.
 
 ## Abstract
 
@@ -272,6 +272,8 @@ A binding maps section 5's primitives onto one platform, and names the cipher an
 | Events | Solidity events in the contract's ABI, with the commitment ID as the first indexed topic. The settlement program's events are a deal's record; the token's own ERC-20 `Transfer` events are not part of it |
 | Beacon | A threshold-signed public beacon verified on chain |
 | Immutability | No owner, role, pause, upgrade proxy, fallback or receive function |
+
+Test vectors: https://github.com/rafaeldavid/crow/tree/stable-2026-12-04/spec/test-vectors. They do not yet include the vectors for this binding's structure hashes and signatures that section 11 requires.
 
 ### 11.2 Other platforms
 
