@@ -14,6 +14,7 @@ This repository holds the protocol's definition, `protocol.md`, and its informat
 - **A change to a seed rule** (section 4) needs a decision record in `decisions/` that states the rule, the reason and the alternatives, before the change lands.
 - **A rule describes behaviour, not an implementation.** No rule in `protocol.md` points to a product or its code; the document depends on nothing but the external standards in its section 15 and the bindings' published test vectors. Platform-specific choices belong to a binding (section 11).
 - **Informative companions** (`lineage.md`, `standards.md`) may cite implementations. They never add a rule.
+- **`adjudication.md` is normative.** It refines `protocol.md` sections 8.4 to 8.6 and 9 and never contradicts them; where it seems to, `protocol.md` holds. Its Appendix A is informative and may cite implementations.
 
 ## Wording
 
@@ -31,6 +32,7 @@ This repository holds the protocol's definition, `protocol.md`, and its informat
 - **A pull request that bumps the counter** updates the version in `protocol.md`, in the "For" line of each companion and in `README.md`, and adds a `CHANGELOG.md` entry with the new version, the date and one line per change.
 - **After the merge,** the editor tags the merge commit with the new version, such as `v0.20013`. Implementations pin that tag.
 - **`vault.md` keeps its own version,** `v0.1` followed by a four-digit counter, under the same rules: every published change to it adds one, it updates only its own version line and a `CHANGELOG.md` entry, and the editor tags the merge commit `vault-` followed by the version, such as `vault-v0.10001`. A change to `vault.md` alone does not move `protocol.md`'s counter, and the reverse.
+- **`adjudication.md` keeps its own version** in the same way, `v0.1` followed by a four-digit counter, tagged `adjudication-` followed by the version, such as `adjudication-v0.10001`. Its "Refines" line names the `protocol.md` version it was checked against; a pull request that bumps `protocol.md`'s counter updates that line too.
 
 [RFC 2119]: https://www.rfc-editor.org/rfc/rfc2119
 [RFC 8174]: https://www.rfc-editor.org/rfc/rfc8174
