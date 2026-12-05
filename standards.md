@@ -1,6 +1,6 @@
 # The Holdback Protocol: standards
 
-- **For:** `protocol.md` v0.20013.
+- **For:** `protocol.md` v0.20014.
 - **Status:** Informative. This document is not part of the protocol. It lists the external standards the protocol and its EVM binding use, and the ones the reference implementation chose on its own.
 
 `protocol.md` asks for properties, such as a hash secure by current industry standard. A binding names the standard that meets each property. So a standard in sections 2 and 3 below can be replaced by a later binding without changing `protocol.md`; a standard in section 1 cannot.
@@ -10,8 +10,6 @@
 | Standard | Used for | `protocol.md` |
 | --- | --- | --- |
 | BCP 14: RFC 2119, as clarified by RFC 8174 | The requirement keywords MUST, SHOULD and MAY | 1 |
-| RFC 8785, JSON Canonicalization Scheme | The canonical form of a body before its body hash | 5.5 |
-| RFC 8259, JSON | The format of the bodies the terms bind by hash (implied by RFC 8785) | 5.5 |
 
 Everything else in the core is a property a binding meets:
 
@@ -20,6 +18,7 @@ Everything else in the core is a property a binding meets:
 | A domain-separated typed signature | 5.3 |
 | Program-account authorization | 5.2 |
 | A collision-resistant structure hash and body hash | 5.4, 5.5 |
+| A canonical encoding that gives one byte string for each body | 5.5 |
 | A content hash secure by current industry standard | 5.6 |
 | Authenticated encryption and a key-sealing scheme secure by current industry standard, recorded in each delivery | 8.2 |
 | A funding authorization anyone can relay | 5.7 |
@@ -37,6 +36,7 @@ Everything else in the core is a property a binding meets:
 | EIP-712, typed structured data hashing and signing | Typed signatures, the domain `{name, version, chainId, verifyingContract}`, and the structure hash (`hashStruct`) | 5.3, 5.4, 11.1 |
 | ECDSA over secp256k1 (SEC 1 and SEC 2) | Signatures by accounts without code | 5.2, 11.1 |
 | ERC-1271, standard signature validation for contracts | Signatures by program accounts | 5.2, 11.1 |
+| RFC 8259, JSON, canonicalised by RFC 8785, the JSON Canonicalization Scheme | The canonical encoding of a body before its body hash | 5.5, 11.1 |
 | Keccak-256 (the original Keccak padding, not FIPS 202 SHA3-256) | The body hash, and EIP-712's hashing | 5.5, 11.1 |
 | SHA-256 (FIPS 180-4) | The content hash of plaintext and ciphertext | 5.6, 11.1 |
 | AES-256-GCM (NIST SP 800-38D) | Authenticated encryption of the work under the content key | 8.2, 11.1 |

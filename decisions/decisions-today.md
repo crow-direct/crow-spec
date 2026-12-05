@@ -2136,3 +2136,13 @@ Rafa, 2026-12-05: "write the hard small-core protocol spec for vault (scope is c
 Rafa confirmed on 2026-12-05 that adjudication is the third pillar, beside escrow and the Vault. `adjudication.md` states, in BCP 14 keywords, the minimum any adjudicator the parties name must do to interoperate: one judging basis for every role; what the policy and the registry pin, by hash; checks first with no code execution; panel selection as a deterministic function of the seed, with `panel-1` written out, never drawn again; the defences as testable rules; aggregation with no panel decision on one family and defaults for an undecided panel; the key duties of `protocol.md` 8.4; the judgment record, its canonical hash and no content in its public part; deadlines and the default outcome, so no adjudicator can stop settlement; private inference; appeals and bonds reserved; a conformance list. It refines `protocol.md` sections 8.4 to 8.6 and 9 without changing a seed rule, and has its own version (v0.10001) and tags (`adjudication-v0.1nnnn`). The reference adjudicator meets most rules; its gaps are listed in the document's informative appendix.
 
 **Litmus tests.** Neutrality: silence or a decline passes the turn; an adjudicator holds no power but its decision. The hold: unchanged. Defended judgment: stated as testable rules.
+
+## D122. The protocol sets no safety floor; the parties set the numbers, with defaults (ADR-0064)
+
+**Status:** adopted, 2026-12-05.
+
+Rafa, 2026-12-05: "Do not set a safety floor, we aren't in the business of defining safety for a user, change to parameters". The family minimum, the decision family minimum, and the accept and reject fractions become numbers the bound judging policy sets. When the policy is silent, the defaults are two families each and 2/3 for each fraction. One consistency rule replaces the one-half floor: the two fractions sum to more than 1, so accept and reject never both hold. The primary states the numbers before it signs, and the judgment record states the numbers the panel ran under. The registry may hold one family. Pinned models, no second draw, steer-free seeds, data out of instruction positions, no judge tools, the output check and neutrality stay fixed. The body hash's canonical encoding moves from the seed to the binding; the EVM binding keeps JSON with RFC 8785. `protocol.md` v0.20014, `adjudication.md` v0.10002.
+
+**Litmus tests.** Neutrality: unchanged; the default outcome still follows any undecided panel. The hold: unchanged. Defended judgment: the defences stay; the multi-family panel becomes Crow's default, not a protocol mandate.
+
+**Overrule by:** restoring the floors in P 9.2, seed rule 7 and `adjudication.md` 4.2, 4.3 and 9.2. No signed message's fields change either way.
