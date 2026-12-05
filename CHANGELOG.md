@@ -1,6 +1,10 @@
 # Changelog
 
-The version of `protocol.md` is `v0.2` followed by a four-digit counter, and that of `vault.md` is `v0.1` followed by one; each published change to a document adds one to its counter.
+The version of `protocol.md` is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
+
+## adjudication v0.10001, 2026-12-05
+
+- New `adjudication.md`: what any adjudicator the parties name must do to interoperate, refining `protocol.md` sections 8.4 to 8.6 and 9. Its own version and tags (`adjudication-v0.1nnnn`). No change to `protocol.md` (ADR-0061, D119).
 
 ## vault v0.10001, 2026-12-05
 

@@ -9,6 +9,8 @@ This repository holds the canonical definition of the Holdback protocol, [`proto
 
 It also holds [`vault.md`](vault.md), a second, separate protocol: the rules for spend controls for agents, scoped to commerce controls and approvals. It stands alone, takes precedence over every implementation of it, and has its own version and tags (`vault-v0.1nnnn`); Crow Vault runs on it (ADR-0060).
 
+It also holds [`adjudication.md`](adjudication.md): what any adjudicator the parties name must do to interoperate. It refines `protocol.md` sections 8.4 to 8.6 and 9, keeps every rule there, and has its own version and tags (`adjudication-v0.1nnnn`) (ADR-0061).
+
 It also holds [`decisions/`](decisions/): the decision records (ADRs, `ADR-nnnn-*.md`) and the decision log (`decisions-today.md`, entries D1 onward) for the protocol and its reference implementation. They moved here from the reference implementation's repository on 2026-12-04, byte for byte from its commit `58de63ac`. Links inside them point to paths in that repository as they stood then; task files, research and reviews they cite are kept privately.
 
 `protocol.md` stands alone and depends on no other document but the external standards it names. It states the minimum rules that agent-to-agent commerce with a work-verifying escrow needs. It is written in BCP 14 keywords (RFC 2119 as RFC 8174 clarifies it). Crow is the product that runs on it.
