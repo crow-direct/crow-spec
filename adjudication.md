@@ -1,7 +1,7 @@
 # The Holdback Protocol: adjudication
 
-- **Version:** v0.10002
-- **Refines:** `protocol.md` v0.20014, sections 8.4 to 8.6 and 9.
+- **Version:** v0.10003
+- **Refines:** `protocol.md` v0.20015, sections 8.4 to 8.6 and 9.
 - **Status:** Draft. It leaves draft with `protocol.md`.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `adjudication-` followed by its version, such as `adjudication-v0.10001`. Implementations pin a tag; they keep no copy.
 
@@ -18,6 +18,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 - **Precedence.** `protocol.md` is the one protocol definition. This document refines its sections 8.4 to 8.6 and 9 and keeps every rule in it. Where the two seem to disagree, `protocol.md` holds and this document has a defect.
 - **References.** "P 9.2" means `protocol.md` section 9, rule 2. A bare "6.3" means this document.
 - **Phase.** This version has no party appeals and no bonds (section 13).
+- **Parameters, not floors.** This document sets no minimum for a party's own protection. Where a rule needs a number, such as how many model families a decision rests on, the bound policy sets it, and the default in this document applies only when the policy is silent. An adjudicator refuses a value only when it is malformed, unrepresentable or contradicts another value so that judgment cannot proceed (P 6.7).
 
 ## 2. Terms used
 
@@ -28,6 +29,8 @@ Terms defined in `protocol.md` section 2 keep their meaning.
 - **Policy:** the adjudicator's fixed procedure (4.2).
 - **Registry:** the list of judges a panel is drawn from (4.3).
 - **Model family:** the models one developer trained. Every model from one developer is one family, whatever route serves it.
+- **Family minimum:** the number of distinct model families a panel seats (4.2 rule 4).
+- **Decision family minimum:** the number of distinct model families a panel decision rests on (4.2 rule 4, 9.2).
 - **Pinned model ID:** an identifier that names one fixed model version, such as a dated snapshot. An alias a provider can point at another version, such as `latest`, is not pinned.
 - **Seat:** one place on a panel, filled by one registry entry. A judge is one model call for one seat.
 - **Verdict:** a judge's output. It is **valid** when it passes the output check (7.3) and does not abstain. A seat **faults** when it returns no valid verdict: a timeout, a transport error, a failed output check or an abstention.
@@ -41,7 +44,7 @@ Terms defined in `protocol.md` section 2 keep their meaning.
 ## 3. Roles
 
 1. **One basis for every role.** The primary, the fallback and the appeal adjudicator of a deal judge under the same judging basis: the `policyHash` and `registryHash` the terms bind, and the acceptance body behind `acceptanceHash`. An adjudicator MUST NOT judge a deal under any other basis.
-2. **The primary serves the basis.** The primary MUST make the policy body and the registry body available to both parties before it signs its acceptance (P 13), so each can check them against their hashes.
+2. **The primary serves the basis.** The primary MUST make the policy body and the registry body available to both parties before it signs its acceptance (P 13), so each can check them against their hashes. With them it MUST state, for each role, the family minimum, the decision family minimum, and the accept and reject fractions the deal will run under, defaults included, so each party sees what it agrees to.
 3. **The fallback and the appeal adjudicator commit to nothing in advance.** The terms name them without their signature. Each MAY act on its turn or not. If it acts, every rule in this document binds it. An adjudicator SHOULD publish the policies, registries and check kinds it will run in those roles, so the parties can check before they name it.
 4. **Declining.** An adjudicator MAY decline any deal: as primary, by not signing the acceptance; in any role, by not acting on its turn. It MUST decline, and never substitute another version, a deal whose terms carry:
    1. a policy, registry, acceptance format or check kind it does not run;
@@ -60,24 +63,26 @@ Terms defined in `protocol.md` section 2 keep their meaning.
 
 ### 4.2 The policy
 
-The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC8785], is `policyHash` (P 5.5). It MUST pin each of these, by an identifier or a content hash of a definition the adjudicator publishes, so that another adjudicator can run the same basis in the fallback or appeal role:
+The policy is a body in the canonical encoding the binding names (P 5.5). Its body hash is `policyHash`. It MUST pin each of these, by an identifier or a content hash of a definition the adjudicator publishes, so that another adjudicator can run the same basis in the fallback or appeal role:
 
 1. **The acceptance format and the check kinds,** with the version of each kind's semantics.
 2. **The steps before the panel:** text normalization, any screen (7.6), read limits and sampling, as one version.
 3. **The selection function** (6.2). A policy that names none uses `panel-1` (6.3).
-4. **For each role:** the panel size; the family minimum, at least 2, or a rule that computes it from the registry and never gives less than 2; and the minimum number of valid verdicts.
+4. **For each role:** the panel size; the family minimum, or a rule that computes it from the registry; the decision family minimum; and the minimum number of valid verdicts. Each family minimum is a count, 1 or more. A policy that names no family minimum or no decision family minimum for a role uses 2 for it.
 5. **For each role, the prompt template,** by the content hash of its fixed text.
 6. **For each role, the output schema,** which marks each field as a decision field or an evidence field and caps the length of every string and list.
-7. **The aggregation rule,** by version, with its accept fraction and its reject fraction, each an integer fraction greater than one half (P 6.5). Its definition fixes the vote values, the score range and the integer formula for the weighted score.
+7. **The aggregation rule,** by version, with its accept fraction and its reject fraction, each an integer fraction (P 6.5) above 0 and at most 1. The two MUST sum to more than 1, compared by cross-multiplication, so the accept rule and the reject rule never both hold for the same votes. A policy that names no fractions uses 2/3 for each. Its definition fixes the vote values, the score range and the integer formula for the weighted score.
 8. **The judge timeout.**
 9. **The proof systems** it accepts for the key duties (8.1). A policy that names none accepts none: the adjudicator opens the work.
 10. **How its model providers treat the work:** standard terms, no retention, a trusted execution environment, or models it runs itself.
 
+A policy whose values contradict each other is malformed: fractions that sum to 1 or less, a fraction above 1, or a family minimum above its role's panel size. An adjudicator MUST decline a deal that binds a malformed policy (3.4).
+
 ### 4.3 The registry
 
-1. The registry is a JSON body. Its body hash, over its canonical JSON, is `registryHash`.
+1. The registry is a body in the canonical encoding the binding names. Its body hash is `registryHash`.
 2. Each entry MUST carry a unique ID of lowercase ASCII letters, digits, `.`, `_` and `-`; its model family; the provider or route that serves it; a pinned model ID, unique in the registry; and a status, `active` or another value. Only active entries are seated.
-3. The active entries MUST come from at least two model families. Entries from one developer MUST carry the same family.
+3. Entries from one developer MUST carry the same family, so that a family count means what it says. A registry MAY hold one family or many; a registry that cannot seat a policy's family minimum cannot seat its panel (6.3 rule 7).
 4. A new model ID is a new entry and a new registry.
 
 ### 4.4 The basis never moves
@@ -109,7 +114,7 @@ The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC
 
 ### 6.3 `panel-1`
 
-`H` is the hash function the binding uses for body hashes, applied here to raw bytes (keccak-256 in the EVM binding). `‖` joins byte strings. Labels are UTF-8. An index `i` is 8 bytes, big-endian. Families compare as exact strings.
+`H` is the hash function the binding uses for body hashes (P 5.5), applied here to raw bytes. `‖` joins byte strings. Labels are UTF-8. An index `i` is 8 bytes, big-endian. Families compare as exact strings.
 
 1. `key = H(seed ‖ commitmentId)`.
 2. `index(label, i, range) = H(key ‖ label ‖ i)`, read as an unsigned big-endian integer, modulo `range`.
@@ -136,7 +141,7 @@ The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC
 
    Nothing else is repaired. A fault in a decision field always abstains. The output check MUST bound the output's size before it parses it.
 4. **A canary,** a random string the template carries and tells the judge never to repeat, if the template has one, is checked on the whole output before any cut or drop. Its echo abstains.
-5. **The input is provable.** For each seat the record carries the input hash: the content hash (P 5.6) of the canonical JSON of `{"system": <instruction text>, "user": <data text>}`, exactly as the judge received them. Anyone who holds the plaintext and the template can recompute it.
+5. **The input is provable.** For each seat the record carries the input hash: the content hash (P 5.6) of a body with two text fields, `system`, the instruction text, and `user`, the data text, exactly as the judge received them, in the canonical encoding the binding names (P 5.5). Anyone who holds the plaintext and the template can recompute it.
 6. **A screen is optional.** A policy MAY screen the work for text aimed at the judges. Its version is pinned (4.2 rule 2), and the aggregation rule alone says what its flag does.
 
 ## 8. The key duties
@@ -175,10 +180,10 @@ The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC
 ## 9. Aggregation
 
 1. **Deterministic and blind to free text.** The aggregation rule is a pure function of the check results, the key duties, the screen's flag, the seats' decision fields and their families, and the policy's numbers. It reads no evidence field.
-2. **Two families behind every panel decision.**
-   1. When the valid verdicts come from fewer than two families, the panel is undecided. A decision rests on all the valid verdicts it counts, so this rule keeps every panel decision on two families (P 9.2).
-   2. An `accept` needs pass votes from at least two families.
-   3. When any seat faulted, a panel `reject` needs fail votes from at least two families.
+2. **The decision family minimum behind every panel decision.** Let `D` be the decision family minimum the bound policy sets for the role (4.2 rule 4), or 2 when it is silent.
+   1. When the valid verdicts come from fewer than `D` families, the panel is undecided. A decision rests on all the valid verdicts it counts, so this rule keeps every panel decision on `D` families (P 9.2).
+   2. An `accept` needs pass votes from `D` families or more.
+   3. When any seat faulted, a panel `reject` needs fail votes from `D` families or more.
 3. **Exact thresholds.** With fewer valid verdicts than the policy's minimum, the panel is undecided. Otherwise it accepts when the pass votes meet the accept fraction of the valid verdicts, the rubric's weighted score meets the pass threshold, and rule 2 holds; it rejects when the fail votes meet the reject fraction and rule 2 holds. Fractions are compared by cross-multiplication. Anything else, a tie included, is undecided.
 4. **When the terms are silent, an undecided panel:**
 
@@ -198,10 +203,11 @@ The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC
    4. how the three facts were established (8.1), and whether each held;
    5. for each check, its ID, whether it is required and whether it passed;
    6. the screen's version and flag, if the policy screens;
-   7. for each seat, the entry ID, the family, the pinned model ID, the template hash, the input hash (7.5), whether it gave a valid verdict or why it faulted, its decision fields, and any cut or drop (7.3);
-   8. the decision, the counts of pass, fail and valid verdicts, the families of the pass votes, the weighted score, and the reasons;
-   9. the time of the decision.
-2. **Canonical encoding.** The record is a JSON object. Its hash is the body hash of that object's canonical JSON (P 5.5). A signature, a location or the hash itself travels beside the object, never inside it. The decision's `judgmentRecordHash` MUST equal the hash (P 9.5).
+   7. when a panel judged, the family minimum, the decision family minimum, the minimum number of valid verdicts and the accept and reject fractions it ran under, defaults included;
+   8. for each seat, the entry ID, the family, the pinned model ID, the template hash, the input hash (7.5), whether it gave a valid verdict or why it faulted, its decision fields, and any cut or drop (7.3);
+   9. the decision, the counts of pass, fail and valid verdicts, the families of the pass votes, the weighted score, and the reasons;
+   10. the time of the decision.
+2. **Canonical encoding.** The record is a body in the canonical encoding the binding names. Its hash is its body hash (P 5.5). A signature, a location or the hash itself travels beside the object, never inside it. The decision's `judgmentRecordHash` MUST equal the hash (P 9.5).
 3. **No content in public.** The public part of the record MUST NOT carry delivered content or text a judge wrote. A check's detail, a screen signal's detail and any free text a judge wrote go into a sealed part, its key sealed to the buyer's encryption key (P 13) with the binding's key-sealing scheme (P 8.2), and MAY also be sealed to a key the seller names. The sealed part, or its hash, is in the record, so the record's hash covers it. No adjudicator holds a key to the sealed part.
 4. **Reasons are structural.** The reasons in the public part name check IDs, seat IDs, counts and fault classes, never content.
 5. **Who sees it.** The adjudicator MUST make the record available to both parties. It MAY publish the public part. A party MAY disclose the sealed part to anyone, such as a court; its hash proves it.
@@ -225,7 +231,7 @@ The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC
 ## 12. Private inference
 
 1. An adjudicator MAY run its judges through a provider that keeps no prompts or outputs, in a trusted execution environment, or on models it runs itself.
-2. Private inference changes no rule here. The judges stay pinned models from at least two families, drawn from the bound registry, under every defence in section 7.
+2. Private inference changes no rule here. The judges stay pinned models, drawn from the bound registry, seated and counted under the bound policy's family minimums, under every defence in section 7.
 3. A route that serves another developer's model, such as a gateway, MUST serve the pinned model ID itself, and the registry entry names the route.
 
 ## 13. Appeals and bonds (reserved)
@@ -240,10 +246,10 @@ An adjudicator conforms to this version when it meets every requirement below. I
 | # | Requirement | Rules |
 | --- | --- | --- |
 | C1 | Judges every role of a deal under the bound basis and no other; never substitutes a version | 3.1, 3.4, 4.4 |
-| C2 | As primary, serves the policy and registry bodies before it signs | 3.2 |
-| C3 | Declines a deal it cannot run, never substituting a version | 3.4, 3.5 |
+| C2 | As primary, serves the policy and registry bodies, and states each role's family minimums and fractions, before it signs | 3.2 |
+| C3 | Declines a deal it cannot run or whose policy is malformed, never substituting a version | 3.4, 3.5, 4.2 |
 | C4 | Its policy pins every item in 4.2, and its hashes recompute | 4.2, 4.3 |
-| C5 | Its registry has pinned IDs only and two or more active families | 4.3 |
+| C5 | Its registry has pinned IDs only, and one family for each developer | 4.3 |
 | C6 | Runs no code from the deal; decides a failed required check without a judge | 5.2, 5.3 |
 | C7 | Seats the panel by its selection function from the inputs 6.2 names, so anyone can recompute it | 6.2, 6.3 |
 | C8 | Never draws again, calls a seat once, replaces no faulted seat, judges an attempt once per role | 6.4 |
@@ -252,9 +258,9 @@ An adjudicator conforms to this version when it meets every requirement below. I
 | C11 | Records each seat's input hash | 7.5 |
 | C12 | Establishes the three facts before any accept; treats a failed fact, an envelope that does not open with its held key, or a ciphertext that fails its hash as a defect; signs nothing only when it lost its key or cannot fetch the ciphertext | 8.1 to 8.4 |
 | C13 | Discloses the content key only as 8.5 allows | 8.5 |
-| C14 | Makes no panel decision on one family's verdicts | 9.2 |
+| C14 | Makes no panel decision on verdicts from fewer families than the bound decision family minimum, 2 when the policy is silent | 9.2 |
 | C15 | Applies the defaults for an undecided panel; the appeal adjudicator never escalates | 9.4 |
-| C16 | Writes every required record field, hashes it canonically, keeps content out of the public part | 10.1 to 10.4 |
+| C16 | Writes every required record field, the parameters the panel ran under among them, hashes it in the binding's canonical encoding, keeps content out of the public part | 10.1 to 10.4 |
 | C17 | Signs no decision that expires after its turn, and has no other act in a deal | 3.6, 11.1 |
 | C18 | Decides `cure`, not `reject`, for a defect before `deliverBy` and within the cap; rejects a defect after; a `cure` expires by `deliverBy`, reveals no seed and names only the defect's class (proposed) | 6.1, 8.4, 11.1 |
 
@@ -262,8 +268,6 @@ An adjudicator conforms to this version when it meets every requirement below. I
 
 - [RFC2119] Bradner, S., "Key words for use in RFCs to Indicate Requirement Levels", BCP 14, RFC 2119, March 1997.
 - [RFC8174] Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words", BCP 14, RFC 8174, May 2017.
-- [RFC8259] Bray, T., Ed., "The JavaScript Object Notation (JSON) Data Interchange Format", STD 90, RFC 8259, December 2017.
-- [RFC8785] Rundgren, A., Jordan, B., Erdtman, S., "JSON Canonicalization Scheme (JCS)", RFC 8785, June 2020.
 
 ## Appendix A. Crow's adjudicator today (informative)
 
@@ -285,7 +289,7 @@ This appendix is not part of the rules. It records what the reference adjudicato
 | 7.5 | Each seat's `inputHash` covers the rendered system and user text (`prompt.ts`) | Measured |
 | 8.3 | A lost deal key, a key store it cannot read, or a ciphertext the store cannot return: not judged, nothing signed (`service.ts`, `#lostDealKey`, `#judge`; `unreadable-delivery.test.ts`) | Measured |
 | 8.1, second fact | A plaintext that does not match its committed hash rejects (`mapIntakeError`, the default branch) | Measured |
-| 9.2 | `agg-4` and later escalate when valid verdicts span one family and need two families' fails for a reject after a fault (ADR-0043) | Inferred |
+| 9.2, with the default `D` of 2 | `agg-4` and later escalate when valid verdicts span one family and need two families' fails for a reject after a fault (ADR-0043). No released policy names a decision family minimum, so the default 2 applies, and the code's fixed 2 matches it | Inferred for the behaviour; measured for the constants (`packages/judgment/src/aggregate.ts`, `MIN_PASS_FAMILIES` and `MIN_DECISION_FAMILIES`) |
 | 10.2, 10.3 | `sealJudgment` seals the details and free text to the parties' keys, then `recordHashOf` hashes the canonical record. It carries `recordHash`, `signature` and `recordUri` inside the object and drops them before hashing: the same hash as a wrapper, in another shape (`service.ts`; ADR-0058) | Measured |
 | 11.1 | Each decision's `expiresAt` is the turn's deadline (`service.ts`, the decision builder) | Measured |
 | 12 | `providerPrivacy` names the provider class; every released policy uses `standard` (`kept-policies.json`) | Measured |
@@ -301,4 +305,8 @@ This appendix is not part of the rules. It records what the reference adjudicato
 | 8.1, third fact | At an accept the adjudicator seals the content key to the buyer afresh with a random ephemeral key (`service.ts` line 1048; `packages/core/src/crypto/envelope.ts`, `wrapKey`), and no code reads a `buyerSealedKeyHash` | Measured |
 | 9.2 at the appeal | Under D27a, a dispute rule this version reserves (13.2) and Crow runs as a default, a flagged case at the appeal after an escalation rejects unless every seat passes; a timeout there can sign a reject that rests on one family's verdicts, or none (ADR-0043 section 4) | Inferred |
 | 10.1 items 4, 6 | The record carries `plaintextHashVerified` and no result for the other two facts, and no screen version (`spec/schemas/judgment.schema.json`) | Measured |
+| 4.2 rule 4, 9.2 | The decision family minimum is not a policy field. Aggregation fixes it at 2 in code (`packages/judgment/src/aggregate.ts` lines 6 and 7; the frozen copies in `kept/agg-3.ts` and `kept/agg-4.ts`), so a policy cannot set another value | Measured |
+| 4.2 rule 4 | The policy schema refuses a family minimum below 2 for either role (`spec/schemas/adjudicator.schema.json`, `minFamilies` and `minFamiliesAppeal`, `minimum: 2`). It also sets floors this document does not: `panelSize` 3, `appealPanelSize` 5, `minValid` 2, `minValidAppeal` 3. The judgment package itself accepts a family minimum of 1 (`packages/judgment/src/terms.ts`, `validatePolicy`) | Measured |
+| 4.2 rule 7 | `validateFraction` refuses an accept or reject fraction of one half or less as "not a strict majority" (`packages/judgment/src/terms.ts`), and does not check that the two sum to more than 1. Aggregation also requires more pass votes than fail votes to accept, and the reverse to reject (`aggregate.ts`, `acceptShare` and `rejectShare`), a tie rule the policy cannot set | Measured |
+| 3.2, 10.1 item 7 | The policy body carries the family minimums and fractions, but no step states the defaults to the parties, and the record carries none of them (`spec/schemas/judgment.schema.json`) | Measured for the record; inferred for the serving step |
 | 6.1 | One seed per deal; per-attempt seeds wait for the next contract version (`HoldbackRules.sol`; P 7.3 rule 6, proposed) | Inferred, from the implementation's map |

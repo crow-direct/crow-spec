@@ -1,6 +1,6 @@
 # The Holdback Protocol: the seed
 
-- **Version:** v0.20014
+- **Version:** v0.20015
 - **Status:** Draft, until section 1's rule for leaving draft is met.
 - **Canonical copy:** this document, in https://github.com/rafaeldavid/crow-v0.2, at the tag named by its version. Implementations pin a tag; they keep no copy.
 
@@ -61,7 +61,7 @@ These are the non-negotiable rules. Each section after this one says how a deal 
 4. **Every hold ends.** Each deadline has a timeout that anyone can trigger, so funds never stay held forever.
 5. **Work is committed before it is judged.** The seller commits by hash to the work and to the key the buyer will receive, before anyone judges or pays (section 8).
 6. **The key must work.** No payment to the seller releases any key but the committed one, and no adjudicator accepts work unless it has established that this key opens it. The buyer gets the key only with the payment (section 8).
-7. **Verification, when chosen, is defended.** The parties choose whether an adjudicator judges the work. When one does: deterministic checks first, then a panel of pinned models from at least two families, with a seed no one can steer. Delivered content is data, never instructions.
+7. **Verification, when chosen, is defended.** The parties choose whether an adjudicator judges the work. When one does: deterministic checks first, then a panel of pinned models, from as many model families as the terms set, with a seed no one can steer. Delivered content is data, never instructions. The protocol sets no minimum for a party's own protection: where judging needs a number, the terms set it, and a default applies only when they are silent (section 9).
 8. **Settlement happens once.** Each deal settles exactly once, and pays only the accounts the terms name: the parties' accounts, the deciding adjudicator, if any, and the fee recipients.
 9. **Money is exact.** Amounts are integers in base units; rates are integers. No floating point in money or in anything signed.
 10. **No one is required.** Any single party, relay, adjudicator or model provider can refuse or vanish, and the deal still settles by its terms (section 10).
@@ -76,7 +76,7 @@ A settlement platform can host the protocol only if it provides each of these. A
 2. **Program-account authorization.** A way for settlement to ask a program account whether it authorized a message. Settlement MUST accept a key signature from a key account and the program's answer from a program account.
 3. **Domain-separated typed signature.** A signature over a typed, structured message whose domain binds the protocol name `Holdback`, the protocol version, the network's identifier and the settlement program's identifier. A signature under one domain MUST NOT verify under another.
 4. **Structure hash.** A collision-resistant hash of a typed message. The commitment ID and the delivery hash are structure hashes.
-5. **Body hash.** A collision-resistant hash of a body's canonical JSON [RFC8785], for the bodies the terms bind by hash.
+5. **Body hash.** A collision-resistant hash of a body's canonical encoding, for the bodies the terms bind by hash. The canonical encoding MUST give exactly one byte string for each body, so every implementation hashes the same body alike. The binding names the encoding and the hash function.
 6. **Content hash.** A hash function for plaintext and ciphertext that is collision-resistant and secure by current industry standard. The binding names the function. Each delivery MUST record which function it used, so a later binding can move to a stronger one without changing this document.
 7. **Funding authorization.** A message the payment account signs once that lets anyone move exactly the amount owed into the settlement program's custody: the hold, the price plus every fee, or for a variation the difference (7.6), so an agent never needs the platform's fee asset.
 8. **Custody under program control.** The settlement program holds the token and alone moves it, by the rules in section 7.
@@ -226,7 +226,7 @@ The buyer and the seller may change a deal at any point before it is final, toge
 This section applies when the terms name adjudicators.
 
 1. **Checks first.** Declarative deterministic checks MUST run before any model. A failed required check rejects, or returns the delivery for cure before `deliverBy` (7.3 rule 7; proposed). An adjudicator MUST NOT run code from the terms or the work.
-2. **A defended panel.** What the checks cannot decide goes to a panel of pinned model IDs from the registry the terms bound, from at least two model families. A decision MUST NOT rest on one family's verdicts alone.
+2. **A defended panel.** What the checks cannot decide goes to a panel of pinned model IDs from the registry the terms bound. The judging policy the terms bind sets how many model families the panel seats and how many families' verdicts a decision must rest on; where it is silent, each is two. A decision MUST NOT rest on verdicts from fewer families than the policy sets. When a panel judged, the judgment record MUST state both numbers and the voting thresholds the decision ran under.
 3. **No steering.** The panel MUST be a deterministic shuffle from the seed (7.3), and MUST NOT be drawn again because of its verdict.
 4. **Untrusted content.** Delivered content MUST NOT reach a judge's system or instruction position. Judges MUST have no tools, network or secrets. A judge's output MUST match its policy's output schema, or the judge abstains.
 5. **The terms only.** Judges check the work against the agreed terms, never the terms' fairness. The decision MUST carry the hash of the judgment record.
@@ -263,7 +263,7 @@ The protocol does not contain these at any version:
 
 ## 11. Bindings
 
-A binding maps section 5's primitives onto one platform, and names the cipher and the key-sealing scheme section 8 requires. It MUST publish test vectors for its structure hashes and signatures.
+A binding maps section 5's primitives onto one platform, and names the canonical encoding section 5.5 requires and the cipher and the key-sealing scheme section 8 requires. It MUST publish test vectors for its structure hashes and signatures.
 
 ### 11.1 The EVM binding
 
@@ -273,7 +273,8 @@ A binding maps section 5's primitives onto one platform, and names the cipher an
 | Program-account authorization | [ERC-1271] for an address with code; ECDSA over secp256k1 for one without |
 | Typed signature and domain | [EIP-712], domain `{name: "Holdback", version, chainId, verifyingContract}`, where `verifyingContract` is the settlement program |
 | Structure hash | EIP-712 `hashStruct` |
-| Body hash | keccak256 of the canonical JSON |
+| Canonical encoding | JSON [RFC8259], canonicalised by the JSON Canonicalization Scheme [RFC8785] |
+| Body hash | keccak256 of the canonical encoding's bytes; the same function serves wherever a rule hashes raw bytes with the body-hash function |
 | Content hash | SHA-256 |
 | Cipher for the work | AES-256-GCM |
 | Key sealing | `x25519-xsalsa20poly1305` (X25519 key agreement with XSalsa20-Poly1305, the NaCl box) |
@@ -364,6 +365,7 @@ The judge registry and policy are bound per deal, by hash.
 
 - [RFC2119] Bradner, S., "Key words for use in RFCs to Indicate Requirement Levels", BCP 14, RFC 2119, March 1997.
 - [RFC8174] Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words", BCP 14, RFC 8174, May 2017, https://www.rfc-editor.org/info/rfc8174/.
+- [RFC8259] Bray, T., Ed., "The JavaScript Object Notation (JSON) Data Interchange Format", STD 90, RFC 8259, December 2017.
 - [RFC8785] Rundgren, A., Jordan, B., Erdtman, S., "JSON Canonicalization Scheme (JCS)", RFC 8785, June 2020.
 - [EIP-712] "Typed structured data hashing and signing".
 - [ERC-1271] "Standard Signature Validation Method for Contracts".

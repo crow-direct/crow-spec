@@ -2,6 +2,12 @@
 
 The version of `protocol.md` is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## v0.20015 and adjudication v0.10003, 2026-12-05
+
+- No safety floor (ADR-0064, D122). Seed rule 7 and section 9.2: the judging policy the terms bind sets how many model families the panel seats and a decision rests on, two each when it is silent; the judgment record states the numbers.
+- Section 5.5: the body hash covers a canonical encoding the binding names. The EVM binding (11.1) keeps JSON canonicalised by RFC 8785, with keccak256.
+- `adjudication.md`: the family minimum, a new decision family minimum and the accept and reject fractions are policy parameters, with defaults of 2, 2 and 2/3. The fractions sum to more than 1 in place of the one-half floor. The registry may hold one family. The primary states the parameters before it signs; the record carries them (10.1 item 7). The policy, registry, input hash and record use the binding's canonical encoding. Conformance C2, C3, C5, C14 and C16 and Appendix A updated.
+
 ## v0.20014 and adjudication v0.10002, 2026-12-05
 
 - The seller's right to cure (proposed): a defect found before any judge is called, before `deliverBy`, gets the decision `cure`. The deal goes back to Held, and the seller may deliver again with the same attempt and seed until `deliverBy`. After `deliverBy`, a defect rejects. A panel's reject stays a verdict (seed rule 12; 7.2; 7.3 rule 7; `adjudication.md` 8.4) (ADR-0062, D120).
