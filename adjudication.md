@@ -140,13 +140,16 @@ The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC
 ## 8. The key duties
 
 1. **Three facts before any accept.** A deciding adjudicator MUST establish that the content key decrypts the ciphertext, that the plaintext matches its committed hash, and that the buyer's sealed key recomputed from that content key matches the delivery's `buyerSealedKeyHash` (P 8.4). It establishes them by opening the work, or by verifying a proof in a system its policy accepts (4.2 rule 9). The record says which.
-2. **A failed fact rejects.** If the adjudicator holds the content key and any fact fails, the decision is `reject` (P 8.4).
-3. **An unopened envelope is not a judgment.** If the envelope the seller sealed to the adjudicator does not open with any key the adjudicator published for receiving deliveries, or the ciphertext cannot be fetched, the adjudicator cannot tell the seller's fault from its own. It MUST NOT accept, and it does not decide: it signs nothing, and its turn passes (section 11). P 8.4's reject binds an adjudicator that decides.
-4. **The content key stays private.** The adjudicator uses the content key and the plaintext only to judge. It MUST NOT disclose either, except:
+2. **A failed fact rejects.** If any fact is not established, the decision is `reject` (P 8.4), except in the two cases of rule 3.
+3. **Its own fault, or nobody's, passes the turn.** The adjudicator MUST sign nothing, and let its turn pass (section 11), only when:
+   1. it no longer holds the secret for the key it published to receive this delivery, such as after a lost key or a store outage; or
+   2. the ciphertext cannot be fetched.
+4. **The seller's fault rejects.** When the adjudicator holds the secret that matches the key it published to receive this delivery, and the seller's envelope does not open with it, the seller sealed it wrong: the first fact is not established, and the decision is `reject` (P 8.4). A ciphertext that is fetched but does not match its committed hash rejects the same way. Otherwise a seller could corrupt its envelopes to skip one adjudicator, or all of them, and reach the turn or the default outcome it prefers.
+5. **The content key stays private.** The adjudicator uses the content key and the plaintext only to judge. It MUST NOT disclose either, except:
    1. an `accept` carries the buyer's sealed key the delivery committed, and no other (P 8.5);
    2. an `escalate` carries the content key sealed to the appeal adjudicator (P 13, `escalationKeys`);
    3. the judges receive the plaintext through the providers the policy declares (4.2 rule 10).
-5. **Erase at the end.** An adjudicator SHOULD erase the plaintext, the content key and any secret key it made for the deal once the deal is final.
+6. **Erase at the end.** An adjudicator SHOULD erase the plaintext, the content key and any secret key it made for the deal once the deal is final.
 
 ## 9. Aggregation
 
@@ -225,8 +228,8 @@ An adjudicator conforms to this version when it meets every requirement below. I
 | C9 | Keeps delivered content out of instruction positions, and gives judges no tools, network or secrets | 7.1, 7.2 |
 | C10 | Abstains on output that fails the schema, with only the two evidence-field exceptions | 7.3, 7.4 |
 | C11 | Records each seat's input hash | 7.5 |
-| C12 | Establishes the three facts before any accept; rejects on a failed fact; signs nothing on an unopened envelope | 8.1 to 8.3 |
-| C13 | Discloses the content key only as 8.4 allows | 8.4 |
+| C12 | Establishes the three facts before any accept; rejects on a failed fact, an envelope that does not open with its held key, or a ciphertext that fails its hash; signs nothing only when it lost its key or cannot fetch the ciphertext | 8.1 to 8.4 |
+| C13 | Discloses the content key only as 8.5 allows | 8.5 |
 | C14 | Makes no panel decision on one family's verdicts | 9.2 |
 | C15 | Applies the defaults for an undecided panel; the appeal adjudicator never escalates | 9.4 |
 | C16 | Writes every required record field, hashes it canonically, keeps content out of the public part | 10.1 to 10.4 |
@@ -257,7 +260,8 @@ This appendix is not part of the rules. It records what the reference adjudicato
 | 7.2 | The live provider calls carry no tool definitions (`live.ts`) | Measured |
 | 7.3, 7.4 | The two exceptions are ADR-0049 (`agg-5`) and ADR-0050 (`agg-6` and later); the canary is scanned first | Inferred |
 | 7.5 | Each seat's `inputHash` covers the rendered system and user text (`prompt.ts`) | Measured |
-| 8.3 | An envelope that does not open, or a ciphertext the store cannot return, is not judged and nothing is signed (`service.ts`, `mapIntakeError`; `unreadable-delivery.test.ts`) | Measured |
+| 8.3 | A lost deal key, a key store it cannot read, or a ciphertext the store cannot return: not judged, nothing signed (`service.ts`, `#lostDealKey`, `#judge`; `unreadable-delivery.test.ts`) | Measured |
+| 8.1, second fact | A plaintext that does not match its committed hash rejects (`mapIntakeError`, the default branch) | Measured |
 | 9.2 | `agg-4` and later escalate when valid verdicts span one family and need two families' fails for a reject after a fault (ADR-0043) | Inferred |
 | 10.2, 10.3 | `sealJudgment` seals the details and free text to the parties' keys, then `recordHashOf` hashes the canonical record. It carries `recordHash`, `signature` and `recordUri` inside the object and drops them before hashing: the same hash as a wrapper, in another shape (`service.ts`; ADR-0058) | Measured |
 | 11.1 | Each decision's `expiresAt` is the turn's deadline (`service.ts`, the decision builder) | Measured |
@@ -269,6 +273,7 @@ This appendix is not part of the rules. It records what the reference adjudicato
 | --- | --- | --- |
 | 4.2 rule 1 | The deterministic check kinds sit beside the policy, outside `policyHash` (`adjudicator.schema.json`, `checkKinds`; ADR-0036 section 1) | Measured |
 | 4.2 rule 6 | The policy names no output schema; the template pair and the aggregation version imply it (ADR-0050 section 4) | Measured |
+| 8.4 | When it holds the matching key and the envelope still does not open, `mapIntakeError` maps `key_unwrap_failed` to `adjudicator_unavailable` and signs nothing. A fetched ciphertext that fails its hash maps to `invalid_state` and is retried (`service.ts`, `mapIntakeError`; `unreadable-delivery.test.ts`, the test of a store that returns other bytes). Both should reject | Measured |
 | 8.1, third fact | At an accept the adjudicator seals the content key to the buyer afresh with a random ephemeral key (`service.ts` line 1048; `packages/core/src/crypto/envelope.ts`, `wrapKey`), and no code reads a `buyerSealedKeyHash` | Measured |
 | 9.2 at the appeal | Under D27a, a dispute rule this version reserves (13.2) and Crow runs as a default, a flagged case at the appeal after an escalation rejects unless every seat passes; a timeout there can sign a reject that rests on one family's verdicts, or none (ADR-0043 section 4) | Inferred |
 | 10.1 items 4, 6 | The record carries `plaintextHashVerified` and no result for the other two facts, and no screen version (`spec/schemas/judgment.schema.json`) | Measured |

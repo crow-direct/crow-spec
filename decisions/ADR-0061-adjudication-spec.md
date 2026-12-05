@@ -19,7 +19,7 @@ Labels: **measured** (read in the source on 2026-12-05), **inferred**.
 2. **It refines `protocol.md` and keeps every rule in it.** Unlike `vault.md`, it is part of the Holdback protocol: it cites `protocol.md` normatively and `protocol.md` takes precedence over it.
 3. **Its own version.** `v0.1` plus a four-digit counter, tagged `adjudication-v0.1nnnn`, so a judging change does not move the seed's pin. Its "Refines" line names the `protocol.md` version it was checked against.
 4. **No seed rule changes.** Two readings are recorded here so a reviewer can contest them:
-   - P 8.4 says a fact not established rejects. `adjudication.md` 8.3 reads that rule as binding an adjudicator that holds the content key: when its own envelope does not open, it cannot tell the seller's fault from its own lost key, so it signs nothing and its turn passes. This follows ADR-0059 section 2 and the reference build [measured: `apps/adjudicator/src/service.ts`, `mapIntakeError`].
+   - P 8.4 says a fact not established rejects. `adjudication.md` 8.3 and 8.4 keep that, with one narrow case: when the fault may be the adjudicator's own or nobody's (it lost the secret for the key it published, or the ciphertext cannot be fetched), it signs nothing and its turn passes, as ADR-0059 section 2 says. When it holds the matching secret and the seller's envelope still does not open, or a fetched ciphertext fails its hash, it rejects; otherwise a seller could corrupt its envelopes to shop for a turn or a default (coordinator's ruling, 2026-12-05). The reference build signs nothing in the held-key case and retries the wrong-hash case [measured: `apps/adjudicator/src/service.ts`, `mapIntakeError`]; Appendix A records both as gaps.
    - P 9.2 forbids a decision on one family's verdicts. `adjudication.md` 9.2 applies it to every panel decision. Negotiated dispute clauses (D29) are reserved for a critical extension (13.2), as are party appeals and bonds. D27a's flagged appeal can reject after a timeout on fewer than two families' verdicts (ADR-0043 section 4), so the reference build does not meet 9.2 in that path; Appendix A records it.
 5. **Appendix A is informative.** It states what the reference adjudicator meets today, labelled measured or inferred, and moves to the implementation's own map when that map covers this document.
 
@@ -32,7 +32,7 @@ Labels: **measured** (read in the source on 2026-12-05), **inferred**.
 ## Consequences
 
 - An independent party can build an adjudicator and check it against seventeen conformance items.
-- The reference build has five gaps against the new rules, listed in Appendix A: the check kinds outside `policyHash`, no output schema named in the policy, the buyer's sealed key not recomputed deterministically, the flagged-appeal path of D27a, and two record fields.
+- The reference build has six gaps against the new rules, listed in Appendix A: the check kinds outside `policyHash`, no output schema named in the policy, the buyer's sealed key not recomputed deterministically, no reject for a wrongly sealed envelope or a ciphertext that fails its hash, the flagged-appeal path of D27a, and two record fields.
 - `panel-1` becomes a written rule; the reference build's selection function must keep matching it.
 
 ## Litmus tests
