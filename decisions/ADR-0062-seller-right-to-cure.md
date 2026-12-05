@@ -1,6 +1,6 @@
 # ADR-0062: The seller may cure a defect until `deliverBy`; a panel's reject stays a verdict
 
-- **Status:** Proposed, 2026-12-05. Waits for Rafa's reading; nothing is built. Every new rule is marked "(proposed)" in `protocol.md` and `adjudication.md`.
+- **Status:** Accepted, 2026-12-05. Rafa approved the merge the same day, taking the recommended answer on all six open points: "Go ahead and merge when ready". Nothing is built yet. The new rules stay marked "(proposed)" in `protocol.md` and `adjudication.md` until a deployment applies `cure`.
 - **Date:** 2026-12-05
 - **Raised by:** Rafa, 2026-12-05: adjudication is benevolent, innocent until proven guilty. "A bad submission by a seller should be assumed they made a mistake in the submission so as to allow for resubmission up until the deadline agreed in contract." The standard term is the seller's right to cure (UCC §2-508).
 - **Builds on:** ADR-0001 (neutrality), ADR-0006 (defended judgment), ADR-0043 (no one-family decision), ADR-0048 (the grace period), ADR-0054 (seller retry), ADR-0059 (per-deal adjudicator keys), ADR-0061 (`adjudication.md`); D26, D28, D29, D31, D32, D119.
@@ -80,16 +80,16 @@ Labels: **measured** (read in the source on 2026-12-05), **inferred**.
 ## Consequences
 
 - **Reference implementation, later, after Rafa reads this record.** The next contract version: a `cure` outcome for the deciding role before `deliverBy`, Delivered or Escalated back to Held, a delivery in Held with the returned attempt, the buyer's accept in Held after a return, no fee for a return. The adjudicator: `cure` in `mapIntakeError` and the check path before `deliverBy`. The formal model and fixtures follow.
-- **The two held adjudicator fixes** (reject when the held key does not open the envelope; reject a ciphertext that fails its hash) match 8.4 on a deployment that does not apply `cure`, such as the phase-one contracts [inferred]. Whether they ship before cure exists is Rafa's call (open point 6).
+- **The two held adjudicator fixes** (reject when the held key does not open the envelope; reject a ciphertext that fails its hash) match 8.4 on a deployment that does not apply `cure`, such as the phase-one contracts [inferred]. Rafa answered that they ship for phase one (open point 6).
 - **`adjudication.md` Appendix A** records the measured gap: the phase-one contract accepts only `accept`, `reject` and `escalate`, and the adjudicator never decides `cure`.
 
-## Open points for Rafa
+## Open points, answered by Rafa
 
-Each has a recommended answer.
+Rafa took the recommended answer on each point, 2026-12-05.
 
-1. **The list of defects goes beyond the four agreed.** It adds a content key that does not decrypt the ciphertext, and a buyer's sealed key that does not match its hash. Both are sealing mistakes found before any judge, like the four. Recommended: keep both.
-2. **May the terms waive cure, with a cap of 0?** Recommended: yes, as Rafa answered for retries in ADR-0054 open point 1. The protocol honours a cure whenever the terms allow one; the terms may allow none.
-3. **May the buyer accept a returned delivery on its own, in Held?** Recommended: yes. It pays the seller and gives the buyer the work, as "accept after a reject" does.
-4. **Rule 5 of P 7.3 now counts windows from the later of `deliverBy` and the delivery's time.** This changes ADR-0054's proposed wording only for a redelivery posted before `deliverBy`. Recommended: accept.
-5. **A ciphertext no one can fetch.** It still passes the turn at any time (8.3), so a seller who wants a default that pays it could post a location no one can fetch. Cure does not open this gap; it was there before. Recommended: a separate record. One option: return such a delivery for cure before `deliverBy`, and settle what happens after `deliverBy` in that record.
-6. **The two held adjudicator fixes for 8.4.** Recommended: ship them for the phase-one deployment, where 8.4 rejects at any time. Cure arrives with the next contract version.
+1. **The list of defects goes beyond the four agreed.** It adds a content key that does not decrypt the ciphertext, and a buyer's sealed key that does not match its hash. Both are sealing mistakes found before any judge, like the four. Recommended: keep both. **Answered: keep both.**
+2. **May the terms waive cure, with a cap of 0?** Recommended: yes, as Rafa answered for retries in ADR-0054 open point 1. The protocol honours a cure whenever the terms allow one; the terms may allow none. **Answered: yes.**
+3. **May the buyer accept a returned delivery on its own, in Held?** Recommended: yes. It pays the seller and gives the buyer the work, as "accept after a reject" does. **Answered: yes.**
+4. **Rule 5 of P 7.3 now counts windows from the later of `deliverBy` and the delivery's time.** This changes ADR-0054's proposed wording only for a redelivery posted before `deliverBy`. Recommended: accept. **Answered: accepted.**
+5. **A ciphertext no one can fetch.** It still passes the turn at any time (8.3), so a seller who wants a default that pays it could post a location no one can fetch. Cure does not open this gap; it was there before. Recommended: a separate record. One option: return such a delivery for cure before `deliverBy`, and settle what happens after `deliverBy` in that record. **Answered: a separate record.**
+6. **The two held adjudicator fixes for 8.4.** Recommended: ship them for the phase-one deployment, where 8.4 rejects at any time. Cure arrives with the next contract version. **Answered: ship them for phase one;** the coordinator schedules that work separately.
