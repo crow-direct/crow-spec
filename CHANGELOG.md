@@ -1,6 +1,10 @@
 # Changelog
 
-The version is `v0.2` followed by a four-digit counter; each published change adds one.
+The version of `protocol.md` is `v0.2` followed by a four-digit counter, and that of `vault.md` is `v0.1` followed by one; each published change to a document adds one to its counter.
+
+## vault v0.10001, 2026-12-05
+
+- New `vault.md`: the Vault protocol, spend controls for agents, scoped to commerce controls and approvals. Its own version and tags (`vault-v0.1nnnn`). No change to `protocol.md` (ADR-0060, D118).
 
 ## v0.20013, 2026-12-04
 

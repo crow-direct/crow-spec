@@ -30,6 +30,7 @@ This repository holds the protocol's definition, `protocol.md`, and its informat
 - **The `v0.2` part moves only by the editor's decision,** and must move whenever a signed message's fields change (section 13). The counter never enters the signing domain, so a counter change never invalidates a signature.
 - **A pull request that bumps the counter** updates the version in `protocol.md`, in the "For" line of each companion and in `README.md`, and adds a `CHANGELOG.md` entry with the new version, the date and one line per change.
 - **After the merge,** the editor tags the merge commit with the new version, such as `v0.20013`. Implementations pin that tag.
+- **`vault.md` keeps its own version,** `v0.1` followed by a four-digit counter, under the same rules: every published change to it adds one, it updates only its own version line and a `CHANGELOG.md` entry, and the editor tags the merge commit `vault-` followed by the version, such as `vault-v0.10001`. A change to `vault.md` alone does not move `protocol.md`'s counter, and the reverse.
 
 [RFC 2119]: https://www.rfc-editor.org/rfc/rfc2119
 [RFC 8174]: https://www.rfc-editor.org/rfc/rfc8174
