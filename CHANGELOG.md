@@ -2,6 +2,13 @@
 
 The version of `protocol.md` is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## vault v0.10002, 2026-12-05
+
+- A vault holds one or more assets, not one token: "asset" replaces "token" in the core, and the binding defines an asset's identifier. The top principal adds an asset by transaction; no asset leaves the set (5.1, 5.4, seed rules 1, 8 and 11).
+- Caps, counters, refusals and fees are kept per asset; a charge names its asset, and a grant whose caps do not name an asset cannot spend it (6.1, 7, seed rule 2).
+- Slips sign each asset beside its caps (8.3.9); the approval surface shows each asset by its whole identifier, with each cap beside it (8.6).
+- EVM binding: assets are ERC-20 tokens with ERC-3009; the native coin is refused; the slip type's `Caps` carries an `AssetCaps[]` array. New invariant I9 and tests C32 to C36 (ADR-0063, D121).
+
 ## adjudication v0.10001, 2026-12-05
 
 - New `adjudication.md`: what any adjudicator the parties name must do to interoperate, refining `protocol.md` sections 8.4 to 8.6 and 9. Its own version and tags (`adjudication-v0.1nnnn`). No change to `protocol.md` (ADR-0061, D119).
