@@ -7,6 +7,8 @@ This repository holds the canonical definition of the Holdback protocol, [`proto
 - [`lineage.md`](lineage.md): the protocol as a continuation of escrow's history, at machine speed, for agreements between machines;
 - [`standards.md`](standards.md): the external standards the protocol, its EVM binding and the reference implementation use.
 
+It also holds [`vault.md`](vault.md), a second, separate protocol: the rules for spend controls for agents, scoped to commerce controls and approvals. It stands alone, takes precedence over every implementation of it, and has its own version and tags (`vault-v0.1nnnn`); Crow Vault runs on it (ADR-0060).
+
 It also holds [`decisions/`](decisions/): the decision records (ADRs, `ADR-nnnn-*.md`) and the decision log (`decisions-today.md`, entries D1 onward) for the protocol and its reference implementation. They moved here from the reference implementation's repository on 2026-12-04, byte for byte from its commit `58de63ac`. Links inside them point to paths in that repository as they stood then; task files, research and reviews they cite are kept privately.
 
 `protocol.md` stands alone and depends on no other document but the external standards it names. It states the minimum rules that agent-to-agent commerce with a work-verifying escrow needs. It is written in BCP 14 keywords (RFC 2119 as RFC 8174 clarifies it). Crow is the product that runs on it.
@@ -21,7 +23,7 @@ An implementation pins a tag of this repository and keeps no copy of these docum
 
 | Implementation | Pin | Where each rule comes from, what runs today, open items |
 | --- | --- | --- |
-| Crow, https://github.com/rafaeldavid/crow | `spec/protocol.pin.json` | `spec/protocol-sources.md` |
+| Crow, https://github.com/crow-direct/crow | `spec/protocol.pin.json` | `spec/protocol-sources.md` |
 
 ## Status of the draft
 
