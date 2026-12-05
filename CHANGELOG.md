@@ -2,6 +2,14 @@
 
 The version of `protocol.md` is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## v0.20014 and adjudication v0.10002, 2026-12-05
+
+- The seller's right to cure (proposed): a defect found before any judge is called, before `deliverBy`, gets the decision `cure`. The deal goes back to Held, and the seller may deliver again with the same attempt and seed until `deliverBy`. After `deliverBy`, a defect rejects. A panel's reject stays a verdict (seed rule 12; 7.2; 7.3 rule 7; `adjudication.md` 8.4) (ADR-0062, D120).
+- The acceptance body may cap returns for cure, 0 included; without a cap there is none (7.1 rule 8; `adjudication.md` 4.1 rule 4).
+- The buyer may accept a returned delivery in Held; a return earns no fee (7.2, 7.4).
+- 7.3 rule 5 (proposed): a delivery's windows count from the later of `deliverBy` and the time it was posted.
+- Section 14: a deployment states whether it applies `cure`. No signed field changes; the signing domain stays `0.2`.
+
 ## vault v0.10002, 2026-12-05
 
 - A vault holds one or more assets, not one token: "asset" replaces "token" in the core, and the binding defines an asset's identifier. The top principal adds an asset by transaction; no asset leaves the set (5.1, 5.4, seed rules 1, 8 and 11).

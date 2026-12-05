@@ -1,7 +1,7 @@
 # The Holdback Protocol: adjudication
 
-- **Version:** v0.10001
-- **Refines:** `protocol.md` v0.20013, sections 8.4 to 8.6 and 9.
+- **Version:** v0.10002
+- **Refines:** `protocol.md` v0.20014, sections 8.4 to 8.6 and 9.
 - **Status:** Draft. It leaves draft with `protocol.md`.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `adjudication-` followed by its version, such as `adjudication-v0.10001`. Implementations pin a tag; they keep no copy.
 
@@ -36,6 +36,7 @@ Terms defined in `protocol.md` section 2 keep their meaning.
 - **Undecided:** the state of a panel whose valid verdicts meet neither the accept rule nor the reject rule (9.3).
 - **Judgment record:** the adjudicator's account of one judgment, bound by hash into its decision (section 10).
 - **Final:** a deal is final when it reaches `Released`, `Refunded`, `Settled` or `Varied` (P 7.2).
+- **Defect (proposed):** as P 2 defines it; 8.4 lists the cases. A lost key or a ciphertext that cannot be fetched (8.3) is not a defect.
 
 ## 3. Roles
 
@@ -55,6 +56,7 @@ Terms defined in `protocol.md` section 2 keep their meaning.
 1. The acceptance body MUST state the deterministic checks, each with its kind, its parameters and whether it is required; the rubric's criteria, each with an ID and an integer weight; and the rubric's pass threshold as an integer.
 2. The rubric MAY be empty. A deal with an empty rubric is decided by its checks alone (5.4).
 3. The body MUST follow the acceptance format the policy names (4.2 rule 1). Its body hash is `acceptanceHash` (P 5.5).
+4. The body MAY cap how many times the deal's deliveries are returned for cure, at any count from 0 (P 7.1 rule 8). Without a cap there is no limit before `deliverBy` (proposed).
 
 ### 4.2 The policy
 
@@ -88,7 +90,7 @@ The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC
 
 1. An adjudicator judges in this order: the key duties (section 8); the deterministic checks; the steps before the panel; the panel; aggregation (section 9); the record (section 10); the signed decision.
 2. **No code runs from the deal.** An adjudicator MUST NOT execute code the terms or the work supply (P 9.1). A check kind is a fixed function of the plaintext and the check's parameters, with bounded time and memory. Its parameters are data: a kind MAY take a pattern in a fixed language that is not Turing-complete.
-3. **A failed required check rejects.** The decision is `reject`, and no judge is called.
+3. **A failed required check is a defect.** No judge is called, and 8.4 decides between `cure` and `reject` (proposed).
 4. **Checks alone can accept.** When every required check passes and the rubric is empty, the decision is `accept`, and no judge is called.
 5. **The panel judges the rest.** Otherwise the panel judges the delivery against the rubric.
 
@@ -97,7 +99,7 @@ The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC
 ### 6.1 The seed
 
 1. The seed is the decision's `seed` field, the one settlement's verifier program accepts for the role and the attempt (P 7.3). The primary's comes from the chain it committed to in its acceptance. The fallback's and the appeal adjudicator's derive from the public beacon round settlement fixes, as the binding states.
-2. The primary MUST NOT reveal or use an attempt's seed outside judging that attempt before its decision reveals it.
+2. The primary MUST NOT reveal or use an attempt's seed outside judging that attempt before its decision reveals it. A `cure` reveals no seed (P 7.3 rule 7; proposed).
 
 ### 6.2 The selection function
 
@@ -122,7 +124,7 @@ The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC
 1. A panel MUST NOT be drawn again because of its verdicts (P 9.3).
 2. Each seat is called once for each role and attempt. An adjudicator MAY retry a call that failed in transport before any output arrived, once, with the same input. It MUST NOT call a judge again after it received any output.
 3. A seat that faults stays faulted. No other entry takes its place.
-4. An adjudicator MUST NOT judge one attempt twice in one role.
+4. An adjudicator MUST NOT judge one attempt twice in one role. A `cure` calls no judge, so it is not a judgment: the attempt is judged once, on the delivery that cures it (proposed).
 
 ## 7. Defences
 
@@ -140,11 +142,30 @@ The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC
 ## 8. The key duties
 
 1. **Three facts before any accept.** A deciding adjudicator MUST establish that the content key decrypts the ciphertext, that the plaintext matches its committed hash, and that the buyer's sealed key recomputed from that content key matches the delivery's `buyerSealedKeyHash` (P 8.4). It establishes them by opening the work, or by verifying a proof in a system its policy accepts (4.2 rule 9). The record says which.
-2. **A failed fact rejects.** If any fact is not established, the decision is `reject` (P 8.4), except in the two cases of rule 3.
+2. **A failed fact is a defect.** If any fact is not established, the delivery has a defect and rule 4 decides (P 8.4), except in the two cases of rule 3.
 3. **Its own fault, or nobody's, passes the turn.** The adjudicator MUST sign nothing, and let its turn pass (section 11), only when:
    1. it no longer holds the secret for the key it published to receive this delivery, such as after a lost key or a store outage; or
    2. the ciphertext cannot be fetched.
-4. **The seller's fault rejects.** When the adjudicator holds the secret that matches the key it published to receive this delivery, and the seller's envelope does not open with it, the seller sealed it wrong: the first fact is not established, and the decision is `reject` (P 8.4). A ciphertext that is fetched but does not match its committed hash rejects the same way. Otherwise a seller could corrupt its envelopes to skip one adjudicator, or all of them, and reach the turn or the default outcome it prefers.
+4. **A defect is cured before `deliverBy` and rejects after it (proposed).** A defect is one of these, found by an adjudicator that holds the secret for the key it published to receive this delivery and has fetched the ciphertext:
+   1. the seller's envelope does not open with that secret;
+   2. the fetched ciphertext does not match its committed hash;
+   3. the content key does not decrypt the ciphertext;
+   4. the plaintext does not match its committed hash;
+   5. the buyer's sealed key, recomputed from the content key, does not match `buyerSealedKeyHash`;
+   6. a required deterministic check fails (5.3).
+
+   What the adjudicator decides:
+
+   | When | Decision |
+   | --- | --- |
+   | Before `deliverBy`, below the cure cap (4.1 rule 4), on a deployment that applies `cure` (P 14) | `cure` (P 7.3 rule 7): the seller MAY deliver again, with the same attempt, until `deliverBy` |
+   | After `deliverBy`, at the cap, or on a deployment that does not apply `cure` | `reject` (P 8.4) |
+
+   - **Why a defect rejects after `deliverBy`.** Otherwise a seller could corrupt its envelopes to skip one adjudicator, or all of them, and reach the turn or the default outcome it prefers.
+   - **What a `cure` discloses.** Its record names the defect's class from the list above and, for a failed check, the check's ID (10.4). It MUST NOT disclose the plaintext or the content key.
+   - **Promptly.** An adjudicator SHOULD decide a delivery that has a defect as soon as it finds the defect, so the seller has time to cure. A seller that delivers close to `deliverBy` carries the risk that its defect rejects.
+   - **A panel's reject is a verdict.** A `cure` is only for a defect. A delivery that reaches the panel and is rejected there is not returned.
+
 5. **The content key stays private.** The adjudicator uses the content key and the plaintext only to judge. It MUST NOT disclose either, except:
    1. an `accept` carries the buyer's sealed key the delivery committed, and no other (P 8.5);
    2. an `escalate` carries the content key sealed to the appeal adjudicator (P 13, `escalationKeys`);
@@ -187,7 +208,7 @@ The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC
 
 ## 11. Deadlines and the default outcome
 
-1. **A decision counts only on time.** An adjudicator MUST sign each decision with an expiry no later than its turn's deadline: `judgeBy` for the primary, `fallbackBy` for the fallback, the end of `appealDecideWindow` for the appeal adjudicator. It SHOULD sign early enough that settlement applies it before then.
+1. **A decision counts only on time.** An adjudicator MUST sign each decision with an expiry no later than its turn's deadline: `judgeBy` for the primary, `fallbackBy` for the fallback, the end of `appealDecideWindow` for the appeal adjudicator. A `cure` MUST also expire no later than `deliverBy`; if it is not applied by then, the adjudicator decides the delivery again, and the defect rejects (8.4; proposed). It SHOULD sign early enough that settlement applies it before then.
 2. **Silence passes the turn.** An adjudicator that is late, offline, or declines has no decision, and the deal moves on without it:
 
    | Absent | What follows |
@@ -195,6 +216,7 @@ The policy is a JSON body [RFC8259]. Its body hash, over its canonical JSON [RFC
    | The primary | The fallback's turn after `judgeBy`, or the default outcome if no fallback is named |
    | The fallback | The default outcome after `fallbackBy` |
    | The appeal adjudicator | The default outcome when its window ends |
+   | The seller, after a `cure` | The reclaim refunds the buyer after `deliverBy` (P 7.2) |
    | A model provider | Its seats fault; the panel decides on the rest or is undecided (9.4) |
    | The beacon | No seed for the fallback or the appeal adjudicator; their turn passes |
 
@@ -222,18 +244,19 @@ An adjudicator conforms to this version when it meets every requirement below. I
 | C3 | Declines a deal it cannot run, never substituting a version | 3.4, 3.5 |
 | C4 | Its policy pins every item in 4.2, and its hashes recompute | 4.2, 4.3 |
 | C5 | Its registry has pinned IDs only and two or more active families | 4.3 |
-| C6 | Runs no code from the deal; a failed required check rejects without a judge | 5.2, 5.3 |
+| C6 | Runs no code from the deal; decides a failed required check without a judge | 5.2, 5.3 |
 | C7 | Seats the panel by its selection function from the inputs 6.2 names, so anyone can recompute it | 6.2, 6.3 |
 | C8 | Never draws again, calls a seat once, replaces no faulted seat, judges an attempt once per role | 6.4 |
 | C9 | Keeps delivered content out of instruction positions, and gives judges no tools, network or secrets | 7.1, 7.2 |
 | C10 | Abstains on output that fails the schema, with only the two evidence-field exceptions | 7.3, 7.4 |
 | C11 | Records each seat's input hash | 7.5 |
-| C12 | Establishes the three facts before any accept; rejects on a failed fact, an envelope that does not open with its held key, or a ciphertext that fails its hash; signs nothing only when it lost its key or cannot fetch the ciphertext | 8.1 to 8.4 |
+| C12 | Establishes the three facts before any accept; treats a failed fact, an envelope that does not open with its held key, or a ciphertext that fails its hash as a defect; signs nothing only when it lost its key or cannot fetch the ciphertext | 8.1 to 8.4 |
 | C13 | Discloses the content key only as 8.5 allows | 8.5 |
 | C14 | Makes no panel decision on one family's verdicts | 9.2 |
 | C15 | Applies the defaults for an undecided panel; the appeal adjudicator never escalates | 9.4 |
 | C16 | Writes every required record field, hashes it canonically, keeps content out of the public part | 10.1 to 10.4 |
 | C17 | Signs no decision that expires after its turn, and has no other act in a deal | 3.6, 11.1 |
+| C18 | Decides `cure`, not `reject`, for a defect before `deliverBy` and within the cap; rejects a defect after; a `cure` expires by `deliverBy`, reveals no seed and names only the defect's class (proposed) | 6.1, 8.4, 11.1 |
 
 ## 15. References
 
@@ -273,7 +296,8 @@ This appendix is not part of the rules. It records what the reference adjudicato
 | --- | --- | --- |
 | 4.2 rule 1 | The deterministic check kinds sit beside the policy, outside `policyHash` (`adjudicator.schema.json`, `checkKinds`; ADR-0036 section 1) | Measured |
 | 4.2 rule 6 | The policy names no output schema; the template pair and the aggregation version imply it (ADR-0050 section 4) | Measured |
-| 8.4 | When it holds the matching key and the envelope still does not open, `mapIntakeError` maps `key_unwrap_failed` to `adjudicator_unavailable` and signs nothing. A fetched ciphertext that fails its hash maps to `invalid_state` and is retried (`service.ts`, `mapIntakeError`; `unreadable-delivery.test.ts`, the test of a store that returns other bytes). Both should reject | Measured |
+| 8.4, after `deliverBy` | When it holds the matching key and the envelope still does not open, `mapIntakeError` maps `key_unwrap_failed` to `adjudicator_unavailable` and signs nothing. A fetched ciphertext that fails its hash maps to `invalid_state` and is retried (`service.ts`, `mapIntakeError`; `unreadable-delivery.test.ts`, the test of a store that returns other bytes). Both should reject after `deliverBy` | Measured |
+| 8.4, before `deliverBy` | No cure. The phase-one contract accepts only `accept`, `reject` and `escalate` (`contracts/src/HoldbackTypes.sol`, `isValidOutcome`), and the adjudicator decides no `cure`: a failed plaintext hash or a failed required check rejects at any time (`mapIntakeError`, the default branch). A deployment that does not apply `cure` rejects under 8.4's table, so the adjudicator meets 8.4 on it once the two rows above are fixed | Measured |
 | 8.1, third fact | At an accept the adjudicator seals the content key to the buyer afresh with a random ephemeral key (`service.ts` line 1048; `packages/core/src/crypto/envelope.ts`, `wrapKey`), and no code reads a `buyerSealedKeyHash` | Measured |
 | 9.2 at the appeal | Under D27a, a dispute rule this version reserves (13.2) and Crow runs as a default, a flagged case at the appeal after an escalation rejects unless every seat passes; a timeout there can sign a reject that rests on one family's verdicts, or none (ADR-0043 section 4) | Inferred |
 | 10.1 items 4, 6 | The record carries `plaintextHashVerified` and no result for the other two facts, and no screen version (`spec/schemas/judgment.schema.json`) | Measured |

@@ -1,6 +1,6 @@
 # The Holdback Protocol: the seed
 
-- **Version:** v0.20013
+- **Version:** v0.20014
 - **Status:** Draft, until section 1's rule for leaving draft is met.
 - **Canonical copy:** this document, in https://github.com/rafaeldavid/crow-v0.2, at the tag named by its version. Implementations pin a tag; they keep no copy.
 
@@ -35,6 +35,8 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 - **Settlement program:** the on-chain program that holds funds and applies these rules.
 - **Relay:** anyone who submits a signed message for someone else, such as an operator node.
 - **Default outcome:** what anyone may trigger when no decision comes in time: the price to the buyer or to the seller, as the terms name.
+- **Defect (proposed):** a fault an adjudicator finds in a delivery before any judge is called: one of the three facts of 8.4 not established through the seller's fault, or a failed required deterministic check.
+- **Cure (proposed):** a delivery that replaces one an adjudicator returned for a defect (7.3 rule 7).
 
 ## 3. The parties
 
@@ -64,6 +66,7 @@ These are the non-negotiable rules. Each section after this one says how a deal 
 9. **Money is exact.** Amounts are integers in base units; rates are integers. No floating point in money or in anything signed.
 10. **No one is required.** Any single party, relay, adjudicator or model provider can refuse or vanish, and the deal still settles by its terms (section 10).
 11. **A failed judgment can be revisited, as the terms say.** The terms set a grace period during which a reject holds the price, so the buyer can still accept or both can settle. The terms also set how many delivery attempts the seller has. Settlement MUST honour a retry whenever the terms allow one, and the terms MAY allow none. A grace period of 0 and one attempt are allowed values.
+12. **A defect before `deliverBy` is a mistake, not a verdict (proposed).** When an adjudicator finds a defect before `deliverBy`, it returns the delivery, and the seller MAY cure it until `deliverBy`. A cure uses no attempt and draws no new panel. After `deliverBy` a defect rejects. A panel's reject is always a verdict. The terms MAY cap the number of returns, 0 included.
 
 ## 5. Primitives a platform provides
 
@@ -125,9 +128,10 @@ A platform that lacks one of these cannot host a conforming deployment.
 2. The commitment ID MUST be the structure hash of the terms.
 3. The deadlines MUST be strictly ordered: `offerExpiresAt < fundBy < deliverBy < judgeBy < fallbackBy`. The escalation window `appealDecideWindow` MUST be greater than zero, since a window of zero can never be decided. Its smallest useful value is whatever the platform can decide within; a binding MAY state it, and MUST NOT refuse a value only because it is short.
 4. `rejectGraceWindow` is how long a reject holds the price, 0 or more, up to the largest value the binding can carry.
-5. `maxSubmissions` is the number of delivery attempts, 1 or more. A count above 1 MUST come with a grace period above 0, since only a held reject leaves room for another attempt (proposed).
+5. `maxSubmissions` is the number of delivery attempts, 1 or more. A count above 1 MUST come with a grace period above 0, since only a held reject leaves room for another attempt (proposed). A cure is not an attempt (7.3 rule 7).
 6. **Adjudication is optional.** The terms MAY name no adjudicator; the deal then has no judgment, and ends by the buyer's accept, a change both parties sign (7.6) or the default outcome. When the terms name a primary, they MAY leave the fallback or the appeal adjudicator unnamed; an unnamed role's turn passes to the default outcome.
 7. **The default outcome** sends the price to the buyer's payment account or to the seller's payout account, as the terms name. If the terms are silent, it is a refund to the buyer.
+8. **The cure cap (proposed).** The acceptance criteria MAY cap how many times the deal's deliveries are returned for cure, at any count from 0. Without a cap, the seller may cure as often as it delivers before `deliverBy`.
 
 ### 7.2 Steps
 
@@ -135,8 +139,9 @@ A platform that lacks one of these cannot host a conforming deployment.
 | --- | --- | --- | --- |
 | Agree and fund | Seller (the terms), primary adjudicator (acceptance) if one is named, buyer (agreement), buyer's payment account (funding) | Before `offerExpiresAt` and `fundBy` | Held |
 | Deliver | Seller | Held, before `deliverBy` | Delivered |
-| Accept | Buyer | Delivered, before any decision | Released, with the key |
+| Accept | Buyer | Delivered, before any decision; or Held after a return (proposed) | Released, with the key |
 | Decide | The adjudicator whose turn it is (7.3) | Before its deadline | Released, Rejected or Escalated |
+| Return for cure (proposed) | The adjudicator whose turn it is (7.3 rule 7) | Delivered or Escalated, before `deliverBy` | Held |
 | Reclaim | No one; a timeout | Held, after `deliverBy` | Refunded |
 | Fallback takeover | No one; a timeout | Delivered, after `judgeBy`, a fallback named | The fallback's turn |
 | Default outcome | No one; a timeout | Delivered after `judgeBy` with no fallback named or no adjudicator at all; after `fallbackBy`; or after an escalation's window | As the terms name: Refunded or Released |
@@ -152,6 +157,8 @@ After a reject:
 
 With a grace period of 0, a reject refunds at once. `Released`, `Refunded`, `Settled` and `Varied` are final when written.
 
+An accept names the latest posted delivery; in Held after a return, that is the returned one (proposed). A deal returned for cure and not delivered again ends by the reclaim after `deliverBy`.
+
 ### 7.3 Whose turn to decide
 
 This section applies when the terms name adjudicators. The terms then also name a verifier program, which verifies each decision: whose turn it is, the outcome, and the policy and registry hashes. A verifier program does not judge; the adjudicator judges, by deterministic checks and, when they cannot decide, a panel. A verifier program holds no money, stores nothing about deals, and has no owner. Settlement checks the decision's deadline and the signature of the adjudicator the verifier program names, and moves the money. Both parties sign the verifier program's identity, so neither can change it.
@@ -160,10 +167,15 @@ A deal whose rubric a panel may judge MUST name a verifier program that also pro
 
 1. The primary decides before `judgeBy`. When a panel may judge the deal, it MUST commit to its panel seed when it accepts the deal, and reveal it in its decision.
 2. The fallback decides after the takeover, before `fallbackBy`. When a panel may judge, its seed MUST come from a public beacon round fixed by `judgeBy` plus the deployment's beacon margin.
-3. The primary or the fallback MAY escalate. The appeal adjudicator then decides `accept` or `reject` within `appealDecideWindow`, seeded, when a panel may judge, by the beacon round after the escalation, and MUST NOT escalate again.
+3. The primary or the fallback MAY escalate. The appeal adjudicator then decides `accept` or `reject`, or `cure` under rule 7, within `appealDecideWindow`, seeded, when a panel may judge, by the beacon round after the escalation, and MUST NOT escalate again.
 4. Settlement MUST check, through the verifier program, the seed where one is required, and that the decision's policy and registry hashes equal the terms'.
-5. A redelivery is judged by the same adjudicators in the same order, with each window counted from the redelivery instead of `deliverBy` (proposed).
-6. When a panel may judge, every attempt MUST have its own seed for each role, fixed before its delivery lands. The primary commits to all of them in its acceptance, for example as a hash chain whose k-th preimage is attempt k's seed, so revealing one reveals nothing about the next (proposed).
+5. Every delivery is judged by the same adjudicators in the same order. Its windows count from the later of `deliverBy` and the time it was posted: a delivery posted before `deliverBy`, a cure among them, keeps `judgeBy` and `fallbackBy`; a redelivery after `deliverBy` moves both later by the time it was posted after `deliverBy` (proposed).
+6. When a panel may judge, every attempt MUST have its own seed for each role, fixed before its delivery lands. The primary commits to all of them in its acceptance, for example as a hash chain whose k-th preimage is attempt k's seed, so revealing one reveals nothing about the next. A cure keeps its attempt's seed (proposed).
+7. **Return for cure (proposed).** Before `deliverBy`, an adjudicator that finds a defect on its turn decides `cure` and MUST NOT decide `reject`, unless the cure cap (7.1 rule 8) is reached or the deployment does not apply `cure` (section 14).
+   - A `cure` MUST expire no later than `deliverBy`. It carries no key and no seed: no panel was drawn, so the attempt's seed stays secret.
+   - Settlement returns the deal to Held. The seller MAY deliver again before `deliverBy`, with the same `attempt`; that delivery is judged as the attempt's delivery.
+   - The judgment record names the defect's class and never discloses the plaintext or the content key.
+   - After `deliverBy`, a defect rejects (8.4, 9.1).
 
 ### 7.4 Where the money goes
 
@@ -178,7 +190,7 @@ A deal whose rubric a panel may judge MUST name a verifier program that also pro
 | Variation both parties sign (7.6) | Carried to the new deal; a larger new hold is funded by the buyer's payment account, a smaller one returns the difference to it | Carried with the hold; the old terms pay none |
 | Waiver both parties sign (7.6) | Split as both agree between the buyer's payment account and the seller's payout account, any amount to each, summing to the price | Fees already earned stay earned; each other fee the terms pay at this end goes to its recipient; the rest return to the buyer's payment account |
 
-At any point before the deal is final, the buyer and the seller may together split the price however they agree (7.6). Without both signatures the price goes whole to one side. Every fee follows 7.5. An adjudicator that escalates earns nothing. Settlement MUST NOT pay any account the terms do not name.
+At any point before the deal is final, the buyer and the seller may together split the price however they agree (7.6). Without both signatures the price goes whole to one side. Every fee follows 7.5. An adjudicator that escalates, or returns a delivery for cure, earns nothing. Settlement MUST NOT pay any account the terms do not name.
 
 ### 7.5 Fees
 
@@ -205,7 +217,7 @@ The buyer and the seller may change a deal at any point before it is final, toge
 1. The seller MUST encrypt the work under a fresh content key and deliver the ciphertext's location and content hash, the plaintext's content hash, and the content key encrypted to each adjudicator the terms name.
 2. **The encryption MUST be authenticated encryption secure by current industry standard**, and every key sealed to a recipient MUST use a sealing scheme secure by the same standard. The binding names both. Each delivery MUST record the cipher it used, and each sealed key MUST record its scheme, so a later binding can move to stronger ones without changing this document.
 3. **The key sealed to the buyer MUST be a deterministic function** of the content key, the commitment ID and the buyer's encryption key, so that anyone who holds the content key can recompute it. The signed delivery MUST carry the hash of that sealed key. When the deal has no adjudicator, or its default outcome pays the seller, the delivery MUST also carry the sealed key itself, so settlement can release it without an adjudicator.
-4. **Before it accepts, a deciding adjudicator MUST establish three facts:** the content key decrypts the ciphertext; the plaintext matches its committed hash; and the buyer's sealed key, recomputed from that same content key, matches the delivery's commitment. It MAY establish them by opening the work itself, or by verifying a proof that shows them without the plaintext, such as a zero-knowledge proof of correct encryption, when its bound policy accepts that proof system. If any fact is not established, the key check fails like a failed required check: the decision is `reject`.
+4. **Before it accepts, a deciding adjudicator MUST establish three facts:** the content key decrypts the ciphertext; the plaintext matches its committed hash; and the buyer's sealed key, recomputed from that same content key, matches the delivery's commitment. It MAY establish them by opening the work itself, or by verifying a proof that shows them without the plaintext, such as a zero-knowledge proof of correct encryption, when its bound policy accepts that proof system. If any fact is not established, the key check fails like a failed required check: the decision is `reject`, or `cure` before `deliverBy` (7.3 rule 7; proposed).
 5. **Settlement MUST release to the buyer only the sealed key the delivery committed.** A step that pays the price to the seller MUST carry that key, and settlement MUST refuse the step if it carries any other. An `accept` releases the key in the same step as the payment. Any other decision MUST NOT carry a key.
 6. When the buyer accepts, or both parties waive (7.6), the buyer's own signature stands for the key. When a default outcome pays the seller, the terms the buyer signed stand for it; no one checks the key. The buyer SHOULD open the work first. The signed decision, the delivery's commitments and the judgment record are its evidence.
 
@@ -213,7 +225,7 @@ The buyer and the seller may change a deal at any point before it is final, toge
 
 This section applies when the terms name adjudicators.
 
-1. **Checks first.** Declarative deterministic checks MUST run before any model. A failed required check rejects. An adjudicator MUST NOT run code from the terms or the work.
+1. **Checks first.** Declarative deterministic checks MUST run before any model. A failed required check rejects, or returns the delivery for cure before `deliverBy` (7.3 rule 7; proposed). An adjudicator MUST NOT run code from the terms or the work.
 2. **A defended panel.** What the checks cannot decide goes to a panel of pinned model IDs from the registry the terms bound, from at least two model families. A decision MUST NOT rest on one family's verdicts alone.
 3. **No steering.** The panel MUST be a deterministic shuffle from the seed (7.3), and MUST NOT be drawn again because of its verdict.
 4. **Untrusted content.** Delivered content MUST NOT reach a judge's system or instruction position. Judges MUST have no tools, network or secrets. A judge's output MUST match its policy's output schema, or the judge abstains.
@@ -325,7 +337,7 @@ These are the signed messages, by field, independent of any platform. Types: **a
 
 **Delivery** (signed by the seller): `commitmentId` (hash), `attempt` (count), `ciphertextLocation` (text), `ciphertextHash` (hash), `ciphertextSize` (count), `cipher` (text, the authenticated-encryption cipher, 8.2), `plaintextHash` (hash), `plaintextType` (text), `hashFunction` (text, the content-hash function used), `adjudicatorKeys` (list of { `recipient`: account; `scheme`: text; `ciphertext`: bytes }), `buyerSealedKeyHash` (hash), `buyerSealedKey` ({ `scheme`: text; `ciphertext`: bytes }, required by 8.3 when no adjudicator acts or the default pays the seller), `proofs` (list of bytes, optional, for proofs of correct encryption), `submittedAt` (time).
 
-**Decision** (signed by the adjudicator whose turn it is): `commitmentId` (hash), `attempt` (count), `deliveryHash` (hash), `adjudicator` (account), `role` (`primary`, `fallback` or `appeal`), `outcome` (`accept`, `reject` or `escalate`), `seed` (bytes), `policyHash`, `registryHash` (hash), `judgmentRecordHash` (hash), `buyerKey` (bytes, on `accept` only), `escalationKeys` (list as in `adjudicatorKeys`, on `escalate` only), `beacon` ({ `round`: count; `value`: bytes; `proof`: bytes }, for the fallback and the appeal adjudicator), `nonce` (bytes), `expiresAt` (time).
+**Decision** (signed by the adjudicator whose turn it is): `commitmentId` (hash), `attempt` (count), `deliveryHash` (hash), `adjudicator` (account), `role` (`primary`, `fallback` or `appeal`), `outcome` (`accept`, `reject`, `escalate`, or `cure`, proposed), `seed` (bytes), `policyHash`, `registryHash` (hash), `judgmentRecordHash` (hash), `buyerKey` (bytes, on `accept` only), `escalationKeys` (list as in `adjudicatorKeys`, on `escalate` only), `beacon` ({ `round`: count; `value`: bytes; `proof`: bytes }, for the fallback and the appeal adjudicator), `nonce` (bytes), `expiresAt` (time).
 
 **Accept** (signed by the buyer, before any decision or after a reject): `commitmentId` (hash), `buyer` (account), `attempt` (count), `deliveryHash` (hash), `nonce` (bytes), `expiresAt` (time).
 
@@ -333,7 +345,7 @@ These are the signed messages, by field, independent of any platform. Types: **a
 
 **Variation** (buyer and seller sign the same fields): `commitmentId` (hash, the deal varied), `nextCommitmentId` (hash, the new terms' commitment ID), `nonce` (bytes), `expiresAt` (time). The step also carries the new terms with the seller's signature, the buyer's agreement, the primary's acceptance if one is named, and a funding authorization when the new hold is larger.
 
-A **replacement** is a settlement and new terms, applied atomically (7.6); it adds no message. A **retry** is a delivery whose `attempt` is the last plus 1.
+A **replacement** is a settlement and new terms, applied atomically (7.6); it adds no message. A **retry** is a delivery whose `attempt` is the last plus 1. A **cure** is a delivery whose `attempt` is the returned delivery's (proposed).
 
 ## 14. Parameters
 
@@ -343,7 +355,8 @@ Each deployment fixes these, and publishes them in its deployment record:
 - the protocol version in the signing domain;
 - the settlement program, the custody program, the funding adapter and the token;
 - the Permit2 contract, if the deployment accepts Permit2;
-- the beacon, the beacon margin and the custody expiry margin.
+- the beacon, the beacon margin and the custody expiry margin;
+- whether its settlement program applies a `cure` decision (7.3 rule 7), while that rule is proposed.
 
 The judge registry and policy are bound per deal, by hash.
 
