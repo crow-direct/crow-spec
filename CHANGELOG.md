@@ -2,11 +2,26 @@
 
 The version of `protocol.md` is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
-## v0.20014 and adjudication v0.10002, 2026-12-05
+## v0.20015 and adjudication v0.10003, 2026-12-05
 
 - No safety floor (ADR-0064, D122). Seed rule 7 and section 9.2: the judging policy the terms bind sets how many model families the panel seats and a decision rests on, two each when it is silent; the judgment record states the numbers.
 - Section 5.5: the body hash covers a canonical encoding the binding names. The EVM binding (11.1) keeps JSON canonicalised by RFC 8785, with keccak256.
 - `adjudication.md`: the family minimum, a new decision family minimum and the accept and reject fractions are policy parameters, with defaults of 2, 2 and 2/3. The fractions sum to more than 1 in place of the one-half floor. The registry may hold one family. The primary states the parameters before it signs; the record carries them (10.1 item 7). The policy, registry, input hash and record use the binding's canonical encoding. Conformance C2, C3, C5, C14 and C16 and Appendix A updated.
+
+## v0.20014 and adjudication v0.10002, 2026-12-05
+
+- The seller's right to cure (proposed): a defect found before any judge is called, before `deliverBy`, gets the decision `cure`. The deal goes back to Held, and the seller may deliver again with the same attempt and seed until `deliverBy`. After `deliverBy`, a defect rejects. A panel's reject stays a verdict (seed rule 12; 7.2; 7.3 rule 7; `adjudication.md` 8.4) (ADR-0062, D120).
+- The acceptance body may cap returns for cure, 0 included; without a cap there is none (7.1 rule 8; `adjudication.md` 4.1 rule 4).
+- The buyer may accept a returned delivery in Held; a return earns no fee (7.2, 7.4).
+- 7.3 rule 5 (proposed): a delivery's windows count from the later of `deliverBy` and the time it was posted.
+- Section 14: a deployment states whether it applies `cure`. No signed field changes; the signing domain stays `0.2`.
+
+## vault v0.10002, 2026-12-05
+
+- A vault holds one or more assets, not one token: "asset" replaces "token" in the core, and the binding defines an asset's identifier. The top principal adds an asset by transaction; no asset leaves the set (5.1, 5.4, seed rules 1, 8 and 11).
+- Caps, counters, refusals and fees are kept per asset; a charge names its asset, and a grant whose caps do not name an asset cannot spend it (6.1, 7, seed rule 2).
+- Slips sign each asset beside its caps (8.3.9); the approval surface shows each asset by its whole identifier, with each cap beside it (8.6).
+- EVM binding: assets are ERC-20 tokens with ERC-3009; the native coin is refused; the slip type's `Caps` carries an `AssetCaps[]` array. New invariant I9 and tests C32 to C36 (ADR-0063, D121).
 
 ## adjudication v0.10001, 2026-12-05
 

@@ -2137,11 +2137,27 @@ Rafa confirmed on 2026-12-05 that adjudication is the third pillar, beside escro
 
 **Litmus tests.** Neutrality: silence or a decline passes the turn; an adjudicator holds no power but its decision. The hold: unchanged. Defended judgment: stated as testable rules.
 
-## D122. The protocol sets no safety floor; the parties set the numbers, with defaults (ADR-0064)
+## D120. The seller may cure a defect until `deliverBy`; a panel's reject stays a verdict (ADR-0062)
+
+**Status:** decided, 2026-12-05.
+
+**Decided 2026-12-05 by Rafa**, who approved the merge and took ADR-0062's recommended answer on all six open points. Rafa set the value the same day: adjudication is benevolent, and a bad submission is presumed to be a mistake the seller may fix until `deliverBy`. This is the seller's right to cure (UCC §2-508). A defect is a fault found before any judge is called, through the seller's fault: an envelope that does not open with the key the adjudicator holds, a ciphertext or plaintext that fails its hash, a content key that does not decrypt, a buyer's sealed key that does not match, or a failed required check. Before `deliverBy`, the deciding adjudicator signs `cure`. The deal goes from Delivered back to Held, and the seller delivers again with the same attempt and the same secret seed. After `deliverBy`, a defect rejects. A panel's reject stays a verdict, so no new panel is drawn on a cure. There is no cap by default; the acceptance body may set one, 0 included. A return earns no fee and never reaches the default outcome. No signed field changes: `protocol.md` v0.20014, `adjudication.md` v0.10002, all new rules marked "(proposed)". The six open points are answered as ADR-0062 recommends: both added defects stay; a cap of 0 waives cure; the buyer may accept a returned delivery; windows count from the later of `deliverBy` and the delivery's time; a ciphertext no one can fetch gets its own record; the two held 8.4 adjudicator fixes ship for phase one.
+
+**Litmus tests.** Neutrality: a `cure` is a decision on the adjudicator's turn; every Held deal ends by the reclaim after `deliverBy`. The hold: unchanged in size; every path ends at a timeout. Defended judgment: checks first; one panel per attempt, never drawn again.
+
+## D121. A vault holds one or more assets, with caps kept per asset (ADR-0063)
 
 **Status:** adopted, 2026-12-05.
 
-Rafa, 2026-12-05: "Do not set a safety floor, we aren't in the business of defining safety for a user, change to parameters". The family minimum, the decision family minimum, and the accept and reject fractions become numbers the bound judging policy sets. When the policy is silent, the defaults are two families each and 2/3 for each fraction. One consistency rule replaces the one-half floor: the two fractions sum to more than 1, so accept and reject never both hold. The primary states the numbers before it signs, and the judgment record states the numbers the panel ran under. The registry may hold one family. Pinned models, no second draw, steer-free seeds, data out of instruction positions, no judge tools, the output check and neutrality stay fixed. The body hash's canonical encoding moves from the seed to the binding; the EVM binding keeps JSON with RFC 8785. `protocol.md` v0.20014, `adjudication.md` v0.10002.
+Rafa, 2026-12-05: "a vault holds a minimum of one asset (not token)". `vault.md` v0.10002 says "asset" throughout its core: anything the platform can hold and move in exact integer base units, with an identifier the binding defines. A vault holds at least one asset; the top principal adds more by transaction only, and no asset ever leaves the set. Caps, counters and refusals are kept per asset, since amounts in different assets cannot be compared without a price, and the core takes no price source. A charge names its asset; a grant whose caps do not name an asset cannot spend it; a new asset gets no limits on the root grant only. Slips sign each asset beside its caps, and the approval surface shows each asset by its whole identifier with each cap beside it. The EVM binding admits ERC-20 tokens with ERC-3009, refuses the native coin, and keeps its domain name. Neither the deployed Vault nor the next version is multi-asset, and neither follows the new slip type.
+
+**Litmus tests.** Neutrality: no new actor gains power and no price source enters the core. The hold: unchanged. Defended judgment: not touched.
+
+## D122. The protocol sets no safety floor; the parties set the numbers, with defaults (ADR-0064)
+
+**Status:** decided, 2026-12-05.
+
+**Decided 2026-12-05 by Rafa**, who set the principle and approved the merge. Rafa, 2026-12-05: "Do not set a safety floor, we aren't in the business of defining safety for a user, change to parameters". The family minimum, the decision family minimum, and the accept and reject fractions become numbers the bound judging policy sets. When the policy is silent, the defaults are two families each and 2/3 for each fraction. One consistency rule replaces the one-half floor: the two fractions sum to more than 1, so accept and reject never both hold. The primary states the numbers before it signs, and when a panel judged, the judgment record states the numbers it ran under. The registry may hold one family. Pinned models, no second draw, steer-free seeds, data out of instruction positions, no judge tools, the output check and neutrality stay fixed. The body hash's canonical encoding moves from the seed to the binding; the EVM binding keeps JSON with RFC 8785. `protocol.md` v0.20015, `adjudication.md` v0.10003.
 
 **Litmus tests.** Neutrality: unchanged; the default outcome still follows any undecided panel. The hold: unchanged. Defended judgment: the defences stay; the multi-family panel becomes Crow's default, not a protocol mandate.
 

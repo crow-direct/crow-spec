@@ -1,9 +1,9 @@
 # ADR-0064: The protocol sets no safety floor; the parties set the numbers, with defaults
 
-- **Status:** Proposed, 2026-12-05. Rafa ruled on the principle on 2026-12-05; the rest is adopted under the repository's autonomy rule, and Rafa may overrule any line.
+- **Status:** Accepted, 2026-12-05. Decided by Rafa, who set the principle on 2026-12-05 and approved this record for merge the same day.
 - **Date:** 2026-12-05
 - **Builds on:** ADR-0001 (neutrality), ADR-0006 (defended judgment), ADR-0015 (user choice), ADR-0043 (no one-family decision), ADR-0053 (the seed is a short normative spec), ADR-0061 (`adjudication.md`); D28, D31, D32.
-- **Changes:** seed rule 7 and sections 5.5, 9.2, 11 and 11.1 of `protocol.md` (v0.20013 to v0.20014); sections 1, 2, 3.2, 4.2, 4.3, 6.3, 7.5, 9.2, 10.1, 10.2, 12, 14, 15 and Appendix A of `adjudication.md` (v0.10001 to v0.10002); `standards.md`; this record and D122. No signed message's fields change, so the domain version stays `0.2`.
+- **Changes:** seed rule 7 and sections 5.5, 9.2, 11 and 11.1 of `protocol.md` (v0.20014 to v0.20015); sections 1, 2, 3.2, 4.2, 4.3, 6.3, 7.5, 9.2, 10.1, 10.2, 12, 14, 15 and Appendix A of `adjudication.md` (v0.10002 to v0.10003). It lands after ADR-0062, the seller's right to cure, and keeps its rules; `standards.md`; this record and D122. No signed message's fields change, so the domain version stays `0.2`.
 
 Labels: **measured** (read in the source on 2026-12-05), **inferred**.
 
@@ -11,7 +11,7 @@ Labels: **measured** (read in the source on 2026-12-05), **inferred**.
 
 Rafa, 2026-12-05: "Do not set a safety floor, we aren't in the business of defining safety for a user, change to parameters".
 
-- **The cores were parametric except for a few floors** [measured, in the text at v0.20013 and adjudication v0.10001]:
+- **The cores were parametric except for a few floors** [measured, in the text at v0.20013 and adjudication v0.10001; v0.20014 and v0.10002 kept them]:
   - seed rule 7 and P 9.2: a panel from "at least two model families", and "A decision MUST NOT rest on one family's verdicts alone";
   - `adjudication.md` 4.2 rule 4: a family minimum "at least 2", or a rule that "never gives less than 2";
   - `adjudication.md` 4.2 rule 7: accept and reject fractions "greater than one half";
@@ -35,7 +35,7 @@ Rafa, 2026-12-05: "Do not set a safety floor, we aren't in the business of defin
 
 2. **One consistency rule replaces the one-half floor.** The two fractions MUST sum to more than 1, each above 0 and at most 1. Then the accept rule and the reject rule never both hold for the same votes, whatever the vote values, because pass and fail votes together never exceed the valid verdicts. A policy that breaks it, or seats more families than seats, is malformed, and the adjudicator declines the deal (3.4). Of the two options, a sum rule or a named winner for a tie, the sum rule was chosen: it is one inequality, needs no new field, and leaves 9.3's "anything else is undecided" intact.
 
-3. **The numbers are visible to both parties.** The primary states each role's family minimums and fractions, defaults included, when it serves the policy before it signs (3.2). The judgment record states the numbers the panel ran under (P 9.2; `adjudication.md` 10.1 item 7). A party sees what it agreed to before signing, and a court sees what the decision ran under after.
+3. **The numbers are visible to both parties.** The primary states each role's family minimums and fractions, defaults included, when it serves the policy before it signs (3.2). When a panel judged, the judgment record states the numbers it ran under (P 9.2; `adjudication.md` 10.1 item 7). A `cure` or a decision by checks alone calls no panel, so its record has none to state. A party sees what it agreed to before signing, and a court sees what the decision ran under after.
 
 4. **The encoding moves to the binding.** P 5.5 asks for a canonical encoding that gives one byte string for each body; the binding names it, as it names the cipher and the hashes. The EVM binding keeps JSON [RFC 8259] canonicalised by RFC 8785, and keccak256 over its bytes. `adjudication.md` says "the canonical encoding the binding names" for the policy, the registry, the input hash and the record, and the keccak example leaves 6.3; the binding's body-hash row now says it also serves raw bytes. The P 5.5 change was needed to keep `adjudication.md` from contradicting the seed, which it may not do (its section 1).
 
