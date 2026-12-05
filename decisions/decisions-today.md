@@ -2162,3 +2162,13 @@ Rafa, 2026-12-05: "a vault holds a minimum of one asset (not token)". `vault.md`
 **Litmus tests.** Neutrality: unchanged; the default outcome still follows any undecided panel. The hold: unchanged. Defended judgment: the defences stay; the multi-family panel becomes Crow's default, not a protocol mandate.
 
 **Overrule by:** restoring the floors in P 9.2, seed rule 7 and `adjudication.md` 4.2, 4.3 and 9.2. No signed message's fields change either way.
+
+## D123. A passkey vault gets a backup owner the principal holds (ADR-0065)
+
+**Status:** needs Rafa, 2026-12-05.
+
+The T-716 red team found that a Crow Vault set up at approve.crow.direct has one owner, a passkey that signs only on that site; with the site down, the principal cannot pause an agent or withdraw, while the agent can still spend within its limits. ADR-0065 proposes a second wallet owner, an address whose key the principal holds, added in the same one-approval setup, and a recovery tool served from Crow's signed GitHub release. A fork rehearsal on 2026-12-05 passed 27 of 27 checks: with Crow's relayer silent, the backup paused the budget and the vault and withdrew directly, and a stranger relayed a backup-signed withdrawal from the wallet's deposit. Rafa decides where the backup comes from and whether a person may decline it (question 1), and when to narrow its power (question 2).
+
+**Litmus tests.** Neutrality: closes the offline and refusing cases for the vault; a compromised page stays a residual with a way out. The hold: unchanged. Defended judgment: not touched.
+
+**Overrule by:** keeping one-owner wallets and recording the gap as a known limit.
