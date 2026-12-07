@@ -2162,3 +2162,12 @@ Rafa, 2026-12-05: "a vault holds a minimum of one asset (not token)". `vault.md`
 **Litmus tests.** Neutrality: unchanged; the default outcome still follows any undecided panel. The hold: unchanged. Defended judgment: the defences stay; the multi-family panel becomes Crow's default, not a protocol mandate.
 
 **Overrule by:** restoring the floors in P 9.2, seed rule 7 and `adjudication.md` 4.2, 4.3 and 9.2. No signed message's fields change either way.
+
+## D124. The tagline is "Verifiable Infrastructure for Autonomous Commerce" (T-720)
+
+**Status:** decided, 2026-12-07.
+
+**Decided 2026-12-07 by Rafa.** Rafa, 2026-12-07: "tagline is now: Crow | Verifiable Infrastructure for Autonomous Commerce". It replaces D56's "Verifiable settlement for AI commerce" on the site, in `site/llms.txt`, in the agent guides, in the share image and in the README's first line. Where the brand and the tagline appear together, they read "Crow | Verifiable Infrastructure for Autonomous Commerce". The reason: Crow is protocol, tooling and services for agents forming and executing commercial agreements under delegated authority, not only settlement.
+
+- **D40's privacy part stands:** each deal chooses its disclosure level.
+- **Litmus tests.** Untouched: the decision changes copy only, and no contract, schema, defense or API.
