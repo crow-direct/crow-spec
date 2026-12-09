@@ -1,6 +1,6 @@
 # The Holdback Protocol: adjudication
 
-- **Version:** v0.10003
+- **Version:** v0.10004
 - **Refines:** `protocol.md` v0.20015, sections 8.4 to 8.6 and 9.
 - **Status:** Draft. It leaves draft with `protocol.md`.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `adjudication-` followed by its version, such as `adjudication-v0.10001`. Implementations pin a tag; they keep no copy.
@@ -39,7 +39,8 @@ Terms defined in `protocol.md` section 2 keep their meaning.
 - **Undecided:** the state of a panel whose valid verdicts meet neither the accept rule nor the reject rule (9.3).
 - **Judgment record:** the adjudicator's account of one judgment, bound by hash into its decision (section 10).
 - **Final:** a deal is final when it reaches `Released`, `Refunded`, `Settled` or `Varied` (P 7.2).
-- **Defect (proposed):** as P 2 defines it; 8.4 lists the cases. A lost key or a ciphertext that cannot be fetched (8.3) is not a defect.
+- **Defect (proposed):** as P 2 defines it; 8.4 lists the cases. A lost key, or a store that does not answer for the ciphertext (8.3), is not a defect.
+- **Cure notice (proposed):** the signed judgment record of a defect found before `deliverBy` on a deployment that does not apply `cure`, with the decision `cure` and no decision message (8.7).
 
 ## 3. Roles
 
@@ -150,21 +151,23 @@ A policy whose values contradict each other is malformed: fractions that sum to 
 2. **A failed fact is a defect.** If any fact is not established, the delivery has a defect and rule 4 decides (P 8.4), except in the two cases of rule 3.
 3. **Its own fault, or nobody's, passes the turn.** The adjudicator MUST sign nothing, and let its turn pass (section 11), only when:
    1. it no longer holds the secret for the key it published to receive this delivery, such as after a lost key or a store outage; or
-   2. the ciphertext cannot be fetched.
-4. **A defect is cured before `deliverBy` and rejects after it (proposed).** A defect is one of these, found by an adjudicator that holds the secret for the key it published to receive this delivery and has fetched the ciphertext:
+   2. its store does not answer for the ciphertext, such as during an outage or past a timeout (proposed: a store that answers that it holds no such ciphertext is a defect, rule 4 item 7).
+4. **A defect is cured before `deliverBy` and rejects after it (proposed).** A defect is one of these, found by an adjudicator that holds the secret for the key it published to receive this delivery and whose store has answered for the ciphertext:
    1. the seller's envelope does not open with that secret;
    2. the fetched ciphertext does not match its committed hash;
    3. the content key does not decrypt the ciphertext;
    4. the plaintext does not match its committed hash;
    5. the buyer's sealed key, recomputed from the content key, does not match `buyerSealedKeyHash`;
-   6. a required deterministic check fails (5.3).
+   6. a required deterministic check fails (5.3);
+   7. the adjudicator's store answers that it holds no ciphertext under the location the delivery names.
 
    What the adjudicator decides:
 
    | When | Decision |
    | --- | --- |
    | Before `deliverBy`, below the cure cap (4.1 rule 4), on a deployment that applies `cure` (P 14) | `cure` (P 7.3 rule 7): the seller MAY deliver again, with the same attempt, until `deliverBy` |
-   | After `deliverBy`, at the cap, or on a deployment that does not apply `cure` | `reject` (P 8.4) |
+   | Before `deliverBy`, below the cap, on a deployment that does not apply `cure`, when its turn ends at least its cure margin after `deliverBy` (8.7) | A cure notice (8.7), and no decision: it decides the delivery again after `deliverBy` |
+   | After `deliverBy`, at the cap, or when its turn leaves less than its cure margin after `deliverBy` | `reject` (P 8.4) |
 
    - **Why a defect rejects after `deliverBy`.** Otherwise a seller could corrupt its envelopes to skip one adjudicator, or all of them, and reach the turn or the default outcome it prefers.
    - **What a `cure` discloses.** Its record names the defect's class from the list above and, for a failed check, the check's ID (10.4). It MUST NOT disclose the plaintext or the content key.
@@ -176,6 +179,13 @@ A policy whose values contradict each other is malformed: fractions that sum to 
    2. an `escalate` carries the content key sealed to the appeal adjudicator (P 13, `escalationKeys`);
    3. the judges receive the plaintext through the providers the policy declares (4.2 rule 10).
 6. **Erase at the end.** An adjudicator SHOULD erase the plaintext, the content key and any secret key it made for the deal once the deal is final.
+7. **The cure notice (proposed).** On a deployment that does not apply `cure`, a defect before `deliverBy` gets a cure notice in place of a decision:
+   1. **What it is.** The judgment record of the defect (section 10), with the decision `cure`. The adjudicator MUST sign it and make it available to both parties like any record (10.2, 10.5). It MUST NOT sign a decision message for it: settlement never sees a notice, and nothing is paid, refunded or moved on it.
+   2. **No seed.** The notice MUST carry the seed commitment and MUST NOT carry the seed, in place of 10.1 item 3, so the panel stays secret if the delivery is cured and reaches it.
+   3. **What it names.** The defect's class from rule 4 and, for a failed check, the check's ID (10.4). It SHOULD say which defects the seller can fix on this deployment: where settlement takes no second delivery, only a defect in what the store holds (rule 4 items 2 and 7).
+   4. **Check again.** The adjudicator SHOULD check the delivery again on each pass. If the defect is gone before `deliverBy`, it judges the delivery as usual. A notice never counts as judging the attempt (6.4), so a corrected delivery for the same attempt is judged.
+   5. **The cure margin.** An adjudicator gives a notice only when its turn ends at least its cure margin after `deliverBy`, so a reject after `deliverBy` lands within the turn; otherwise it rejects at once. The cure margin is a number of seconds, 0 or more, that the adjudicator states with its policy (3.2, 3.3).
+   6. **At `deliverBy`.** A defect still there after `deliverBy` rejects (rule 4, 11.1). A defect never ends in silence; only rule 3 lets a turn pass.
 
 ## 9. Aggregation
 
@@ -214,7 +224,7 @@ A policy whose values contradict each other is malformed: fractions that sum to 
 
 ## 11. Deadlines and the default outcome
 
-1. **A decision counts only on time.** An adjudicator MUST sign each decision with an expiry no later than its turn's deadline: `judgeBy` for the primary, `fallbackBy` for the fallback, the end of `appealDecideWindow` for the appeal adjudicator. A `cure` MUST also expire no later than `deliverBy`; if it is not applied by then, the adjudicator decides the delivery again, and the defect rejects (8.4; proposed). It SHOULD sign early enough that settlement applies it before then.
+1. **A decision counts only on time.** An adjudicator MUST sign each decision with an expiry no later than its turn's deadline: `judgeBy` for the primary, `fallbackBy` for the fallback, the end of `appealDecideWindow` for the appeal adjudicator. A `cure` MUST also expire no later than `deliverBy`; if it is not applied by then, the adjudicator decides the delivery again, and the defect rejects (8.4; proposed). A cure notice is not a decision and has no expiry: after `deliverBy` the adjudicator decides the delivery again, and the defect rejects (8.7; proposed). It SHOULD sign early enough that settlement applies it before then.
 2. **Silence passes the turn.** An adjudicator that is late, offline, or declines has no decision, and the deal moves on without it:
 
    | Absent | What follows |
@@ -256,13 +266,14 @@ An adjudicator conforms to this version when it meets every requirement below. I
 | C9 | Keeps delivered content out of instruction positions, and gives judges no tools, network or secrets | 7.1, 7.2 |
 | C10 | Abstains on output that fails the schema, with only the two evidence-field exceptions | 7.3, 7.4 |
 | C11 | Records each seat's input hash | 7.5 |
-| C12 | Establishes the three facts before any accept; treats a failed fact, an envelope that does not open with its held key, or a ciphertext that fails its hash as a defect; signs nothing only when it lost its key or cannot fetch the ciphertext | 8.1 to 8.4 |
+| C12 | Establishes the three facts before any accept; treats a failed fact, an envelope that does not open with its held key, a ciphertext that fails its hash, or a ciphertext its store answers it does not hold as a defect; signs nothing only when it lost its key or its store does not answer | 8.1 to 8.4 |
 | C13 | Discloses the content key only as 8.5 allows | 8.5 |
 | C14 | Makes no panel decision on verdicts from fewer families than the bound decision family minimum, 2 when the policy is silent | 9.2 |
 | C15 | Applies the defaults for an undecided panel; the appeal adjudicator never escalates | 9.4 |
 | C16 | Writes every required record field, the parameters the panel ran under among them, hashes it in the binding's canonical encoding, keeps content out of the public part | 10.1 to 10.4 |
 | C17 | Signs no decision that expires after its turn, and has no other act in a deal | 3.6, 11.1 |
 | C18 | Decides `cure`, not `reject`, for a defect before `deliverBy` and within the cap; rejects a defect after; a `cure` expires by `deliverBy`, reveals no seed and names only the defect's class (proposed) | 6.1, 8.4, 11.1 |
+| C19 | On a deployment that does not apply `cure`, signs a cure notice and no decision for a defect before `deliverBy` when its turn leaves its cure margin; the notice reveals no seed; rejects the defect after `deliverBy` (proposed) | 8.4, 8.7, 11.1 |
 
 ## 15. References
 
@@ -287,7 +298,7 @@ This appendix is not part of the rules. It records what the reference adjudicato
 | 7.2 | The live provider calls carry no tool definitions (`live.ts`) | Measured |
 | 7.3, 7.4 | The two exceptions are ADR-0049 (`agg-5`) and ADR-0050 (`agg-6` and later); the canary is scanned first | Inferred |
 | 7.5 | Each seat's `inputHash` covers the rendered system and user text (`prompt.ts`) | Measured |
-| 8.3 | A lost deal key, a key store it cannot read, or a ciphertext the store cannot return: not judged, nothing signed (`service.ts`, `#lostDealKey`, `#judge`; `unreadable-delivery.test.ts`) | Measured |
+| 8.3 | A lost deal key, a key store it cannot read, or a ciphertext the store cannot return: not judged, nothing signed (`service.ts`, `#lostDealKey`, `#judge`; `unreadable-delivery.test.ts`). Pending crow branch `t-981-cure-notice`: a store that answers it holds no such ciphertext becomes a defect (8.4 item 7), and only a store that does not answer passes the turn | Measured |
 | 8.1, second fact | A plaintext that does not match its committed hash rejects (`mapIntakeError`, the default branch) | Measured |
 | 9.2, with the default `D` of 2 | `agg-4` and later escalate when valid verdicts span one family and need two families' fails for a reject after a fault (ADR-0043). No released policy names a decision family minimum, so the default 2 applies, and the code's fixed 2 matches it | Inferred for the behaviour; measured for the constants (`packages/judgment/src/aggregate.ts`, `MIN_PASS_FAMILIES` and `MIN_DECISION_FAMILIES`) |
 | 10.2, 10.3 | `sealJudgment` seals the details and free text to the parties' keys, then `recordHashOf` hashes the canonical record. It carries `recordHash`, `signature` and `recordUri` inside the object and drops them before hashing: the same hash as a wrapper, in another shape (`service.ts`; ADR-0058) | Measured |
@@ -300,8 +311,8 @@ This appendix is not part of the rules. It records what the reference adjudicato
 | --- | --- | --- |
 | 4.2 rule 1 | The deterministic check kinds sit beside the policy, outside `policyHash` (`adjudicator.schema.json`, `checkKinds`; ADR-0036 section 1) | Measured |
 | 4.2 rule 6 | The policy names no output schema; the template pair and the aggregation version imply it (ADR-0050 section 4) | Measured |
-| 8.4, after `deliverBy` | When it holds the matching key and the envelope still does not open, `mapIntakeError` maps `key_unwrap_failed` to `adjudicator_unavailable` and signs nothing. A fetched ciphertext that fails its hash maps to `invalid_state` and is retried (`service.ts`, `mapIntakeError`; `unreadable-delivery.test.ts`, the test of a store that returns other bytes). Both should reject after `deliverBy` | Measured |
-| 8.4, before `deliverBy` | No cure. The phase-one contract accepts only `accept`, `reject` and `escalate` (`contracts/src/HoldbackTypes.sol`, `isValidOutcome`), and the adjudicator decides no `cure`: a failed plaintext hash or a failed required check rejects at any time (`mapIntakeError`, the default branch). A deployment that does not apply `cure` rejects under 8.4's table, so the adjudicator meets 8.4 on it once the two rows above are fixed | Measured |
+| 8.4, after `deliverBy` | When it holds the matching key and the envelope still does not open, `mapIntakeError` maps `key_unwrap_failed` to `adjudicator_unavailable` and signs nothing. A fetched ciphertext that fails its hash maps to `invalid_state` and is retried (`service.ts`, `mapIntakeError`; `unreadable-delivery.test.ts`, the test of a store that returns other bytes). Both should reject after `deliverBy`. Pending crow branch `t-981-cure-notice`, which rejects both, and a missing envelope and a missing ciphertext, after `deliverBy` | Measured |
+| 8.4, before `deliverBy`; 8.7 | No cure. The phase-one contract accepts only `accept`, `reject` and `escalate` (`contracts/src/HoldbackTypes.sol`, `isValidOutcome`) and takes one delivery, in Held only (`_acceptDelivery`). Pending crow branch `t-981-cure-notice`: a cure notice (8.7) for the defects of 8.4 items 1 to 4 and 7, with a cure margin of 60 seconds unless configured, not yet stated with its policy. A failed required check still rejects at any time, and the acceptance format has no cure cap | Measured |
 | 8.1, third fact | At an accept the adjudicator seals the content key to the buyer afresh with a random ephemeral key (`service.ts` line 1048; `packages/core/src/crypto/envelope.ts`, `wrapKey`), and no code reads a `buyerSealedKeyHash` | Measured |
 | 9.2 at the appeal | Under D27a, a dispute rule this version reserves (13.2) and Crow runs as a default, a flagged case at the appeal after an escalation rejects unless every seat passes; a timeout there can sign a reject that rests on one family's verdicts, or none (ADR-0043 section 4) | Inferred |
 | 10.1 items 4, 6 | The record carries `plaintextHashVerified` and no result for the other two facts, and no screen version (`spec/schemas/judgment.schema.json`) | Measured |

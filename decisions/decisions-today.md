@@ -2171,3 +2171,15 @@ Rafa, 2026-12-05: "a vault holds a minimum of one asset (not token)". `vault.md`
 
 - **D40's privacy part stands:** each deal chooses its disclosure level.
 - **Litmus tests.** Untouched: the decision changes copy only, and no contract, schema, defense or API.
+
+## D125. Every broken delivery gets a signed cure notice before `deliverBy` and a reject after it, a missing ciphertext included (ADR-0066)
+
+**Status:** needs Rafa, 2026-12-09.
+
+**Proposed 2026-12-09** after Rafa's point of the same day: a broken delivery gets a retry, not a rejection, and never silence. On a deployment that does not apply `cure`, such as the phase-one contracts, a defect found before `deliverBy` gets a cure notice: the signed judgment record of the defect with the decision `cure`, made available to both parties, with no decision message, so nothing is paid or refunded on it. It reveals no seed. The adjudicator checks again on each pass and judges the delivery if the defect is gone; after `deliverBy` the defect rejects, as `adjudication.md` 8.4 and 11.1 say, which refunds the buyer. It gives a notice only when its turn leaves its stated cure margin after `deliverBy`, and otherwise rejects at once. A store that answers it holds no ciphertext under the delivery's location becomes a defect (crow-spec#16); only a store that does not answer passes the turn, as the adjudicator's own fault. `adjudication.md` v0.10004; `protocol.md` unchanged; no signed field changes. Reference change: crow branch `t-981-cure-notice` (crow#981).
+
+**Open points for Rafa** (ADR-0066): a lying store can turn an honest delivery into a refund after `deliverBy` (recommended: accept; the seller checks its adjudicators' stores first); the cure margin defaults to 60 seconds in Crow's adjudicator (recommended: accept); on the phase-one contracts an envelope or key defect cannot be fixed, so the notice only delays the refund to `deliverBy` (recommended: accept); a failed required check stays out of this change (recommended: a separate change).
+
+**Litmus tests.** Neutrality: a notice is no settlement message; every defect ends in a signed reject within the turn, and only the adjudicator's own fault passes it. The hold: nothing moves on a notice. Defended judgment: no judge on a defect, no seed revealed, one panel per attempt.
+
+**Overrule by:** restoring "rejects at any time" for a deployment without `cure` in `adjudication.md` 8.4, and "the ciphertext cannot be fetched" in 8.3 rule 2.

@@ -2,6 +2,12 @@
 
 The version of `protocol.md` is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## adjudication v0.10004, 2026-12-09
+
+- A cure notice (proposed): on a deployment that does not apply `cure`, a defect before `deliverBy` gets a signed judgment record with the decision `cure` and no decision message; nothing is paid or refunded on it, it reveals no seed, and the defect rejects after `deliverBy`. The adjudicator gives a notice only when its turn leaves its stated cure margin after `deliverBy` (2, 8.4, 8.7, 11.1, C19) (ADR-0066, D125).
+- A store that answers it holds no ciphertext under the delivery's location is a defect (8.4 item 7); only a store that does not answer passes the turn (8.3 rule 2, C12). Closes crow-spec#16 on deployments without `cure` (ADR-0066, D125).
+- Appendix A: the 8.3 and 8.4 rows name the pending reference change.
+
 ## v0.20015 and adjudication v0.10003, 2026-12-05
 
 - No safety floor (ADR-0064, D122). Seed rule 7 and section 9.2: the judging policy the terms bind sets how many model families the panel seats and a decision rests on, two each when it is silent; the judgment record states the numbers.
