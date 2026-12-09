@@ -2217,7 +2217,7 @@ Under agg-7 a would-fail judge that times out, errors or abstains can tip border
 
 ## D128. Crow's adjudicator reads the panel's family minimums and shares from the policy (ADR-0068, crow#983)
 
-**Status:** adopted, 2026-12-09 (crow PR 983's branch `crow-983-panel-parameters`).
+**Status:** adopted, 2026-12-09 (crow PR 1061).
 
 Crow implements ADR-0064 for its adjudicator. Schema v0.21 drops the policy floors and adds the optional `minDecisionFamilies` and `minDecisionFamiliesAppeal` (2 when absent, so no policy hash moves). A share is above 0 and at most 1, and the two shares sum to more than 1. A new aggregation version, agg-9 (agg-8 plus the numbers, without the tie rule), reads them; agg-3 to agg-8 stay frozen and refuse other numbers before the primary signs. Crow's default stays at two families and 2/3. The judgment record does not state the numbers yet: that moves every kept version's replay hash, so it needs its own version (a follow-up).
 
