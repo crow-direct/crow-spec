@@ -1,6 +1,6 @@
 # ADR-0066: Every broken delivery gets a signed notice before `deliverBy` and a reject after it, a missing ciphertext included
 
-- **Status:** Proposed, 2026-12-09. Rafa's point of 2026-12-09 is built in; the open points below wait for him.
+- **Status:** Accepted, 2026-12-09. Rafa took the drafted answer on all four open points the same day: "take all four as drafted and merge both PRs."
 - **Date:** 2026-12-09
 - **Raised by:** crow-spec#16 (ADR-0062 open point 5) and crow#981 (ADR-0062 open point 6). Rafa, 2026-12-09, through the coordinator: "a broken delivery should not get a rejection. It should get a retry, as the adjudication protocol's right to cure says." Before `deliverBy`, the adjudicator records the fault in a signed, attributable notice, not a verdict, and nothing is paid or refunded on it. At `deliverBy`, what `adjudication.md` says applies. No broken delivery may lead to silence, or to a default outcome that pays the seller for work no one could open.
 - **Builds on:** ADR-0001 (neutrality), ADR-0058 (sealed record text), ADR-0059 (per-deal adjudicator keys), ADR-0061 (`adjudication.md`), ADR-0062 (the right to cure); D26, D31, D32, D120.
@@ -67,9 +67,11 @@ Labels: **measured** (read in the source or run on 2026-12-09), **inferred**.
 - **Reference implementation:** crow, on branch `t-981-cure-notice`. Its red team (2026-12-09) found no blocking defect for phase one; its three should-fix findings are fixed there: decision 8, a held panel result that no longer opens is retried rather than rejected, and the demo service wakes at `deliverBy` for a deal under notice so the reject lands within the turn. The adjudicator's record schema gains `cure` (`judgment.schema.json`, schema v0.20); the signed `Decision` keeps its three outcomes. Tests cover each defect, the fix before `deliverBy`, a corrected delivery for the same attempt, the margin, a store that does not answer and a notice that fails to publish, on SimChain and on the phase-one profile.
 - **Not covered here:** a failed required deterministic check still rejects at once in the reference adjudicator; ADR-0062 counts it as a defect. A cure cap in the acceptance body is not in the reference schema yet.
 
-## Open points for Rafa
+## Open points, answered by Rafa
 
-1. **A store that answers "not held" after `deliverBy` rejects.** An operator store that lies can refund an honest delivery. Recommended: accept, for the reasons in the gaming check; the seller checks its adjudicators' stores before `deliverBy`.
-2. **The margin is a parameter, 60 seconds by default in Crow's adjudicator.** Recommended: accept. The repository's terms give 120 seconds from `deliverBy` to `judgeBy`.
-3. **On the phase-one contracts, an envelope or key defect cannot be fixed, so the notice only delays the refund until `deliverBy`.** Recommended: accept. The buyer agreed to wait until `deliverBy`, and the same rule then needs no change when settlement applies `cure`.
-4. **A failed required check.** Recommended: a separate change, so that this one stays limited to deliveries no one can open.
+Rafa took the recommended answer on each point, 2026-12-09.
+
+1. **A store that answers "not held" after `deliverBy` rejects.** An operator store that lies can refund an honest delivery. Recommended: accept, for the reasons in the gaming check; the seller checks its adjudicators' stores before `deliverBy`. **Answered: accept.**
+2. **The margin is a parameter, 60 seconds by default in Crow's adjudicator.** Recommended: accept. The repository's terms give 120 seconds from `deliverBy` to `judgeBy`. **Answered: accept.**
+3. **On the phase-one contracts, an envelope or key defect cannot be fixed, so the notice only delays the refund until `deliverBy`.** Recommended: accept. The buyer agreed to wait until `deliverBy`, and the same rule then needs no change when settlement applies `cure`. **Answered: accept.**
+4. **A failed required check.** Recommended: a separate change, so that this one stays limited to deliveries no one can open. **Answered: a separate change.**
