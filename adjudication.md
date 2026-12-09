@@ -1,28 +1,28 @@
 # The Holdback Protocol: adjudication
 
-- **Version:** v0.10004
-- **Refines:** `protocol.md` v0.20015, sections 8.4 to 8.6 and 9.
-- **Status:** Draft. It leaves draft with `protocol.md`.
+- **Version:** v0.10005
+- **Refines:** `hold.md` v0.20016, sections 8.4 to 8.6 and 9.
+- **Status:** Draft. It leaves draft with `hold.md`.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `adjudication-` followed by its version, such as `adjudication-v0.10001`. Implementations pin a tag; they keep no copy.
 
 ## Abstract
 
 The buyer and the seller name their own adjudicators in the terms. This document states what any adjudicator must do so that the parties can name it in place of anyone else's, and get a decision that settlement, the counterparty and a court can check. It covers the roles, the judging basis the terms bind, the order of judgment, panel selection, the defences, aggregation, the key duties, the judgment record and what happens when an adjudicator is late or absent.
 
-It describes behaviour, not an implementation. It depends on `protocol.md` and on the external standards in section 15, and on no other document. Appendix A, which is informative, says what one implementation meets today.
+It describes behaviour, not an implementation. It depends on `hold.md` and on the external standards in section 15, and on no other document. Appendix A, which is informative, says what one implementation meets today.
 
 ## 1. Conventions
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here.
 
-- **Precedence.** `protocol.md` is the one protocol definition. This document refines its sections 8.4 to 8.6 and 9 and keeps every rule in it. Where the two seem to disagree, `protocol.md` holds and this document has a defect.
-- **References.** "P 9.2" means `protocol.md` section 9, rule 2. A bare "6.3" means this document.
+- **Precedence.** `hold.md` is the one protocol definition. This document refines its sections 8.4 to 8.6 and 9 and keeps every rule in it. Where the two seem to disagree, `hold.md` holds and this document has a defect.
+- **References.** "P 9.2" means `hold.md` section 9, rule 2. A bare "6.3" means this document.
 - **Phase.** This version has no party appeals and no bonds (section 13).
 - **Parameters, not floors.** This document sets no minimum for a party's own protection. Where a rule needs a number, such as how many model families a decision rests on, the bound policy sets it, and the default in this document applies only when the policy is silent. An adjudicator refuses a value only when it is malformed, unrepresentable or contradicts another value so that judgment cannot proceed (P 6.7).
 
 ## 2. Terms used
 
-Terms defined in `protocol.md` section 2 keep their meaning.
+Terms defined in `hold.md` section 2 keep their meaning.
 
 - **Judging basis:** the three bodies the terms bind by hash that decide how a delivery is judged: the acceptance body (`acceptanceHash`), the policy (`policyHash`) and the registry (`registryHash`).
 - **Acceptance body:** the deterministic checks and the rubric the parties agreed, with the rubric's pass threshold.
@@ -252,7 +252,7 @@ A policy whose values contradict each other is malformed: fractions that sum to 
 
 ## 14. Conformance
 
-An adjudicator conforms to this version when it meets every requirement below. It then meets the adjudicator's part of `protocol.md` level L2 (P 12).
+An adjudicator conforms to this version when it meets every requirement below. It then meets the adjudicator's part of `hold.md` level L2 (P 12).
 
 | # | Requirement | Rules |
 | --- | --- | --- |

@@ -1,8 +1,8 @@
 # The Holdback Protocol: the seed
 
-- **Version:** v0.20015
+- **Version:** v0.20016
 - **Status:** Draft, until section 1's rule for leaving draft is met.
-- **Canonical copy:** this document, in https://github.com/rafaeldavid/crow-v0.2, at the tag named by its version. Implementations pin a tag; they keep no copy.
+- **Canonical copy:** this document, `hold.md`, in https://github.com/crow-direct/crow-spec, at the tag named by its version. Up to v0.20015 it was named `protocol.md`. Implementations pin a tag; they keep no copy.
 
 ## Abstract
 

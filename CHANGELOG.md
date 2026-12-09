@@ -1,6 +1,14 @@
 # Changelog
 
-The version of `protocol.md` is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
+The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
+
+## v0.20016, adjudication v0.10005 and vault v0.10003, 2026-12-09
+
+- `protocol.md` is now `hold.md`, so the three documents are named by what they cover: `hold.md`, `adjudication.md` and `vault.md`. No rule and no signed message changes; the domain version stays `0.2` (crow-spec#15).
+- `hold.md`: the "Canonical copy" line names this repository and the file's former name.
+- `adjudication.md`: the "Refines" line and every citation name `hold.md` v0.20016.
+- `vault.md`: section 1 names `hold.md`.
+- The README presents the three documents together, with the scope and precedence of each. `CONTRIBUTING.md`, `SECURITY.md`, `lineage.md` and `standards.md` name `hold.md`. Decision records and changelog entries that cite `protocol.md` at a version up to v0.20015 keep that name: the file has it at those tags.
 
 ## adjudication v0.10004, 2026-12-09
 
