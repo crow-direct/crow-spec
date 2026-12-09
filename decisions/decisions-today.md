@@ -2203,3 +2203,24 @@ The follow-ups PR #9 left in `hold.md` and the EVM binding, each a change or clo
 **Litmus tests.** Neutrality: no adjudicator can stop a delivery by signing two keys or none, and no adjudicator chooses its beacon round. The hold: unchanged. Defended judgment: the seed rests on public inputs fixed in advance; the fault for an unreadable envelope is provable.
 
 **Overrule by:** removing `hold.md` 8.7, the Deal key message and 7.3 rule 8, and the matching lines of `adjudication.md` 2, 6.1, 8.3, 8.4, 8.8 and C20.
+
+## D127. In Crow's agg-8, a seat with no valid verdict never counts toward an accept (crow#994)
+
+**Status:** adopted, 2026-12-09 (crow PR 1048, merged).
+
+Under agg-7 a would-fail judge that times out, errors or abstains can tip borderline work to accept: two passes at 3.3 of 4 and one fail at 1.5 average 2.7 and escalate, but with the fail missing the two passes average 3.3 and accept. agg-8 adds one condition to an accept: it must still hold if every seat that returned no valid verdict had voted fail with a score of 0 on every criterion. Otherwise the panel is undecided and escalates, the existing outcome; no new outcome is added. It closes the third bullet of ADR-0043 section 4 for deals bound to agg-8. agg-8 is carried beside agg-7; Crow's default moves in a second deploy (ADR-0036).
+
+- **Cost:** on a 3-seat primary at a 3.0 threshold, any silent seat now escalates an accept (2 × 4.0 over 3 seats is 2.67). On a 5-seat appeal, four remaining passes must average 3.75 or more. No coded seat faulted in 122 calls (the N274 research).
+- **Litmus tests.** Neutrality: a silent seat can only stop an accept; the escalation, fallback and default stay. The hold: unchanged. Defended judgment: a seller who silences the failing judge no longer gains an accept.
+
+**Overrule by:** keeping Crow's default on agg-7 and marking agg-8 retired before any deal binds it.
+
+## D128. Crow's adjudicator reads the panel's family minimums and shares from the policy (ADR-0068, crow#983)
+
+**Status:** adopted, 2026-12-09 (crow PR 983's branch `crow-983-panel-parameters`).
+
+Crow implements ADR-0064 for its adjudicator. Schema v0.21 drops the policy floors and adds the optional `minDecisionFamilies` and `minDecisionFamiliesAppeal` (2 when absent, so no policy hash moves). A share is above 0 and at most 1, and the two shares sum to more than 1. A new aggregation version, agg-9 (agg-8 plus the numbers, without the tie rule), reads them; agg-3 to agg-8 stay frozen and refuse other numbers before the primary signs. Crow's default stays at two families and 2/3. The judgment record does not state the numbers yet: that moves every kept version's replay hash, so it needs its own version (a follow-up).
+
+**Litmus tests.** Neutrality: both parties sign the policy hash, and the default outcome follows any undecided panel. The hold: unchanged. Defended judgment: the defences stay; the family count becomes the parties' choice.
+
+**Overrule by:** restoring `minimum: 2` on the family fields and the strict-majority check, and marking agg-9 retired before any deal binds it.
