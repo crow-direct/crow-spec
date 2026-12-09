@@ -12,4 +12,4 @@ The response times, scope for running code, and safe harbor are in crow's policy
 
 ## Scope
 
-In scope: the specifications in this repository (`protocol.md`, `vault.md`, `adjudication.md`, `standards.md`) and the decisions in `decisions/` they rest on. A flaw in Crow's implementation of them belongs to crow's policy.
+In scope: the specifications in this repository (`hold.md`, `vault.md`, `adjudication.md`, `standards.md`) and the decisions in `decisions/` they rest on. A flaw in Crow's implementation of them belongs to crow's policy.

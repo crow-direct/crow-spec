@@ -1,19 +1,19 @@
 # The Holdback Protocol: standards
 
-- **For:** `protocol.md` v0.20015.
+- **For:** `hold.md` v0.20016.
 - **Status:** Informative. This document is not part of the protocol. It lists the external standards the protocol and its EVM binding use, and the ones the reference implementation chose on its own.
 
-`protocol.md` asks for properties, such as a hash secure by current industry standard. A binding names the standard that meets each property. So a standard in sections 2 and 3 below can be replaced by a later binding without changing `protocol.md`; a standard in section 1 cannot.
+`hold.md` asks for properties, such as a hash secure by current industry standard. A binding names the standard that meets each property. So a standard in sections 2 and 3 below can be replaced by a later binding without changing `hold.md`; a standard in section 1 cannot.
 
 ## 1. Standards the core names
 
-| Standard | Used for | `protocol.md` |
+| Standard | Used for | `hold.md` |
 | --- | --- | --- |
 | BCP 14: RFC 2119, as clarified by RFC 8174 | The requirement keywords MUST, SHOULD and MAY | 1 |
 
 Everything else in the core is a property a binding meets:
 
-| Property in `protocol.md` | Section |
+| Property in `hold.md` | Section |
 | --- | --- |
 | A domain-separated typed signature | 5.3 |
 | Program-account authorization | 5.2 |
@@ -29,7 +29,7 @@ Everything else in the core is a property a binding meets:
 
 ## 2. Standards the EVM binding names
 
-| Standard | Used for | `protocol.md` |
+| Standard | Used for | `hold.md` |
 | --- | --- | --- |
 | Ethereum Virtual Machine, as specified by the Ethereum execution specifications | The settlement platform | 11.1 |
 | EIP-155, chain ID | The network identifier in the signing domain | 5.3, 11.1 |
@@ -52,7 +52,7 @@ Everything else in the core is a property a binding meets:
 
 ## 3. Choices of the reference implementation
 
-The reference implementation (https://github.com/rafaeldavid/crow) uses these. `protocol.md` does not require them; another implementation may choose others that meet the same properties.
+The reference implementation (https://github.com/rafaeldavid/crow) uses these. `hold.md` does not require them; another implementation may choose others that meet the same properties.
 
 | Standard | Used for |
 | --- | --- |
@@ -91,4 +91,4 @@ ERC-8183 ("Agentic Commerce", Draft, read on 2026-11-30 at https://eips.ethereum
 
 ## 6. Gaps
 
-None open. Encryption strength and the sealing scheme became required properties in v0.20007 (`protocol.md` 8.2).
+None open. Encryption strength and the sealing scheme became required properties in v0.20007 (`hold.md` 8.2).

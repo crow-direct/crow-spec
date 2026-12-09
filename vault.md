@@ -10,7 +10,7 @@ This is the minimum an account needs to hold a principal's money and let agents 
 
 The scope is commerce controls and approvals: who may commit how much, to whom, and how a change is approved. It assumes no particular virtual machine: section 4 names the primitives a platform must provide, and a binding maps them onto one (section 11). An implementation MAY add features. A feature MUST NOT break a rule in this document. Crow Vault is the product that runs on it.
 
-This document stands alone. It depends on no other document except the external standards in section 13. It does not depend on the Holdback protocol (`protocol.md`); a Holdback deployment is one venue a vault may pay.
+This document stands alone. It depends on no other document except the external standards in section 13. It does not depend on the Holdback protocol (`hold.md`); a Holdback deployment is one venue a vault may pay.
 
 ## 1. Conventions
 
