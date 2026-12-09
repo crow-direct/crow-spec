@@ -1,6 +1,6 @@
 # The Vault Protocol: spend controls for agents
 
-- **Version:** v0.10003
+- **Version:** v0.10004
 - **Status:** Draft, until section 1's rule for leaving draft is met.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `vault-` followed by its version, such as `vault-v0.10001`. Implementations pin a tag; they keep no copy.
 
