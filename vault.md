@@ -1,6 +1,6 @@
 # The Vault Protocol: spend controls for agents
 
-- **Version:** v0.10003
+- **Version:** v0.10004
 - **Status:** Draft, until section 1's rule for leaving draft is met.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `vault-` followed by its version, such as `vault-v0.10001`. Implementations pin a tag; they keep no copy.
 
@@ -66,7 +66,7 @@ These are the non-negotiable rules. Each section after this one says how a vault
 5. **Checks and money move in one atomic step.** A charge checks every rule and authorizes exactly one payment of exactly the charged amount, in one indivisible step. Any refusal undoes the whole step and counts nothing.
 6. **Every signed grant is bound and used once.** A slip names its vault, its network, its message type and its signer, expires, and lands at most once.
 7. **A signature counts only for its signer.** A key's signature never counts for another account with standing in the vault, and a program account's answer counts only for that account.
-8. **Root powers belong to the principal, by transaction.** Only the top principal withdraws, adds assets, enables modules, hands the vault over and changes the root grant, and it does these only by sending a transaction.
+8. **Root powers belong to the principal, by transaction.** Only the top principal withdraws, adds assets, enables modules, hands the vault over and changes the top vault's root grant, and it does these only by sending a transaction.
 9. **No admin.** No account has power over a vault except its principal and those the principal's grants and enabled modules give power. No one can upgrade, pause or change a vault's code. Whoever creates or deploys a vault gets no role in it.
 10. **Committed money is out of the vault's reach.** Once a venue holds a payment, the vault, its principal and its agents cannot move it. It comes back only by the venue's own rules.
 11. **Money is exact.** Each amount is an integer in its asset's base units, and these rules never add or compare amounts in different assets. Rates are integers. No floating point.
@@ -77,8 +77,8 @@ These are the non-negotiable rules. Each section after this one says how a vault
 2. **Program-account authorization.** A way to ask a program account whether it authorized a digest, and get a yes or a no.
 3. **Domain-separated typed signature.** A signature over a typed message whose domain binds a protocol name, a domain version, the network's identifier and the vault's identifier. A signature under one domain MUST NOT verify under another.
 4. **Atomic transaction.** A sequence of steps that lands whole or not at all.
-5. **Transaction-scoped authorization.** A payment authorization an asset honours by asking the payer, which the payer can grant for one transaction only, and which only its named recipient can use.
-6. **Read-only call with a fixed budget.** A call to another program that cannot change state and runs with a fixed resource budget, such as gas.
+5. **Exact-payment step.** A way for the vault to move, or to authorize its named recipient to move, exactly one payment of one asset, of an exact amount, to that recipient, inside one atomic transaction and usable in no other. On a platform where an asset pulls a payment and asks the payer, the authorization holds for one transaction only.
+6. **Read-only call with a fixed budget.** A call to another program that cannot change state and runs with a fixed resource budget, such as gas. The vault fixes the budget for its lists (6.5) when it is created.
 7. **Clock.** A platform time in whole units the binding names.
 8. **Immutable programs.** Deployed code that no account can change, pause or upgrade.
 9. **Public event log.** An append-only record of each step a vault takes, which anyone can read.
@@ -91,8 +91,8 @@ These are the non-negotiable rules. Each section after this one says how a vault
    - A vault MUST refuse an asset the binding does not admit. Adding an asset already in the set changes nothing.
    - When an asset joins a top vault's set, at creation or later, the root grant of the top vault and of each of its child vaults gets no limits for it, and no other grant gets caps for it.
    - Adding an asset trusts it to keep 4.10. A principal SHOULD add only assets it has reviewed.
-2. **Creation.** Anyone MAY create a vault for any principal. Creation and initialization MUST happen in one atomic step, and a vault MUST NOT be initialized twice. The creator and the deployer of the vault's code MUST get no role. At creation the root grant goes to the principal with no limits in each asset of the set.
-3. **Handover.** The top principal MAY propose a new principal, and MAY replace or clear the proposal. The proposed account becomes principal only by accepting, by transaction. On acceptance:
+2. **Creation.** Anyone MAY create a vault for any principal. Creation and initialization MUST happen in one atomic step, and a vault MUST NOT be initialized twice. The creator and the deployer of the vault's code MUST get no role. At creation the root grant goes to the principal with no limits in each asset of the set, and the vault fixes its list budget (4.6), which never changes. A child vault's list budget is its top vault's.
+3. **Handover.** The top principal MAY propose a new principal, and MAY replace or clear the proposal. A proposal MUST NOT name the current principal. The proposed account becomes principal only by accepting, by transaction. On acceptance:
    - the previous principal MUST lose every power in the vault, and MUST NOT later receive a slip there (8.3);
    - any grant the new principal held MUST close, so no agent can block a handover by giving the proposed account a grant first;
    - the new principal controls the root grant.
@@ -101,7 +101,7 @@ These are the non-negotiable rules. Each section after this one says how a vault
    - add an asset to the vault's set (5.1);
    - enable a module with its payee, change the payee, or disable the module;
    - propose a handover;
-   - change the root grant's caps or lift its pause.
+   - change the top vault's root grant's caps or lift its pause. A child vault's root grant is changed, like any other grant, by authority strictly above it (6.4).
 5. **No signature for root powers.** A vault MUST NOT accept a signed message, from any signer, in place of the transactions in 5.4.
 6. **No reach into a venue.** A vault MUST NOT offer any function that moves money a venue holds. It MAY call a venue's payer-only step that returns money to the vault, such as an escrow's reclaim after its expiry.
 7. **A public record.** A vault MUST record every state change in the public event log (4.9). Every change an approver makes MUST be attributable from the log to the account that made it.
@@ -136,9 +136,9 @@ These are the non-negotiable rules. Each section after this one says how a vault
 ### 6.2 Granting
 
 1. Authority over a parent grant MAY grant a child of it to any account with any caps.
-2. A grant MUST be refused while any grant on the parent's path is closed, paused or expired, or does not allow delegation. The one exception is the top principal, which needs only an open parent.
+2. A grant MUST be refused while any grant on the parent's path or its ancestor path is closed, paused or expired, or does not allow delegation. The one exception is the top principal, which needs only an open parent.
 3. A vault MUST NOT compare a child's caps with its parent's when it grants. The parent binds the child at every charge (rule 2).
-4. A vault MUST NOT grant to its top principal.
+4. A vault MUST NOT grant to its principal or to its top principal.
 
 ### 6.3 The delegation switch
 
@@ -147,7 +147,7 @@ While any grant on a path or its ancestor path has `mayDelegate` off, a vault MU
 ### 6.4 Changing a grant
 
 1. **Caps.** Only authority strictly above a grant MAY change its caps, including giving it caps for an asset its caps did not name, or taking an asset's caps away. Taking an asset's caps away is a narrowing. That asset's counters stay, and caps given back resume them.
-2. **Period.** A change of period length MUST NOT give a fresh window: what was paid in the latest window that overlaps the new current window stays counted.
+2. **Period.** A change of period length MUST NOT give a fresh window. For each asset, what was paid in the window current just before the change stays counted until the end of the window current just after it, under the new length; the next window starts at 0.
 3. **Pause.** A grant's own controller, or authority strictly above it, MAY pause it. Only authority strictly above MAY resume it.
 4. **Close.** A grant's own controller, or authority strictly above it, MAY close it. A close is permanent and frees the controller's account in that vault. Closing the root grant stops every charge in the vault; it frees no account, and the root stays closed after a handover.
 5. **Stops land.** A pause, a close or a narrowing by authority MUST land whatever the grant's state, its open commitments or anything a controller below has done.
@@ -166,18 +166,18 @@ Anyone strictly above a paused grant can lift the pause, so an approver who mean
 
 An implementation MAY offer child vaults. One that does MUST keep these rules:
 
-1. Authority over a grant MAY create a child vault whose principal is that grant's controller, while the grant's path and ancestor path are open, unexpired and allow delegation (6.3). A top vault's root grant creates no child.
-2. Only authority over the grant that created a child MAY fill it or order a return from it. A fill MUST be refused unless that grant's path and ancestor path are live and allow delegation.
-3. A fill names one asset. It MUST count against the period and total for that asset of every grant on the creating grant's path in the vault that fills, and is refused when it exceeds any of them or when any of those grants has no caps for that asset.
+1. Authority over a grant MAY create a child vault whose principal is that grant's controller, while the grant's path and ancestor path are live and allow delegation (6.3). A top vault's root grant creates no child.
+2. Only authority over the grant that created a child MAY fill it or order a return from it. A fill MUST be refused unless that grant's path and ancestor path are live and allow delegation. A return MUST land whatever the state of that grant, its path or its ancestor path.
+3. A fill names one asset. It MUST count against the period and total for that asset of every grant on the creating grant's path in the vault that fills, and is refused when it exceeds any of them, or when any grant on that path or its ancestor path has no caps for that asset.
 4. Every charge in a child vault MUST also be checked against the state, expiry, per-payment cap for the charge's asset and list of every grant on its ancestor path, and refused when any of them has no caps for that asset. A narrowing of an ancestor grant's period, total or open limit does not reach money already filled; a pause or a close does.
-5. A child vault MUST send money only back to its parent. A return names one asset and MAY move any of the child's balance of it. Authority over its root, or its parent vault, MAY order that return.
+5. A child vault's money leaves only by a charge to a payee pinned at the top vault (6.6.6), a fee (7.5), or a return to its parent. A return names one asset and MAY move any of the child's balance of it. Authority over its root, or its parent vault, MAY order that return.
 6. A child vault pays only through modules enabled at the top vault, to the payees pinned there. Its set of assets is its top vault's. It cannot be handed over, adds no asset, enables no module and withdraws nothing.
 
 ## 7. The charge
 
 ### 7.1 Inputs
 
-A charge comes from a module and names: the controller whose grant pays, the asset, the amount, the counterparty, the commitment's identifier, and the payment authorization's validity and nonce.
+A charge comes from a module and names: the controller whose grant pays, the asset, the amount, the counterparty, the commitment's identifier, and whatever the binding's exact-payment step needs (4.5), such as a validity and a nonce.
 
 ### 7.2 What a vault checks
 
@@ -205,10 +205,10 @@ When every check passes, in the same atomic step, the vault MUST:
 
 1. add the amount with its fee to `inPeriod` and `spent`, and 1 to `open`, for the charge's asset, of every grant on the path in this vault;
 2. record the commitment: its grant, its asset, its amount and the module that opened it;
-3. authorize exactly one payment: of the charge's asset, from the vault, to the module's payee, of exactly the amount, with the nonce and validity given, valid for this transaction only (4.5);
+3. make exactly one payment by the exact-payment step (4.5): of the charge's asset, from the vault, to the module's payee, of exactly the amount, in this transaction only;
 4. record the charge in the event log.
 
-A vault MUST NOT authorize any other payment of its money. When an asset asks whether the vault authorized a payment, the vault MUST answer yes only for the one payment of that asset a charge in the same transaction authorized. A key's own signature MUST NOT authorize a payment of the vault's money.
+A vault MUST NOT make or authorize any other payment of its money. Where an asset asks whether the vault authorized a payment, the vault MUST answer yes only for the one payment of that asset a charge in the same transaction authorized. A key's own signature MUST NOT authorize a payment of the vault's money.
 
 ### 7.4 Ending a commitment
 
@@ -220,10 +220,11 @@ A vault MUST NOT authorize any other payment of its money. When an asset asks wh
 
 A deployment MAY charge a fee on charges. One that does MUST keep these rules:
 
-1. The rate is integer basis points and the recipient is one account, both fixed when the vault is created and never changed. One rate and one recipient serve every asset.
+1. The rate is integer basis points and the recipient is one account, both fixed when the vault is created and never changed. One rate and one recipient serve every asset. A child vault keeps its top vault's rate and recipient.
 2. The fee is `floor(amount × rate / 10000)`, owed in the charge's asset. It counts with the payment against every limit for that asset on the path.
 3. No fee is owed on a deposit, a withdrawal, a fill, a return or money coming back.
-4. A vault MUST NOT let a withdrawal, a fill or a return leave its balance of an asset below the fee it owes in that asset, and MUST pay what it owes, in the asset it is owed in, only to the fixed recipient.
+4. A vault MUST NOT let a withdrawal, a fill or a return leave its balance of an asset below the fee it owes in that asset plus any payment of that asset it authorized in the same transaction that the asset has not yet taken.
+5. Anyone MAY have a vault pay the fees it owes. It MUST pay them, in the asset each is owed in, only to the fixed recipient.
 
 ## 8. Approvals
 
@@ -240,7 +241,7 @@ Every other change, including every root power (5.4), a change of caps, a resume
 
 A vault MUST treat a signature as a yes in exactly two cases:
 
-1. it is a canonical key signature, as the binding defines one, that recovers the named signer; or
+1. it is a canonical key signature, as the binding defines one, that verifies for the named signer's key; or
 2. the named signer is a program account, and its program-account authorization answers yes for the digest.
 
 Everything else is a no: a non-canonical signature, a failure, a running-out of resources, a malformed answer, or an account with no code yet. The signer MUST be named in what is checked. A vault MUST NOT infer a program-account signer from a key signature.
@@ -282,7 +283,7 @@ A slip carries:
 ### 8.4 Program-account signers
 
 1. A vault MUST accept program-account authorization for every signer: principals, controllers and approvers.
-2. **A key's signature counts only for that key.** When a signature over a buyer message recovers, as a key signature, an account with standing in the vault other than the named signer, the vault MUST answer no. So a key's own signature charges only that key's own grant.
+2. **A key's signature counts only for that key.** When a signature over a buyer message verifies, as a key signature, for an account with standing in the vault other than the named signer, the vault MUST answer no. So a key's own signature charges only that key's own grant.
 3. A vault SHOULD check a signer's standing before it asks the signer's program, so it never asks an account without standing.
 4. A service that admits principals or controllers for a deployment, such as an onboarding flow, MUST admit as program-account principals or controllers only accounts that bind their own address in what they verify.
 5. A relay SHOULD simulate a call that asks a program account with the same resources it will send, since an answer may depend on them.
@@ -294,11 +295,11 @@ A vault passes the digest to a program account as it is. A digest names the vaul
 A venue MAY name a vault as the buyer of a deal, so that a stop reaches the agent's signature on deals already funded. The vault then answers the venue's buyer messages through a module.
 
 1. The vault's buyer signature MUST name the module, the message, the signer and the signer's signature. A bare key signature is never the vault's signature.
-2. The named module MUST be enabled at the top vault, and MUST rebuild from the message: its digest, the commitment, the buyer, whether it comes before funding, and, before funding, the payer, the asset, the amount and the counterparty.
+2. The named module MUST be enabled at the top vault, and MUST rebuild from the message: its digest, the commitment, the buyer, whether it comes before funding, and, before funding, the payer, the asset, the amount and the counterparty. After funding, it MUST also rebuild whether the message changes the counterparty, the asset or the amount the venue holds, and if so the new ones, such as a variation that moves a deal to new terms.
 3. The vault MUST answer yes only when the digest equals the one asked, the buyer is this vault, the signature passes 8.2 and 8.4.2, and:
-   - **for a commitment this vault has open through that module:** the signer controls the grant that paid while its path is live, or controls a grant strictly above it whose own path is live, or is the top principal;
+   - **for a commitment this vault has open through that module:** the signer controls the grant that paid while its path is live, or controls a grant strictly above it whose own path is live, or is the top principal; and, when the message changes the counterparty, the asset or the amount, the signer's own grant passes the asset, state, per-payment and list checks of 7.2 on its path and ancestor path for the new asset, the new amount with its fee and the new counterparty;
    - **for a deal not yet paid:** the message comes before funding, names this vault as payer, and the signer's own grant passes the asset, state, per-payment and list checks of 7.2 on its path and ancestor path, for the asset, the amount with its fee and the counterparty.
-4. A yes before funding MUST NOT move money. Only a charge moves money.
+4. A yes MUST NOT move money. Only a charge moves money, so a message that raises the amount the venue holds needs a charge for the difference.
 5. So a stop on a grant, or anywhere above it, silences that grant's controller and everyone below it, and authority above the stop signs instead.
 
 What the vault cannot bind: the module and signer fields of its buyer signature are not inside the venue's signed message, and whether a buyer message expires or lands once is the venue's rule. The bounds are the module's own check (9.3), the signer's standing, and 8.4.2 and 8.4.4.
@@ -323,9 +324,9 @@ It SHOULD show where a limit above the grant is tighter than the grant's own, an
 3. **What a module MUST do.** A module that charges a vault MUST:
    - name as controller the account whose authorization the venue will check for that payment, and, when the vault is the buyer, ask the vault in the same atomic step, after the charge, whether that account's buyer signature for the deal is valid, and refuse unless it is;
    - report as counterparty an identifier that binds every account the venue can pay that money to, other than back to the vault;
-   - when it rebuilds buyer messages, return the venue's own digest for that message, the commitment it names, and the buyer, payer, asset, amount and counterparty the venue's terms carry;
+   - when it rebuilds buyer messages, return the venue's own digest for that message, the commitment it names, and the buyer, payer, asset, amount and counterparty the venue's terms carry, and for a message after funding, whether it changes the counterparty, the asset or the amount, with the new ones (8.5.2);
    - use the venue's own identifier for the payment as the commitment, unique per payment;
-   - name as the charge's asset the asset the venue's terms carry, and have the payee take exactly the charged amount of it in the same atomic step as the charge, with no other code moving the vault's money in between;
+   - name as the charge's asset the asset the venue's terms carry, and have exactly the charged amount of it reach the payee in the same atomic step as the charge, with no other code moving the vault's money in between;
    - end the commitment only once the venue's payment has ended, or can no longer pay out;
    - hold no assets and have no owner.
 4. **The vault as the buyer.** A module SHOULD refuse a deal whose buyer is not the paying vault. Otherwise the agent's key keeps its buyer powers on a funded deal after any stop.
@@ -357,9 +358,9 @@ An implementation MUST hold each of these in every reachable state.
 | I3 | For each asset, each grant's `spent` equals the charges in that asset, with their fees, and the fills of that asset at or below it in its vault; its `open` equals the open commitments in that asset at or below it in its vault | 6.6.3, 7.3, 7.4 |
 | I4 | No grant, slip, child vault or fill lands below a grant whose delegation is off, except the top principal granting | 6.3 |
 | I5 | A closed grant never reopens; no one below a grant resumes it or widens it | 3.3, 6.4 |
-| I6 | A slip lands once, only on its vault and network, only before its deadline, and only for its signer | 3.6, 8.3 |
+| I6 | A slip lands once, only on its vault and network, never after its deadline, and only for its signer | 3.6, 8.3 |
 | I7 | Nothing the vault, its principal or its agents do moves money a venue holds | 3.10, 5.6 |
-| I8 | Only the top principal withdraws, adds assets, enables modules and hands over; after a handover the previous principal holds no power | 3.8, 5.3, 5.4 |
+| I8 | Only the top principal withdraws, adds assets, enables modules, hands over and changes the top vault's root grant; after a handover the previous principal holds no power | 3.8, 5.3, 5.4 |
 | I9 | A vault holds at least one asset, and its set only grows | 5.1 |
 
 ## 11. Bindings
@@ -376,15 +377,15 @@ A binding maps section 4's primitives onto one platform and names the encodings.
 | Typed signature and domain | [EIP-712], domain `{name: "Crest", version: "1", chainId, verifyingContract}`, where `verifyingContract` is the vault |
 | Slip type | `SignedGrant(uint256 parent,address controller,Caps caps,bytes32 salt,uint40 deadline,bytes note,address signer)AssetCaps(address asset,uint128 perSpend,uint128 perPeriod,uint128 lifetime,uint32 maxOpen)Caps(AssetCaps[] assets,uint32 period,uint40 expiresAt,bool mayDelegate,address list)`; `perSpend` is `perPayment` and `lifetime` is `total`. `assets` MUST be in strictly ascending order of `asset`, compared as unsigned 160-bit integers, and a vault MUST refuse any other order, so each set of caps has one encoding |
 | Grant identifier | `keccak256(abi.encode(parent, controller, salt))`; the root is 1 |
-| Payment authorization | [ERC-3009] `ReceiveWithAuthorization` on the charge's asset, from the vault to the payee, `value` the amount, `validAfter` 0, with the charge's `validBefore` and `nonce`; the asset asks the vault by ERC-1271, and the vault answers yes only when the caller is that asset and the digest is the one it authorized under that asset's domain |
+| Exact-payment step | [ERC-3009] `ReceiveWithAuthorization` on the charge's asset, from the vault to the payee, `value` the amount, `validAfter` 0, with the charge's `validBefore` and `nonce`; the asset asks the vault by ERC-1271, and the vault answers yes only when the caller is that asset and the digest is the one it authorized under that asset's domain |
 | Transaction scope | The approval is kept in transient storage ([EIP-1153]) at a slot derived from a fixed tag and the digest, so no other transient slot answers an asset |
-| Read-only call with a budget | A static call with 30,000 gas to `allows(address vault, uint256 grant, bytes32 counterparty)`, reading 32 bytes; only the function's selector is a yes. A call with less than the budget plus the 63/64 reserve is refused |
+| Read-only call with a budget | A static call, with the gas the vault fixed as its list budget at creation (5.2), to `allows(address vault, uint256 grant, bytes32 counterparty)`, reading 32 bytes; only the function's selector is a yes. A call with less than the budget plus the 63/64 reserve is refused |
 | Clock and widths | Block time in seconds. Assets `address`. `perPayment`, `perPeriod`, `total` and amounts `uint128`; `maxOpen` and `period` `uint32`; `expiresAt` `uint40`, 0 for none |
 | The vault's buyer signature | `abi.encode(module, message, signer, signature)`, longer than 65 bytes; `message` is the calldata of one of the module's message views |
 | Immutability | Minimal clones ([ERC-1167]) of one implementation; no upgrade proxy, `delegatecall` or `selfdestruct` |
-| Asset | The address of an [ERC-20] token contract with ERC-3009: no fee on transfer, no rebasing, no transfer hooks, an honest balance. The native coin is not an asset in this binding: it offers no transaction-scoped authorization (4.5), and sending it runs the receiver's code (4.10). A vault MUST refuse as an asset the zero address, the address [ERC-7528] reserves for the native coin, and any address with no code |
+| Asset | The address of an [ERC-20] token contract with ERC-3009: no fee on transfer, no rebasing, no transfer hooks, an honest balance. The native coin is not an asset in this binding: it offers no pull authorization for this binding's exact-payment step (4.5), and sending it runs the receiver's code (4.10). A vault MUST refuse as an asset the zero address, the address [ERC-7528] reserves for the native coin, and any address with no code |
 
-For a Holdback venue, the module's commitment is the deal's commitment ID, its payee is the escrow's ERC-3009 collector, the charge's asset is the token the deal's terms name, and its counterparty is `keccak256(abi.encode(payout, adjudicator, fallbackAdjudicator, appealAdjudicator))`, so an approved seller is the payout address together with the three adjudicators the principal accepts.
+For a Holdback venue, the module's commitment is the deal's commitment ID, its payee is the escrow's ERC-3009 collector, the charge's asset is the token the deal's terms name, and its counterparty is `keccak256(abi.encode(payout, adjudicator, fallbackAdjudicator, appealAdjudicator, feeRecipients))`, where `feeRecipients` is the `address[]` of each fee's recipient in the order the terms list the fees, so an approved seller is the payout address together with the three adjudicators and every fee recipient the principal accepts. A fee paid to the deciding adjudicator is bound by the adjudicators already in the hash; the binding's test vectors fix how its entry is encoded. A variation's counterparty is computed the same way from its new terms (8.5.2).
 
 Test vectors: not yet published. Until they are, this binding does not meet section 11.
 
@@ -407,33 +408,33 @@ An implementation conforms when it passes each test below. Each test names the r
 | C7 | A controller cannot raise its own caps, resume its own grant or reopen it; authority strictly above can do the first two | 3.3, 6.4 |
 | C8 | A pause, a close and a narrowing by authority land whatever a controller below did first, and refuse the next charge | 3.4, 6.4.5 |
 | C9 | With delegation off on a path, no grant, slip, child vault or fill lands below it, except the top principal granting | 6.3 |
-| C10 | A charge leaves exactly one payment authorized, to the payee, for exactly the amount, for that transaction only; the asset gets a no for every other digest | 7.3 |
+| C10 | A charge makes or authorizes exactly one payment, to the payee, for exactly the amount, for that transaction only; where the asset asks the vault, it gets a no for every other digest | 7.3 |
 | C11 | Ending a commitment by another module, or twice, is refused; ending it frees one open slot at every level and gives no spend back | 7.4 |
-| C12 | A slip lands exactly where its signer's grant would, once, before its deadline, on its own vault and network only | 8.3 |
+| C12 | A slip lands exactly where its signer's grant would, once, at or before its deadline and never after, on its own vault and network only | 8.3 |
 | C13 | A slip for a controller that held a grant or was principal is refused; a cancel voids an unused slip even below a paused parent | 8.3 |
 | C14 | A non-canonical key signature, a program account's failure, short or long answer, or an undeployed signer is a no | 8.2 |
-| C15 | A buyer signature whose key signature recovers another account with standing in the vault is a no | 8.4.2 |
-| C16 | After a stop on a grant or above it, the grant's controller cannot sign as the vault's buyer, and authority above the stop can | 8.5 |
-| C17 | Withdrawal, module changes, handover and root cap changes by anyone but the top principal, or by signature, are refused | 3.8, 5.4, 5.5 |
-| C18 | After a handover the previous principal holds no power and cannot receive a slip; a grant the new principal held is closed | 5.3 |
+| C15 | A buyer signature whose key signature verifies for another account with standing in the vault is a no | 8.4.2 |
+| C16 | After a stop on a grant or above it, the grant's controller cannot sign as the vault's buyer, and authority above the stop can; a buyer message on an open commitment that changes its counterparty, asset or amount gets a yes only when the signer's grant passes 8.5.3 for the new values | 8.5 |
+| C17 | Withdrawal, module changes, handover and changes to the top vault's root grant by anyone but the top principal, or by signature, are refused | 3.8, 5.4, 5.5 |
+| C18 | After a handover the previous principal holds no power and cannot receive a slip; a grant the new principal held is closed; a proposal naming the current principal is refused | 5.3 |
 | C19 | Nothing the vault or its principal does moves money a venue holds; the venue's own rules return it to the vault | 3.10, 5.6 |
-| C20 | A child vault's charge is refused by the parent path's state, expiry, per-payment cap or list; its money goes only to its parent; a return moves an asset the child holds whether or not it was filled | 6.6 |
-| C21 | With a fee, no withdrawal, fill or return leaves the balance of an asset below the fee owed in that asset; each fee is paid in the asset of its charge | 7.5 |
+| C20 | A child vault's charge is refused by the parent path's state, expiry, per-payment cap or list; its money leaves only by a charge, a fee or a return to its parent; a return moves an asset the child holds whether or not it was filled | 6.6 |
+| C21 | With a fee, no withdrawal, fill or return leaves the balance of an asset below the fee owed in that asset plus any payment authorized in that transaction and not yet taken; anyone can have the fees paid, only to the fixed recipient, each in the asset of its charge; a child vault charges its top vault's rate | 7.5 |
 | C22 | An approval surface shows every account of each list entry in full, an unknown entry with a warning, every asset by its whole identifier, and every cap, copied ones included, next to its asset | 8.6 |
-| C23 | A shorter or longer period after spend gives no fresh window; taking an asset's caps away and giving them back restarts no counter, and ending a commitment opened before still frees its slot | 6.4.1, 6.4.2 |
+| C23 | A shorter or longer period after spend gives no fresh window: the old window's sum counts until the end of the new window current at the change, then resets; taking an asset's caps away and giving them back restarts no counter, and ending a commitment opened before still frees its slot | 6.4.1, 6.4.2 |
 | C24 | Grant identifiers are never reused; an account holds one open grant; only authority strictly above its old grant re-grants it; caps at the largest values and wider than the parent's are accepted | 6.1 |
-| C25 | A grant under a closed, paused, expired or non-delegating path is refused, except the top principal's under an open parent; no grant goes to the top principal | 6.2 |
+| C25 | A grant under a closed, paused, expired or non-delegating path is refused, except the top principal's under an open parent, including a stopped grant on the ancestor path; no grant goes to the vault's principal or the top principal | 6.2 |
 | C26 | A vault cannot be initialized twice, nor a top vault with no asset; its creator holds no grant | 5.1, 5.2 |
 | C27 | Only authority strictly above a grant writes its entries in a default list | 6.5.5 |
 | C28 | A slip whose signer field differs from the account that signed is refused; a program account's yes lands a slip | 8.3.8, 8.4.1 |
 | C29 | Before funding, the vault says yes only for a message naming it as payer whose signer's grant passes 8.5.3, and the yes moves no money | 8.5.3, 8.5.4 |
 | C30 | A disabled module's charge is refused; a child vault uses only the top vault's modules | 9.1, 6.6.6 |
-| C31 | Only authority over the creating grant fills or takes back from a child, and only while that path is live and may delegate; a fill counts in the filling vault | 6.6.1 to 6.6.3 |
+| C31 | Only a live, delegating path creates or fills a child; only authority over the creating grant fills or takes back from a child; a return lands even when that grant is paused or closed; a fill counts in the filling vault | 6.6.1 to 6.6.3 |
 | C32 | A charge or fill in an asset outside the vault's set, or one that any grant on the path or ancestor path has no caps for, is refused and counts nothing | 6.1, 6.6.3, 7.2 |
 | C33 | A charge in one asset changes no cap, counter or balance of another; a grant capped in two assets pays up to each asset's caps and never more in either | 3.2, 6.1, 7.3 |
 | C34 | Only the top principal adds an asset, and only by transaction; only the roots get no limits for it, and no other grant, in the top vault or a child vault, can spend it until caps name it; adding an asset already in the set changes no cap; no step removes an asset; an asset the binding does not admit is refused | 5.1, 5.4 |
 | C35 | A slip whose caps name an asset twice or an asset outside the set is refused; a landed slip's caps apply only to the asset signed beside each | 8.3.9 |
-| C36 | An asset that asks about a payment authorized in another asset gets a no | 7.3 |
+| C36 | Where an asset asks the vault, an asset that asks about a payment authorized in another asset gets a no | 7.3 |
 
 ## 13. References
 
