@@ -2183,3 +2183,23 @@ Rafa, 2026-12-05: "a vault holds a minimum of one asset (not token)". `vault.md`
 **Litmus tests.** Neutrality: a notice is no settlement message; every defect ends in a signed reject within the turn, and only the adjudicator's own fault passes it. The hold: nothing moves on a notice. Defended judgment: no judge on a defect, no seed revealed, one panel per attempt.
 
 **Overrule by:** restoring "rejects at any time" for a deployment without `cure` in `adjudication.md` 8.4, and "the ciphertext cannot be fetched" in 8.3 rule 2.
+
+## D126. Adjudicators sign their receiving keys, and the beacon seed is written out (ADR-0067)
+
+**Status:** proposed, 2026-12-09 (crow-spec#18).
+
+The follow-ups PR #9 left in `hold.md` and the EVM binding, each a change or closed with a reason:
+
+- **Receiving keys (changed).** An adjudicator binds each key it receives deliveries under by its own signature: a deal key for one commitment, a new Deal key message that settlement never reads, or a key for all its deals. It signs at most one deal key per commitment; a seller that finds two seals to the key for all deals. The signature shows whose fault an envelope that does not open is: the seller's if it sealed to an unsigned key, the adjudicator's if it lost a signed one. Crow's `DealKey` already matches (ADR-0059).
+- **The beacon seed (changed).** The fallback's and the appeal adjudicator's seed is a binding-named function of the commitment ID, the role, the attempt and the round's value only; settlement fixes the round from `judgeBy` or the escalation's time plus the beacon margin. The EVM binding names Crow's `panelSeed` encoding.
+- **Refining documents (changed).** `hold.md` section 1 says a document may refine its sections, keeps every rule, and loses where it seems to contradict.
+- **P 8.4 (clarified).** It binds an adjudicator that decides; one that cannot try the facts through no fault of the seller decides nothing, and its turn passes.
+- **The seller's encryption key (deferred).** It needs a new field in the terms, so a domain version move by the editor's decision and a contract change. Listed for the next settlement version; `adjudication.md` 10.3 keeps the seller's copy optional until then.
+- **9.2 and ADR-0043's asymmetry (closed).** `adjudication.md` 9.2 rule 2 has kept every panel decision on the decision family minimum's families since v0.10003, which settles the reading.
+- **Crow's five adjudicator gaps (closed here).** They are Crow's implementation, not the spec, and stay in `adjudication.md` Appendix A until fixed in crow-direct/crow. The binding side of the buyer's sealed key gap, how the EVM key-sealing scheme becomes the deterministic function P 8.3 requires, is crow-spec#24.
+
+`hold.md` v0.20017, `adjudication.md` v0.10006. No existing signed message's fields change; the domain version stays `0.2`.
+
+**Litmus tests.** Neutrality: no adjudicator can stop a delivery by signing two keys or none, and no adjudicator chooses its beacon round. The hold: unchanged. Defended judgment: the seed rests on public inputs fixed in advance; the fault for an unreadable envelope is provable.
+
+**Overrule by:** removing `hold.md` 8.7, the Deal key message and 7.3 rule 8, and the matching lines of `adjudication.md` 2, 6.1, 8.3, 8.4, 8.8 and C20.

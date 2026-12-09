@@ -1,6 +1,6 @@
 # The Holdback Protocol: the seed
 
-- **Version:** v0.20016
+- **Version:** v0.20017
 - **Status:** Draft, until section 1's rule for leaving draft is met.
 - **Canonical copy:** this document, `hold.md`, in https://github.com/crow-direct/crow-spec, at the tag named by its version. Up to v0.20015 it was named `protocol.md`. Implementations pin a tag; they keep no copy.
 
@@ -15,6 +15,7 @@ This document stands alone. It depends on no other document except the external 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here.
 
 - **Precedence.** This document is the one protocol definition. Bindings, schemas, settlement programs, APIs and websites derive from it. A part that contradicts it is a defect in that part. Where this document states no shape, an implementation chooses one that keeps every rule here.
+- **Refining documents.** A document MAY refine sections of this one, such as `adjudication.md` in this repository for sections 8.4 to 8.6 and 9. It names the sections it refines and the version of this document it was checked against, and keeps every rule here. Where it seems to contradict this document, this document holds and the refining document has a defect. This document reads nothing from a refining document.
 - **VM-agnostic.** Sections 2 to 10, 12 and 13 hold for any virtual machine. Platform-specific choices, such as a signature scheme, a hash function or an integer width, belong to a binding (section 11). A binding MUST define every primitive in section 5 and MUST keep every rule in this document.
 - **Version.** This document's version is `v0.2` followed by a four-digit counter. Every published change adds one to the counter. The `v0.2` part moves only by the editor's decision, and MUST move whenever a signed message's fields change. A binding's signing domain MUST carry that part as its protocol version: the domain version for `v0.2` is `0.2`. The counter does not enter the domain, so a counter change never invalidates a signature.
 - **Proposed.** A rule marked "(proposed)" is not yet settled in this version and may change.
@@ -166,8 +167,8 @@ This section applies when the terms name adjudicators. The terms then also name 
 A deal whose rubric a panel may judge MUST name a verifier program that also proves each panel was drawn fairly (a panel-draw verifier). A deal no panel can judge, such as one decided by deterministic checks alone, MAY name a simple verifier, which checks no seed; its primary commits to no seed.
 
 1. The primary decides before `judgeBy`. When a panel may judge the deal, it MUST commit to its panel seed when it accepts the deal, and reveal it in its decision.
-2. The fallback decides after the takeover, before `fallbackBy`. When a panel may judge, its seed MUST come from a public beacon round fixed by `judgeBy` plus the deployment's beacon margin.
-3. The primary or the fallback MAY escalate. The appeal adjudicator then decides `accept` or `reject`, or `cure` under rule 7, within `appealDecideWindow`, seeded, when a panel may judge, by the beacon round after the escalation, and MUST NOT escalate again.
+2. The fallback decides after the takeover, before `fallbackBy`. When a panel may judge, its seed MUST come from a public beacon round fixed by `judgeBy` plus the deployment's beacon margin (rule 8).
+3. The primary or the fallback MAY escalate. The appeal adjudicator then decides `accept` or `reject`, or `cure` under rule 7, within `appealDecideWindow`, seeded, when a panel may judge, by the beacon round after the escalation (rule 8), and MUST NOT escalate again.
 4. Settlement MUST check, through the verifier program, the seed where one is required, and that the decision's policy and registry hashes equal the terms'.
 5. Every delivery is judged by the same adjudicators in the same order. Its windows count from the later of `deliverBy` and the time it was posted: a delivery posted before `deliverBy`, a cure among them, keeps `judgeBy` and `fallbackBy`; a redelivery after `deliverBy` moves both later by the time it was posted after `deliverBy` (proposed).
 6. When a panel may judge, every attempt MUST have its own seed for each role, fixed before its delivery lands. The primary commits to all of them in its acceptance, for example as a hash chain whose k-th preimage is attempt k's seed, so revealing one reveals nothing about the next. A cure keeps its attempt's seed (proposed).
@@ -176,6 +177,9 @@ A deal whose rubric a panel may judge MUST name a verifier program that also pro
    - Settlement returns the deal to Held. The seller MAY deliver again before `deliverBy`, with the same `attempt`; that delivery is judged as the attempt's delivery.
    - The judgment record names the defect's class and never discloses the plaintext or the content key.
    - After `deliverBy`, a defect rejects (8.4, 9.1).
+8. **The beacon seed.** The fallback's and the appeal adjudicator's seed is the binding's beacon-seed function of the commitment ID, the role, the attempt and the round's value, and of nothing else. Settlement fixes the round from the deal's times; no adjudicator chooses it:
+   - the fallback's round is the first published strictly after the last time unit before `judgeBy`, as rule 5 sets it for the delivery, plus the beacon margin;
+   - the appeal adjudicator's round is the first published strictly after the escalation's time plus the beacon margin.
 
 ### 7.4 Where the money goes
 
@@ -214,12 +218,18 @@ The buyer and the seller may change a deal at any point before it is final, toge
 
 ## 8. The work
 
-1. The seller MUST encrypt the work under a fresh content key and deliver the ciphertext's location and content hash, the plaintext's content hash, and the content key encrypted to each adjudicator the terms name.
+1. The seller MUST encrypt the work under a fresh content key and deliver the ciphertext's location and content hash, the plaintext's content hash, and the content key sealed to each adjudicator the terms name, under that adjudicator's receiving key (rule 7).
 2. **The encryption MUST be authenticated encryption secure by current industry standard**, and every key sealed to a recipient MUST use a sealing scheme secure by the same standard. The binding names both. Each delivery MUST record the cipher it used, and each sealed key MUST record its scheme, so a later binding can move to stronger ones without changing this document.
 3. **The key sealed to the buyer MUST be a deterministic function** of the content key, the commitment ID and the buyer's encryption key, so that anyone who holds the content key can recompute it. The signed delivery MUST carry the hash of that sealed key. When the deal has no adjudicator, or its default outcome pays the seller, the delivery MUST also carry the sealed key itself, so settlement can release it without an adjudicator.
-4. **Before it accepts, a deciding adjudicator MUST establish three facts:** the content key decrypts the ciphertext; the plaintext matches its committed hash; and the buyer's sealed key, recomputed from that same content key, matches the delivery's commitment. It MAY establish them by opening the work itself, or by verifying a proof that shows them without the plaintext, such as a zero-knowledge proof of correct encryption, when its bound policy accepts that proof system. If any fact is not established, the key check fails like a failed required check: the decision is `reject`, or `cure` before `deliverBy` (7.3 rule 7; proposed).
+4. **Before it accepts, a deciding adjudicator MUST establish three facts:** the content key decrypts the ciphertext; the plaintext matches its committed hash; and the buyer's sealed key, recomputed from that same content key, matches the delivery's commitment. It MAY establish them by opening the work itself, or by verifying a proof that shows them without the plaintext, such as a zero-knowledge proof of correct encryption, when its bound policy accepts that proof system. If any fact is not established, the key check fails like a failed required check: the decision is `reject`, or `cure` before `deliverBy` (7.3 rule 7; proposed). This binds an adjudicator that decides. One that cannot try the facts through no fault of the seller, such as one that lost the secret of its receiving key, decides nothing, and its turn passes (section 10).
 5. **Settlement MUST release to the buyer only the sealed key the delivery committed.** A step that pays the price to the seller MUST carry that key, and settlement MUST refuse the step if it carries any other. An `accept` releases the key in the same step as the payment. Any other decision MUST NOT carry a key.
 6. When the buyer accepts, or both parties waive (7.6), the buyer's own signature stands for the key. When a default outcome pays the seller, the terms the buyer signed stand for it; no one checks the key. The buyer SHOULD open the work first. The signed decision, the delivery's commitments and the judgment record are its evidence.
+7. **Receiving keys.** An adjudicator's receiving key is bound to its account by its own signature: a deal key for one commitment (section 13), or a key it signs for all its deals.
+   - An adjudicator MUST NOT sign two deal keys for one commitment.
+   - The seller MUST seal only to a key the adjudicator's signature binds. It SHOULD seal to the deal key where one is published. Where it finds two deal keys for one commitment, it seals to the key for all deals, so no adjudicator can stop a delivery by signing two.
+   - An escalation seals the content key to the appeal adjudicator's receiving key the same way.
+   - Settlement never checks which key sealed an envelope. The signature shows whose fault an envelope that does not open is: the seller's, if it sealed to a key the adjudicator never signed; the adjudicator's, if it lost the secret of a key it signed.
+   - An adjudicator that signed no receiving key cannot open the work, and its turn passes like an absent adjudicator's (section 10).
 
 ## 9. Verification
 
@@ -280,10 +290,11 @@ A binding maps section 5's primitives onto one platform, and names the canonical
 | Key sealing | `x25519-xsalsa20poly1305` (X25519 key agreement with XSalsa20-Poly1305, the NaCl box) |
 | Funding authorization | Either of two, each with the commitment ID as its nonce: [ERC-3009] `ReceiveWithAuthorization` from the payment account, received by the settlement program's funding adapter and forwarded to custody in the same call; or [Permit2] `permitWitnessTransferFrom`, with the funding adapter as spender and the witness `HoldbackFunding(bytes32 commitmentId)`, paid straight into custody. Permit2 lets any ERC-20 fund a deal, after the payment account approves Permit2 once. An authorization MUST NOT be one that anyone could submit to the token directly, such as ERC-3009 `TransferWithAuthorization`, because funds that arrive outside a deal have no exit |
 | Custody | The settlement program itself, or an escrow contract whose only operator it is |
-| Clock and widths | Block time in seconds; deadlines `uint64`, with no calendar limit of their own; `appealDecideWindow` and `rejectGraceWindow` in seconds, each at most 2^32 − 1; amounts `uint256` |
+| Clock and widths | Block time in seconds; deadlines `uint64`, with no calendar limit of their own; `appealDecideWindow` and `rejectGraceWindow` in seconds, each at most 2^32 − 1; `maxSubmissions` and `attempt` `uint8`; amounts `uint256` |
 | Field names | Section 13's names, unchanged, in every EIP-712 type string |
 | Events | Solidity events in the contract's ABI, with the commitment ID as the first indexed topic. The settlement program's events are a deal's record; the token's own ERC-20 `Transfer` events are not part of it |
 | Beacon | A threshold-signed public beacon verified on chain |
+| Beacon seed (7.3 rule 8) | `keccak256(abi.encodePacked(commitmentId, role, attempt, value))`: `commitmentId` and the round's `value` as `bytes32`, `role` the UTF-8 string `fallback` or `appeal`, `attempt` a `uint8` |
 | Immutability | No owner, role, pause, upgrade proxy, fallback or receive function |
 
 Test vectors: https://github.com/rafaeldavid/crow/tree/stable-2026-12-04/spec/test-vectors. They do not yet include the vectors for this binding's structure hashes and signatures that section 11 requires.
@@ -300,7 +311,7 @@ Each level contains the one before. An implementation states the highest level i
 | --- | --- | --- |
 | L0, settle | Terms, the hold, delivery with the committed key, the buyer's accept, the default outcome, changes both parties sign, every timeout. No adjudicator | 3 to 8, 10, 13 |
 | L1, revisit | The grace period after a reject and seller retries | adds rule 11 and 7.1 rules 4 and 5 |
-| L2, judge | Named adjudicators, a verifier program, decisions, the fallback, escalation, defended verification, the adjudicator's key check | adds 7.3, 8.4, 9 |
+| L2, judge | Named adjudicators, a verifier program, decisions, the fallback, escalation, defended verification, the adjudicator's key check and receiving keys | adds 7.3, 8.4, 8.7, 9 |
 
 A deal's terms can be settled only by a deployment at or above the level the terms need: L2 if they name adjudicators; otherwise L1 if they set a grace period or more than one attempt; otherwise L0.
 
@@ -331,6 +342,8 @@ These are the signed messages, by field, independent of any platform. Types: **a
 | `createdAt` | time |
 
 **Acceptance** (signed by the primary adjudicator): `commitmentId` (hash), `adjudicator` (account), `seedCommitment` (hash: the end of the per-attempt seed chain, 7.3), `policyHash`, `registryHash` (hash), `fee` (amount), `nonce` (bytes), `expiresAt` (time).
+
+**Deal key** (signed by an adjudicator the terms name, in any role; settlement never reads it): `commitmentId` (hash), `adjudicator` (account), `encryptionPublicKey` (bytes, a public key for the binding's key-sealing scheme), `issuedAt` (time). See 8.7.
 
 **Agreement** (signed by the buyer): `commitmentId` (hash), `buyer` (account), `nonce` (bytes), `expiresAt` (time).
 

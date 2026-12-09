@@ -2,6 +2,15 @@
 
 The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## v0.20017 and adjudication v0.10006, 2026-12-09
+
+The adjudication follow-ups for `hold.md` and the EVM binding (crow-spec#18; ADR-0067, D126). No existing signed message's fields change; the domain version stays `0.2`.
+
+- `hold.md`: an adjudicator's receiving key is bound by its own signature, a deal key for one commitment or a key for all its deals; never two deal keys for one commitment; a new Deal key message that settlement never reads (8.1, 8.7, 12, 13).
+- `hold.md`: the beacon seed is a binding-named function of the commitment ID, the role, the attempt and the round's value; settlement fixes the round (7.3 rules 2, 3 and 8). The EVM binding names the encoding and adds `maxSubmissions` and `attempt` as `uint8` (11.1).
+- `hold.md`: section 1 says how a document may refine this one; 8.4 binds an adjudicator that decides.
+- `adjudication.md`: receiving keys in the key duties, the defects and the conformance list (2, 6.1, 8.3, 8.4, 8.5, 8.8, C12, C20); two Appendix A rows; the "Refines" line names `hold.md` v0.20017. `README.md`, `lineage.md` and `standards.md` name v0.20017.
+
 ## vault v0.10004, 2026-12-09
 
 Fixes from a second review by another model family, Google's Gemini 4 Neon (crow-spec#17). No rule is renumbered; 7.5 gains item 5, and 4.5 is renamed.
