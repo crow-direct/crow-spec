@@ -6,6 +6,7 @@ The version of `protocol.md` is `v0.2` followed by a four-digit counter, and tho
 
 - A cure notice (proposed): on a deployment that does not apply `cure`, a defect before `deliverBy` gets a signed judgment record with the decision `cure` and no decision message; nothing is paid or refunded on it, it reveals no seed, and the defect rejects after `deliverBy`. The adjudicator gives a notice only when its turn leaves its stated cure margin after `deliverBy` (2, 8.4, 8.7, 11.1, C19) (ADR-0066, D125).
 - A store that answers it holds no ciphertext under the delivery's location is a defect (8.4 item 7); only a store that does not answer passes the turn (8.3 rule 2, C12). Closes crow-spec#16 on deployments without `cure` (ADR-0066, D125).
+- An appeal adjudicator that cannot open the work with the key released to it signs nothing for that reason (8.3 case 3, C12): an escalating adjudicator may have wrapped that key (ADR-0066 decision 8).
 - Appendix A: the 8.3 and 8.4 rows name the pending reference change.
 
 ## v0.20015 and adjudication v0.10003, 2026-12-05

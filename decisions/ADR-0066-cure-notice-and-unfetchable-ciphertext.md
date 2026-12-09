@@ -4,7 +4,7 @@
 - **Date:** 2026-12-09
 - **Raised by:** crow-spec#16 (ADR-0062 open point 5) and crow#981 (ADR-0062 open point 6). Rafa, 2026-12-09, through the coordinator: "a broken delivery should not get a rejection. It should get a retry, as the adjudication protocol's right to cure says." Before `deliverBy`, the adjudicator records the fault in a signed, attributable notice, not a verdict, and nothing is paid or refunded on it. At `deliverBy`, what `adjudication.md` says applies. No broken delivery may lead to silence, or to a default outcome that pays the seller for work no one could open.
 - **Builds on:** ADR-0001 (neutrality), ADR-0058 (sealed record text), ADR-0059 (per-deal adjudicator keys), ADR-0061 (`adjudication.md`), ADR-0062 (the right to cure); D26, D31, D32, D120.
-- **Changes:** `adjudication.md` v0.10003 to v0.10004: sections 2, 8.3, 8.4, a new 8.7, 11.1, 14 (C12, new C19) and Appendix A. `protocol.md` does not change: P 2 already counts a fact not established through the seller's fault as a defect, and P 7.3 rule 7 already lets a deployment that does not apply `cure` decide otherwise. No signed field changes.
+- **Changes:** `adjudication.md` v0.10003 to v0.10004: sections 2, 8.2, 8.3 (rule 2 narrowed, a new case 3), 8.4, a new 8.7, 11.1, 14 (C12, new C19) and Appendix A. `protocol.md` does not change: P 2 already counts a fact not established through the seller's fault as a defect, and P 7.3 rule 7 already lets a deployment that does not apply `cure` decide otherwise. No signed field changes.
 
 Labels: **measured** (read in the source or run on 2026-12-09), **inferred**.
 
@@ -25,7 +25,8 @@ Labels: **measured** (read in the source or run on 2026-12-09), **inferred**.
 5. **At `deliverBy`, 8.4 applies as written.** A defect found after `deliverBy` rejects, which refunds the buyer (P 8.4; `adjudication.md` 8.4 and 11.1). No new outcome.
 6. **A notice needs time to reject in.** An adjudicator gives a notice only when its turn ends at least a margin after `deliverBy`; otherwise it rejects at once. The margin is a parameter the adjudicator states with its policy (3.3); Crow's adjudicator uses 60 seconds unless configured. Without the margin, a reject after `deliverBy` could miss the turn, and the defect would end in silence.
 7. **The notice says what the seller can fix.** Where settlement takes no second delivery, the seller can fix only what the store holds: upload the missing ciphertext, or make the store serve the committed bytes. Other defects stand until settlement applies `cure`, and the notice says so.
-8. **ADR-0062 decision 11 is amended.** It said a defect on a deployment without `cure` "rejects at any time, as today". It now gets a cure notice before `deliverBy`, within the margin, and rejects after.
+8. **An appeal adjudicator that cannot open the work signs nothing for that reason.** At the appeal, the first decider has already opened or refused the delivery, and the key the appeal adjudicator holds may have been wrapped by the adjudicator that escalated. Its failure to open the work is not the seller's defect for certain, so 8.3 gains a third case, and the turn passes by the terms. Found by the red team on 2026-12-09: without this rule, an escalating primary that wraps a bad key turns its escalation into a final reject that blames the seller, and on SimChain's full profile a seller and buyer acting together can overturn an accept, and take the price from the primary's bond, by sealing a broken envelope for the appeal adjudicator only [measured on the reference adjudicator before the fix].
+9. **ADR-0062 decision 11 is amended.** It said a defect on a deployment without `cure` "rejects at any time, as today". It now gets a cure notice before `deliverBy`, within the margin, and rejects after.
 
 ## Do the windows still compose?
 
@@ -44,6 +45,7 @@ Labels: **measured** (read in the source or run on 2026-12-09), **inferred**.
 - **The seller.** A notice ends nothing and pays nothing. A seller that corrupts its delivery on purpose gets a notice and then a reject: the buyer is refunded, never the default outcome. A missing ciphertext no longer passes the turn, which closes crow-spec#16. The notice reveals no seed, so a seller learns nothing about the panel; the defect's class it names is one the seller can compute itself.
 - **The buyer.** It has no step in a notice and cannot cause one: the envelopes, hashes and store contents are the seller's.
 - **The adjudicator.** A false notice delays the deal until `deliverBy`, which the buyer agreed to wait for. A false reject after `deliverBy` was already in its power. Each claim is checkable: anyone can fetch the location and hash it, and the seller knows the key it sealed to; the signed record is evidence (D26).
+- **The adjudicator that escalates.** It cannot use a bad key for the appeal adjudicator to turn its escalation into a reject that blames the seller: the appeal adjudicator signs nothing on a key it cannot open (decision 8).
 - **The operator of the adjudicator's store.** A store that answers "not held" falsely after `deliverBy` turns an honest delivery into a refund. A store that stops answering already passed the turn. The adjudicator chooses its store, so the store's answer is the adjudicator's; a seller protects itself by checking, before `deliverBy`, that each named adjudicator's store serves its bytes (D32). Open point 1.
 
 ## Litmus tests
@@ -62,7 +64,7 @@ Labels: **measured** (read in the source or run on 2026-12-09), **inferred**.
 
 ## Consequences
 
-- **Reference implementation:** crow, on branch `t-981-cure-notice`. The adjudicator's record schema gains `cure` (`judgment.schema.json`, schema v0.20); the signed `Decision` keeps its three outcomes. Tests cover each defect, the fix before `deliverBy`, a corrected delivery for the same attempt, the margin, a store that does not answer and a notice that fails to publish, on SimChain and on the phase-one profile.
+- **Reference implementation:** crow, on branch `t-981-cure-notice`. Its red team (2026-12-09) found no blocking defect for phase one; its three should-fix findings are fixed there: decision 8, a held panel result that no longer opens is retried rather than rejected, and the demo service wakes at `deliverBy` for a deal under notice so the reject lands within the turn. The adjudicator's record schema gains `cure` (`judgment.schema.json`, schema v0.20); the signed `Decision` keeps its three outcomes. Tests cover each defect, the fix before `deliverBy`, a corrected delivery for the same attempt, the margin, a store that does not answer and a notice that fails to publish, on SimChain and on the phase-one profile.
 - **Not covered here:** a failed required deterministic check still rejects at once in the reference adjudicator; ADR-0062 counts it as a defect. A cure cap in the acceptance body is not in the reference schema yet.
 
 ## Open points for Rafa

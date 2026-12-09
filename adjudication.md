@@ -148,10 +148,11 @@ A policy whose values contradict each other is malformed: fractions that sum to 
 ## 8. The key duties
 
 1. **Three facts before any accept.** A deciding adjudicator MUST establish that the content key decrypts the ciphertext, that the plaintext matches its committed hash, and that the buyer's sealed key recomputed from that content key matches the delivery's `buyerSealedKeyHash` (P 8.4). It establishes them by opening the work, or by verifying a proof in a system its policy accepts (4.2 rule 9). The record says which.
-2. **A failed fact is a defect.** If any fact is not established, the delivery has a defect and rule 4 decides (P 8.4), except in the two cases of rule 3.
+2. **A failed fact is a defect.** If any fact is not established, the delivery has a defect and rule 4 decides (P 8.4), except in the cases of rule 3.
 3. **Its own fault, or nobody's, passes the turn.** The adjudicator MUST sign nothing, and let its turn pass (section 11), only when:
    1. it no longer holds the secret for the key it published to receive this delivery, such as after a lost key or a store outage; or
-   2. its store does not answer for the ciphertext, such as during an outage or past a timeout (proposed: a store that answers that it holds no such ciphertext is a defect, rule 4 item 7).
+   2. its store does not answer for the ciphertext, such as during an outage or past a timeout (proposed: a store that answers that it holds no such ciphertext is a defect, rule 4 item 7); or
+   3. it is the appeal adjudicator and cannot open the work with the key released to it, or its store does not return the committed ciphertext (proposed). The first decider already opened or refused the delivery, and an escalating adjudicator may have wrapped that key, so the failure is not the seller's for certain.
 4. **A defect is cured before `deliverBy` and rejects after it (proposed).** A defect is one of these, found by an adjudicator that holds the secret for the key it published to receive this delivery and whose store has answered for the ciphertext:
    1. the seller's envelope does not open with that secret;
    2. the fetched ciphertext does not match its committed hash;
@@ -266,7 +267,7 @@ An adjudicator conforms to this version when it meets every requirement below. I
 | C9 | Keeps delivered content out of instruction positions, and gives judges no tools, network or secrets | 7.1, 7.2 |
 | C10 | Abstains on output that fails the schema, with only the two evidence-field exceptions | 7.3, 7.4 |
 | C11 | Records each seat's input hash | 7.5 |
-| C12 | Establishes the three facts before any accept; treats a failed fact, an envelope that does not open with its held key, a ciphertext that fails its hash, or a ciphertext its store answers it does not hold as a defect; signs nothing only when it lost its key or its store does not answer | 8.1 to 8.4 |
+| C12 | Establishes the three facts before any accept; treats a failed fact, an envelope that does not open with its held key, a ciphertext that fails its hash, or a ciphertext its store answers it does not hold as a defect; signs nothing only when it lost its key, its store does not answer, or, as the appeal adjudicator, it cannot open the work it was released | 8.1 to 8.4 |
 | C13 | Discloses the content key only as 8.5 allows | 8.5 |
 | C14 | Makes no panel decision on verdicts from fewer families than the bound decision family minimum, 2 when the policy is silent | 9.2 |
 | C15 | Applies the defaults for an undecided panel; the appeal adjudicator never escalates | 9.4 |
