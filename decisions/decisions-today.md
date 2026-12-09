@@ -2224,3 +2224,13 @@ Crow implements ADR-0064 for its adjudicator. Schema v0.21 drops the policy floo
 **Litmus tests.** Neutrality: both parties sign the policy hash, and the default outcome follows any undecided panel. The hold: unchanged. Defended judgment: the defences stay; the family count becomes the parties' choice.
 
 **Overrule by:** restoring `minimum: 2` on the family fields and the strict-majority check, and marking agg-9 retired before any deal binds it.
+
+## D129. Crow's judgment record and adjudicator listing state the panel's numbers (ADR-0069, crow#1062)
+
+**Status:** adopted, 2026-12-09 (crow PR for crow#1062).
+
+Crow finishes ADR-0064 decision 3. Schema v0.22 adds `PanelNumbers`: one role's family minimum, decision family minimum, valid-verdict minimum, and accept and reject shares. A new aggregation version, agg-10 (agg-9's rule), writes them into the record's `panel.numbers` when a panel judged, with a missing decision family minimum as 2; agg-3 to agg-9 keep their records. Before a party signs, the adjudicator listing serves each role's numbers under `observed.panelNumbers`, so the policy and its hash stay as registered and clients that drop `observed` still check a served record. Crow's default stays on agg-7.
+
+**Litmus tests.** Neutrality: the listing's numbers are derived and unsigned; the policy hash both parties sign is unchanged. The hold: unchanged. Defended judgment: the signed record states the numbers a decision ran under.
+
+**Overrule by:** marking agg-10 retired before any deal binds it, and dropping `observed.panelNumbers` from the listing.
