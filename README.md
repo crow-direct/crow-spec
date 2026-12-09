@@ -7,7 +7,7 @@ This repository holds the canonical definition of the Holdback protocol, [`proto
 - [`lineage.md`](lineage.md): the protocol as a continuation of escrow's history, at machine speed, for agreements between machines;
 - [`standards.md`](standards.md): the external standards the protocol, its EVM binding and the reference implementation use.
 
-It also holds [`vault.md`](vault.md), a second, separate protocol: the rules for spend controls for agents, scoped to commerce controls and approvals. It stands alone, takes precedence over every implementation of it, and has its own version and tags (`vault-v0.1nnnn`); Crow Vault runs on it (ADR-0060).
+It also holds [`vault.md`](vault.md), a second, separate protocol: the rules for spending policies for agents, scoped to commerce controls and approvals. It stands alone, takes precedence over every implementation of it, and has its own version and tags (`vault-v0.1nnnn`); Crow Vault runs on it (ADR-0060).
 
 It also holds [`adjudication.md`](adjudication.md): what any adjudicator the parties name must do to interoperate. It refines `protocol.md` sections 8.4 to 8.6 and 9, keeps every rule there, and has its own version and tags (`adjudication-v0.1nnnn`) (ADR-0061).
 
