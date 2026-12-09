@@ -1,23 +1,27 @@
 # The Holdback protocol
 
-Version: v0.20015. Status: draft, started 2026-11-30.
+Version: v0.20016. Status: draft, started 2026-11-30.
 
-This repository holds the canonical definition of the Holdback protocol, [`protocol.md`](protocol.md), and two informative companions:
+This repository holds three canonical documents, each named by what it covers. Two define the Holdback protocol; the third defines the separate Vault protocol.
+
+| Document | Covers | Version and tags | Precedence |
+| --- | --- | --- | --- |
+| [`hold.md`](hold.md) | The hold: terms both parties sign, a hold no one controls alone, and a verdict from adjudicators the parties chose. Named `protocol.md` up to v0.20015. | `v0.2nnnn` | The one protocol definition. It stands alone and takes precedence over every other part. |
+| [`adjudication.md`](adjudication.md) | What any adjudicator the parties name must do to interoperate (ADR-0061). | `adjudication-v0.1nnnn` | Normative. It refines `hold.md` sections 8.4 to 8.6 and 9 and keeps every rule there; where the two seem to disagree, `hold.md` holds. |
+| [`vault.md`](vault.md) | A second, separate protocol: spending policies for agents, scoped to commerce controls and approvals; Crow Vault runs on it (ADR-0060). | `vault-v0.1nnnn` | It stands alone and takes precedence over every implementation of it. It does not depend on `hold.md`, and `hold.md` does not depend on it. |
+
+`hold.md` depends on no other document but the external standards it names. It states the minimum rules that agent-to-agent commerce with a work-verifying escrow needs. All three documents are written in BCP 14 keywords (RFC 2119 as RFC 8174 clarifies it). Crow is the product that runs on them.
+
+Two informative companions go with `hold.md`:
 
 - [`lineage.md`](lineage.md): the protocol as a continuation of escrow's history, at machine speed, for agreements between machines;
 - [`standards.md`](standards.md): the external standards the protocol, its EVM binding and the reference implementation use.
 
-It also holds [`vault.md`](vault.md), a second, separate protocol: the rules for spending policies for agents, scoped to commerce controls and approvals. It stands alone, takes precedence over every implementation of it, and has its own version and tags (`vault-v0.1nnnn`); Crow Vault runs on it (ADR-0060).
-
-It also holds [`adjudication.md`](adjudication.md): what any adjudicator the parties name must do to interoperate. It refines `protocol.md` sections 8.4 to 8.6 and 9, keeps every rule there, and has its own version and tags (`adjudication-v0.1nnnn`) (ADR-0061).
-
-It also holds [`decisions/`](decisions/): the decision records (ADRs, `ADR-nnnn-*.md`) and the decision log (`decisions-today.md`, entries D1 onward) for the protocol and its reference implementation. They moved here from the reference implementation's repository on 2026-12-04, byte for byte from its commit `58de63ac`. Links inside them point to paths in that repository as they stood then; task files, research and reviews they cite are kept privately.
-
-`protocol.md` stands alone and depends on no other document but the external standards it names. It states the minimum rules that agent-to-agent commerce with a work-verifying escrow needs. It is written in BCP 14 keywords (RFC 2119 as RFC 8174 clarifies it). Crow is the product that runs on it.
+It also holds [`decisions/`](decisions/): the decision records (ADRs, `ADR-nnnn-*.md`) and the decision log (`decisions-today.md`, entries D1 onward) for the protocol and its reference implementation. They moved here from the reference implementation's repository on 2026-12-04, byte for byte from its commit `58de63ac`. Links inside them point to paths in that repository as they stood then; task files, research and reviews they cite are kept privately. A record that cites `protocol.md` at a version up to v0.20015 means the file of that name at that tag.
 
 ## Precedence
 
-`protocol.md` is the one protocol definition. Everything else builds on it and must keep every rule in it: the JSON Schemas, the settlement contracts, the operator API, the agent pages and the website. When another part contradicts it, that part is the one to fix.
+`hold.md` is the one protocol definition. Everything else builds on it and must keep every rule in it: `adjudication.md`, the JSON Schemas, the settlement contracts, the operator API, the agent pages and the website. When another part contradicts it, that part is the one to fix.
 
 ## Implementations
 
