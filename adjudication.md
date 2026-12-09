@@ -1,7 +1,7 @@
 # The Holdback Protocol: adjudication
 
-- **Version:** v0.10005
-- **Refines:** `hold.md` v0.20016, sections 8.4 to 8.6 and 9.
+- **Version:** v0.10006
+- **Refines:** `hold.md` v0.20017, sections 8.4 to 8.6 and 9.
 - **Status:** Draft. It leaves draft with `hold.md`.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `adjudication-` followed by its version, such as `adjudication-v0.10001`. Implementations pin a tag; they keep no copy.
 
@@ -38,6 +38,7 @@ Terms defined in `hold.md` section 2 keep their meaning.
 - **Turn:** the window in which one role may decide (P 7.3).
 - **Undecided:** the state of a panel whose valid verdicts meet neither the accept rule nor the reject rule (9.3).
 - **Judgment record:** the adjudicator's account of one judgment, bound by hash into its decision (section 10).
+- **Receiving key:** a key the adjudicator signed to receive a delivery's content key: its deal key for the commitment, or its key for all deals (P 8.7).
 - **Final:** a deal is final when it reaches `Released`, `Refunded`, `Settled` or `Varied` (P 7.2).
 - **Defect (proposed):** as P 2 defines it; 8.4 lists the cases. A lost key, or a store that does not answer for the ciphertext (8.3), is not a defect.
 - **Cure notice (proposed):** the signed judgment record of a defect found before `deliverBy` on a deployment that does not apply `cure`, with the decision `cure` and no decision message (8.7).
@@ -104,7 +105,7 @@ A policy whose values contradict each other is malformed: fractions that sum to 
 
 ### 6.1 The seed
 
-1. The seed is the decision's `seed` field, the one settlement's verifier program accepts for the role and the attempt (P 7.3). The primary's comes from the chain it committed to in its acceptance. The fallback's and the appeal adjudicator's derive from the public beacon round settlement fixes, as the binding states.
+1. The seed is the decision's `seed` field, the one settlement's verifier program accepts for the role and the attempt (P 7.3). The primary's comes from the chain it committed to in its acceptance. The fallback's and the appeal adjudicator's are the beacon seed of the round settlement fixes (P 7.3 rule 8), by the function the binding names.
 2. The primary MUST NOT reveal or use an attempt's seed outside judging that attempt before its decision reveals it. A `cure` reveals no seed (P 7.3 rule 7; proposed).
 
 ### 6.2 The selection function
@@ -150,11 +151,11 @@ A policy whose values contradict each other is malformed: fractions that sum to 
 1. **Three facts before any accept.** A deciding adjudicator MUST establish that the content key decrypts the ciphertext, that the plaintext matches its committed hash, and that the buyer's sealed key recomputed from that content key matches the delivery's `buyerSealedKeyHash` (P 8.4). It establishes them by opening the work, or by verifying a proof in a system its policy accepts (4.2 rule 9). The record says which.
 2. **A failed fact is a defect.** If any fact is not established, the delivery has a defect and rule 4 decides (P 8.4), except in the cases of rule 3.
 3. **Its own fault, or nobody's, passes the turn.** The adjudicator MUST sign nothing, and let its turn pass (section 11), only when:
-   1. it no longer holds the secret for the key it published to receive this delivery, such as after a lost key or a store outage; or
+   1. it no longer holds the secret of a receiving key it signed for this deal, such as after a lost key or a store outage, and the envelope does not open with the secret of another; or it signed no receiving key (P 8.7); or
    2. its store does not answer for the ciphertext, such as during an outage or past a timeout (proposed: a store that answers that it holds no such ciphertext is a defect, rule 4 item 7); or
    3. it is the appeal adjudicator and cannot open the work with the key released to it, or its store does not return the committed ciphertext (proposed). The first decider already opened or refused the delivery, and an escalating adjudicator may have wrapped that key, so the failure is not the seller's for certain.
-4. **A defect is cured before `deliverBy` and rejects after it (proposed).** A defect is one of these, found by an adjudicator that holds the secret for the key it published to receive this delivery and whose store has answered for the ciphertext:
-   1. the seller's envelope does not open with that secret;
+4. **A defect is cured before `deliverBy` and rejects after it (proposed).** A defect is one of these, found by an adjudicator that holds the secret of every receiving key it signed for this deal and whose store has answered for the ciphertext:
+   1. the seller's envelope opens with none of those secrets, such as one sealed to a key the adjudicator never signed (P 8.7);
    2. the fetched ciphertext does not match its committed hash;
    3. the content key does not decrypt the ciphertext;
    4. the plaintext does not match its committed hash;
@@ -177,7 +178,7 @@ A policy whose values contradict each other is malformed: fractions that sum to 
 
 5. **The content key stays private.** The adjudicator uses the content key and the plaintext only to judge. It MUST NOT disclose either, except:
    1. an `accept` carries the buyer's sealed key the delivery committed, and no other (P 8.5);
-   2. an `escalate` carries the content key sealed to the appeal adjudicator (P 13, `escalationKeys`);
+   2. an `escalate` carries the content key sealed to the appeal adjudicator's receiving key (P 8.7; P 13, `escalationKeys`);
    3. the judges receive the plaintext through the providers the policy declares (4.2 rule 10).
 6. **Erase at the end.** An adjudicator SHOULD erase the plaintext, the content key and any secret key it made for the deal once the deal is final.
 7. **The cure notice (proposed).** On a deployment that does not apply `cure`, a defect before `deliverBy` gets a cure notice in place of a decision:
@@ -187,6 +188,8 @@ A policy whose values contradict each other is malformed: fractions that sum to 
    4. **Check again.** The adjudicator SHOULD check the delivery again on each pass. If the defect is gone before `deliverBy`, it judges the delivery as usual. A notice never counts as judging the attempt (6.4), so a corrected delivery for the same attempt is judged.
    5. **The cure margin.** An adjudicator gives a notice only when its turn ends at least its cure margin after `deliverBy`, so a reject after `deliverBy` lands within the turn; otherwise it rejects at once. The cure margin is a number of seconds, 0 or more, that the adjudicator states with its policy (3.2, 3.3).
    6. **At `deliverBy`.** A defect still there after `deliverBy` rejects (rule 4, 11.1). A defect never ends in silence; only rule 3 lets a turn pass.
+
+8. **Receiving keys.** An adjudicator in any role MUST bind each receiving key to its account by its own signature (P 8.7), and MUST NOT sign two deal keys for one commitment. It SHOULD sign a deal key for each deal it may judge, and erase its secret by rule 6.
 
 ## 9. Aggregation
 
@@ -267,7 +270,7 @@ An adjudicator conforms to this version when it meets every requirement below. I
 | C9 | Keeps delivered content out of instruction positions, and gives judges no tools, network or secrets | 7.1, 7.2 |
 | C10 | Abstains on output that fails the schema, with only the two evidence-field exceptions | 7.3, 7.4 |
 | C11 | Records each seat's input hash | 7.5 |
-| C12 | Establishes the three facts before any accept; treats a failed fact, an envelope that does not open with its held key, a ciphertext that fails its hash, or a ciphertext its store answers it does not hold as a defect; signs nothing only when it lost its key, its store does not answer, or, as the appeal adjudicator, it cannot open the work it was released | 8.1 to 8.4 |
+| C12 | Establishes the three facts before any accept; treats a failed fact, an envelope that opens with none of its receiving keys, a ciphertext that fails its hash, or a ciphertext its store answers it does not hold as a defect; signs nothing only when it lost its key, its store does not answer, or, as the appeal adjudicator, it cannot open the work it was released | 8.1 to 8.4 |
 | C13 | Discloses the content key only as 8.5 allows | 8.5 |
 | C14 | Makes no panel decision on verdicts from fewer families than the bound decision family minimum, 2 when the policy is silent | 9.2 |
 | C15 | Applies the defaults for an undecided panel; the appeal adjudicator never escalates | 9.4 |
@@ -275,6 +278,7 @@ An adjudicator conforms to this version when it meets every requirement below. I
 | C17 | Signs no decision that expires after its turn, and has no other act in a deal | 3.6, 11.1 |
 | C18 | Decides `cure`, not `reject`, for a defect before `deliverBy` and within the cap; rejects a defect after; a `cure` expires by `deliverBy`, reveals no seed and names only the defect's class (proposed) | 6.1, 8.4, 11.1 |
 | C19 | On a deployment that does not apply `cure`, signs a cure notice and no decision for a defect before `deliverBy` when its turn leaves its cure margin; the notice reveals no seed; rejects the defect after `deliverBy` (proposed) | 8.4, 8.7, 11.1 |
+| C20 | Binds each receiving key to its account by its own signature, and signs no two deal keys for one commitment | 8.8 |
 
 ## 15. References
 
@@ -294,6 +298,8 @@ This appendix is not part of the rules. It records what the reference adjudicato
 | 4.3 | The registry loader refuses an unpinned model ID, a duplicate ID or model, and hashes the canonical body (`packages/judgment/src/providers/registry.ts`) | Measured |
 | 5.3, 5.4 | A failed required check rejects without a panel; an empty rubric with passing checks accepts (`docs/judgment-and-defenses.md`) | Inferred |
 | 6.3 | `panel-1` above is a transcription of `selectPanel` (`packages/judgment/src/panel.ts`, `seededIndex` in `sample.ts`) | Measured |
+| 6.1, P 7.3 rule 8 | Read at commit `5ea20dce` on 2026-12-09: the EVM binding's beacon seed is a transcription of `panelSeed` (`packages/core/src/state.ts`; `contracts/src/HoldbackTypes.sol`), and the round of `_fallbackRound` and `_escalationRound` (`contracts/src/HoldbackRules.sol`) | Measured |
+| 8.8, P 8.7 | Read at commit `5ea20dce`: each adjudicator signs a `DealKey(commitmentId, adjudicator, encryptionPublicKey, issuedAt)` per deal (`packages/core/src/eip712.ts`); a seller that finds two seals to the registration key, its key for all deals (ADR-0059) | Measured for the type; inferred for the seller's choice |
 | 6.4 | An attempt is never judged twice in one role (`apps/adjudicator/src/service.ts`, the held-draft check in `#judge`) | Measured |
 | 7.1 | The template sits in the system message and the delivery in the user message (`packages/judgment/src/prompt.ts`; `apps/adjudicator/src/providers/live.ts`) | Measured |
 | 7.2 | The live provider calls carry no tool definitions (`live.ts`) | Measured |

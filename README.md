@@ -1,6 +1,6 @@
 # The Holdback protocol
 
-Version: v0.20016. Status: draft, started 2026-11-30.
+Version: v0.20017. Status: draft, started 2026-11-30.
 
 This repository holds three canonical documents, each named by what it covers. Two define the Holdback protocol; the third defines the separate Vault protocol.
 
