@@ -2,6 +2,19 @@
 
 The version of `protocol.md` is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## vault v0.10003, 2026-12-09
+
+Fixes from a second review by another model family, Google's Gemini 4 Neon (crow-spec#17).
+
+- The EVM binding's Holdback counterparty also binds every fee recipient the terms name (11.1). A buyer message on an open commitment that changes the counterparty, the asset or the amount, such as a variation, passes the asset, state, per-payment and list checks for the new values; a raise needs a charge (8.5, 9.3, C16).
+- The core names an exact-payment step, not a pull with a callback; ERC-3009 stays in the EVM binding. A key signature "verifies for" its signer (4.5, 7.1, 7.3, 8.2, 8.4.2, C10, C15, C36).
+- The list budget is a parameter each vault fixes at creation, in place of 30,000 gas in the EVM binding; a child vault keeps its top vault's (4.6, 5.2, 11.1).
+- Fees: a withdrawal, fill or return also leaves room for a payment authorized and not yet taken; anyone may have owed fees paid; a child vault keeps its top vault's rate and recipient (7.5, C21).
+- A period change carries the old window's sum to the end of the new window current at the change, per asset (6.4.2, C23).
+- The top principal's root power covers the top vault's root grant; a child vault's root is changed by authority strictly above it (seed rule 8, 5.4, I8, C17). A handover proposal cannot name the current principal (5.3, C18). No grant goes to the vault's own principal (6.2.4, C25).
+- Child vaults: creation needs a live path; granting in a child vault checks the ancestor path; a fill is refused in an asset any ancestor grant has no caps for; a return lands whatever the creating grant's state; a child's money leaves by a charge, a fee or a return (6.2.2, 6.6, C20, C31).
+- A slip lands at or before its deadline, never after (I6, C12).
+
 ## adjudication v0.10004, 2026-12-09
 
 - A cure notice (proposed): on a deployment that does not apply `cure`, a defect before `deliverBy` gets a signed judgment record with the decision `cure` and no decision message; nothing is paid or refunded on it, it reveals no seed, and the defect rejects after `deliverBy`. The adjudicator gives a notice only when its turn leaves its stated cure margin after `deliverBy` (2, 8.4, 8.7, 11.1, C19) (ADR-0066, D125).
