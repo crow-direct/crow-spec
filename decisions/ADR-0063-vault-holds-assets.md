@@ -1,6 +1,7 @@
 # ADR-0063: A vault holds one or more assets, with caps kept per asset
 
 - **Status:** Proposed, 2026-12-05. Adopted under the repository's autonomy rule; Rafa may overrule any line. Rafa, 2026-12-05: "a vault holds a minimum of one asset (not token)".
+- **Since this record (reviewed 2026-12-10):** adopted (D121). The rules are in `vault.md`. No build of the reference vault is multi-asset yet; `vault/docs/spec-map.md` in crow-direct/crow tracks the gap.
 - **Date:** 2026-12-05
 - **Builds on:** ADR-0060 (the Vault protocol spec), ADR-0041 (spend controls are a protocol of their own); D31 (parametrize, don't restrict), D118.
 - **Amends:** `vault.md` seed rules 1, 2, 8 and 11 and section 5.1, which held one token per vault.

@@ -1,6 +1,7 @@
 # ADR-0058: Crow's servers keep no readable deal content once a deal settles
 
 - **Status:** Proposed, 2026-12-03 (T-667, roadmap row N278). Amended 2026-12-03 for the three residuals (T-669). Rafa set the rule on 2026-12-03 ("Nothing unencrypted"; "once deal is settled"; "the buyer and seller should be able to keep the information indefinitely") and said "Yes, start building".
+- **Since this record (reviewed 2026-12-10):** adopted (D114; the amendment, D117) and built in crow-direct/crow. Per-deal adjudicator keys, left out here, are ADR-0059.
 - **Date:** 2026-12-03
 - **Research:** the investigation in crow-private `security/2026-12-03-deal-data-retention.md` at 76c52e4, which maps every holder with file and line; and a research pass by a Fable max-effort agent on 2026-12-03, given `CLAUDE.md`, ADR-0001, ADR-0020, ADR-0024, ADR-0031, ADR-0049, ADR-0050, ADR-0053, ADR-0057, `docs/neutrality.md`, the investigation and five questions, not a conclusion.
 - **Builds on:** ADR-0001 (neutrality), ADR-0020 (privacy model), ADR-0024 (sealed terms, the part cipher), ADR-0031 (phase one: no appeals or bonds on a chain), ADR-0050 (coded verdicts carry no judge-written string), D26 (the law is the backstop), D32 (parties carry responsibility), D35 (rails, not a record-keeper).

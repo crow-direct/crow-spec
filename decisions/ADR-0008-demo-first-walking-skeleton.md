@@ -1,6 +1,7 @@
 # ADR-0008: Demo-first walking skeleton on SimChain
 
 - **Status:** Accepted, 2026-10-30.
+- **Retired, 2026-12-10.** Phase 1 is built. In crow-direct/crow the fixtures are in `fixtures/scenarios/`, their rules in `docs/testing.md` and the demo in `docs/demo.md`. This text stays as history.
 - **Date:** 2026-10-30
 
 ## Decision

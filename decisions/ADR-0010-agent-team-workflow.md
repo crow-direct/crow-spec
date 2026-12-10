@@ -1,6 +1,7 @@
 # ADR-0010: Agent-team workflow
 
 - **Status:** Accepted, 2026-10-30.
+- **Retired, 2026-12-10.** The team's process is kept in `CLAUDE.md`, `docs/team.md` and `.claude/agents/` of crow-direct/crow. Task files are kept privately since 2026-12-04, and an issue labelled `approved` also starts work. This text stays as history.
 - **Date:** 2026-10-30
 
 ## Decision

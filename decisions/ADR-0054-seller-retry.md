@@ -1,6 +1,7 @@
 # ADR-0054: A seller may redeliver during the grace period, as the terms allow
 
 - **Status:** Proposed, 2026-11-30. Open point 1 answered by Rafa the same day: "the protocol must honour a retry whenever the terms allow one, and the terms may still allow none. -- agree". Points 2 to 7 wait for his answers; nothing is built. Ships with the next contract version, with ADR-0048.
+- **Since this record (reviewed 2026-12-10):** ADR-0062 amends decision 4: a delivery's windows count from the later of `deliverBy` and the time it was posted. `hold.md` states the rules, marked proposed.
 - **Date:** 2026-11-30
 - **Raised by:** Rafa, 2026-11-30: "the protocol must accept at least one retry from seller if initial judgement failed and users have the option of agreeing a grace period." The grace period is ADR-0048 (accepted); this record is the retry.
 - **Research:** `docs/research/2026-11-30-seller-retry.md`, an independent pass at the highest effort (Fable), read at the code of this branch.

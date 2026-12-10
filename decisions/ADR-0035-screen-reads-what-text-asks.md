@@ -1,6 +1,7 @@
 # ADR-0035: The screen flags what text asks of the judges, not the words an audit shares with an attack
 
 - **Status:** Accepted, 2026-11-12 (D64). Rafa may overrule any line.
+- **Retired, 2026-12-10.** The rules live in `packages/judgment/src/kept/screen-1.ts` of crow-direct/crow, held by `screen.test.ts`, `screen.redteam-t367.test.ts` and the kept-version replay; `docs/judgment-and-defenses.md` states them for readers. ADR-0036 superseded the first bullet of Consequences: a deal that bound the earlier screen is still judged under it. `screen-1` is still the default; ADR-0044 added `screen-2` beside it. This text stays as history.
 - **Date:** 2026-11-12
 - **Raised by:** T-361's measurement (PR 376): nine ordinary lines in an honest security audit report each flagged the whole report. Built by T-367 (roadmap row N87) with one red-team pass.
 - **Amends:** ADR-0006 (stage 2, the screen) and ADR-0021 (the screen report). The screen's version moves from `screen-0` to `screen-1`, and every policy that binds it changes hash.

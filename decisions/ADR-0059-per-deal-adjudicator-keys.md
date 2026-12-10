@@ -1,6 +1,7 @@
 # ADR-0059: Each adjudicator opens a delivery with a key made for that deal and erased at its final state
 
 - **Status:** Proposed, 2026-12-03 (T-675, change G of the deal data retention plan, roadmap row N278). Rafa, 2026-12-03: "Start all five".
+- **Since this record (reviewed 2026-12-10):** adopted (D116) and built in crow-direct/crow. The rule is in `hold.md` 8.7 and `adjudication.md` 8.8 since ADR-0067. Section 4's choice for older deliveries still waits for Rafa.
 - **Date:** 2026-12-03
 - **Research:** this session's comparison below, from the code at `main` 27b73820 and the investigation in crow-private `security/2026-12-03-deal-data-retention.md` (change G); Cloudflare's Durable Objects storage documentation, read 2026-12-03, for point-in-time recovery.
 - **Builds on:** ADR-0001 (neutrality), ADR-0020 (privacy model), ADR-0024 (private deals, per-deal keys for parties), ADR-0030 (adjudicator registration), ADR-0031 (phase one), ADR-0040 (standing offers), ADR-0058 (the rails keep no deal plaintext), D26, D32, D35.

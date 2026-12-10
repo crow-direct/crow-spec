@@ -1,6 +1,7 @@
 # ADR-0017: Agent-ready API
 
 - **Status:** Accepted, 2026-10-30 (D13), as the trimmed Phase 1 subset in this document. Schema v0.5 is applied in a follow-up PR.
+- **Since this record (reviewed 2026-12-10):** amended by ADR-0020 and ADR-0024 (reads of a private deal need a read token), ADR-0042 (no webhooks) and D30 (no MCP server; the SDK is an internal library). `spec/openapi.json` in crow-direct/crow is the current description of the API.
 - **Date:** 2026-10-30
 - **Raised by:** scoring `docs/api.md` against Rafa's article "The Agent Readiness Test for Enterprise Operations Software". It shapes T-006, T-007 and the new T-015.
 - **Amended after review:** an independent assessment of the first draft found five problems:

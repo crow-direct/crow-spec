@@ -1,6 +1,7 @@
 # ADR-0041: Spend controls are a protocol of their own, and Holdback sees only a funded payer
 
 - **Status:** Accepted, 2026-11-19 (D84). Rafa decided the split on 2026-11-19 (section "The decision already made") and approved this record's outline the same day ("ok continue, looks good"). The points under "Open points for Rafa" are his.
+- **Superseded in part.** ADR-0060 (D118) and the move of 2026-12-04 supersede where the Vault lives: its rules are `vault.md` in this repository, and its code is the folder `vault/` of crow-direct/crow, no longer a private repository of its own. The boundary stands: Holdback sees only a funded payer, never calls the Vault, and the six facts of section 2 still bind.
 - **Raised by:** T-554, roadmap row N204, after D83 left "the contract's design, its fee and who may deploy it" open.
 - **Research:** [`docs/research/2026-11-19-spend-controls.md`](../research/2026-11-19-spend-controls.md): what a contract payment address meets at Holdback's funding, and a spike budget contract that funds inside its caps against the unchanged rules contract and is followed by the operators to Released. The research behind the protocol itself moves with it to its own repository.
 - **Builds on:** ADR-0001 (neutrality), ADR-0002 (the hold), ADR-0005 (access by API), ADR-0031 (the phase-one contracts), ADR-0033 (payment and payout addresses), ADR-0034 (the mainnet gate), ADR-0038 (mandates), ADR-0040 (standing offers); D26, D31, D32, D83.

@@ -1,6 +1,7 @@
 # ADR-0002: Custody on a neutral settlement layer; fiat only through ramps
 
 - **Status:** Accepted, 2026-10-30 (D2, D7).
+- **Since this record (reviewed 2026-12-10):** amended by ADR-0026 (ramps are a separate service outside the protocol), ADR-0031 section 2 (each phase-one deployment settles one token) and D83 (each party picks its own regulated ramp). The decision stands: held funds sit on a settlement layer with no admin key.
 - **Date:** 2026-10-30
 
 ## Context

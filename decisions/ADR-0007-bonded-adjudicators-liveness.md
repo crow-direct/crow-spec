@@ -1,6 +1,7 @@
 # ADR-0007: Bonded adjudicators, fallback, default outcome, settlement modes
 
 - **Status:** Accepted, 2026-10-30 (D5 option A, D6 option A). Amended after the Phase 0 adversarial review (`docs/reviews/2026-10-30-phase0-interrogate.md`).
+- **Since this record (reviewed 2026-12-10):** set aside for the phase-one contracts by ADR-0031 section 8 (D57): they hold no bonds and take no party appeal, and the first decision by the primary or the fallback is final on chain. SimChain keeps this record's full design. Amended by D43 (only the party a decision went against appeals) and ADR-0030 (an adjudicator deposits its bond on chain). `settle_after_window` is not built.
 - **Date:** 2026-10-30
 
 ## Decision

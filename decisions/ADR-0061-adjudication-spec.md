@@ -1,6 +1,8 @@
 # ADR-0061: Adjudication gets its own normative document, `adjudication.md`, refining the seed
 
 - **Status:** Proposed, 2026-12-05. Adopted under the repository's autonomy rule; Rafa may overrule any line. Rafa confirmed on 2026-12-05 that adjudication is the third pillar, beside escrow (`protocol.md`) and the Vault (`vault.md`).
+- **Superseded in part.** Decision 4 is superseded. Its first reading by ADR-0062 (a defect is cured before `deliverBy`), ADR-0066 (a missing ciphertext is a defect; the cure notice) and ADR-0067 (`hold.md` 8.4 now says it). Its second reading by ADR-0064: the family count is a parameter, two when the policy is silent. Read `adjudication.md` 8.3, 8.4 and 9.2.
+- **Since this record (reviewed 2026-12-10):** adopted (D119).
 - **Date:** 2026-12-05
 - **Builds on:** ADR-0001 (neutrality), ADR-0006 (defended judgment), ADR-0031 (phase one: no party appeals or bonds), ADR-0036 (a deal is judged under the policy it bound), ADR-0043 (no one-family decision), ADR-0049 (overlong free text is cut), ADR-0050 (coded verdicts), ADR-0053 (the seed is a short normative spec), ADR-0058 (no plaintext on the rails after settlement), ADR-0060 (the Vault's own document); D27 to D29, D35, D57.
 - **Changes:** adds `adjudication.md` at v0.10001, this record and D119. The README links it in one line. `CONTRIBUTING.md` gives it its own version and tags. No change to `protocol.md`, so its version stays v0.20013.
