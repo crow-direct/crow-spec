@@ -1,6 +1,7 @@
 # ADR-0069: Crow's record and listing state the panel's numbers
 
 - **Status:** Proposed, 2026-12-09, under the in-repository autonomy rule. Rafa may overrule any line.
+- **Since this record (reviewed 2026-12-10):** adopted (D129) and built in crow-direct/crow as `agg-10` and schema v0.22. Crow's default stays on `agg-7` until a deploy moves it.
 - **Date:** 2026-12-09
 - **Builds on:** ADR-0064 decision 3 (the numbers are visible to both parties), ADR-0068 (agg-9 reads them), ADR-0036 (a kept version never changes its record), ADR-0030 section 3 (what a node observed is unsigned).
 - **Changes:** crow `spec/schemas` v0.21 to v0.22 (`common.schema.json` `PanelNumbers`, `judgment.schema.json` `panel.numbers`, the OpenAPI listing's `observed.panelNumbers`), `packages/judgment` (`terms.ts`, `kept.ts`, `pipeline.ts`; aggregation `agg-10`), `apps/adjudicator` (`service.ts`, `kept-policies.json`), `apps/operator` (`server.ts`), `packages/testkit`. crow-direct/crow#1062. No signed type changes; the EIP-712 domain stays 0.8.

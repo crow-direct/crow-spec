@@ -1,7 +1,7 @@
 # The Holdback Protocol: adjudication
 
-- **Version:** v0.10007
-- **Refines:** `hold.md` v0.20017, sections 8.4 to 8.6 and 9.
+- **Version:** v0.10008
+- **Refines:** `hold.md` v0.20018, sections 8.4 to 8.6 and 9.
 - **Status:** Draft. It leaves draft with `hold.md`.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `adjudication-` followed by its version, such as `adjudication-v0.10001`. Implementations pin a tag; they keep no copy.
 

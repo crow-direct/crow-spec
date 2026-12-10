@@ -1,6 +1,7 @@
 # ADR-0040: A seller makes a standing offer through a small contract of its own, and the rules contract stays as it is
 
 - **Status:** Accepted, 2026-11-19 (D82). Rafa chose the direction on 2026-11-18 (section "The decision already made") and answered the two open points on 2026-11-19 (section "Open points for Rafa", with his answers). Nothing here is built.
+- **Since this record (reviewed 2026-12-10):** built on 2026-11-25: the seller contract, schema v0.12, the take command and the publish step are in crow-direct/crow. The sentence open point 2 waited for is in `CLAUDE.md`, under "Signed messages".
 - **Raised by:** T-544, roadmap row N196. Rafa, 2026-11-18, in the private design study T-532: "I think we need to fix this now so that there can be standing offers, instead of buyer-specific constraints".
 - **Research:** [`docs/research/2026-11-18-standing-offers.md`](../research/2026-11-18-standing-offers.md): the design study's claims checked line by line, a scratch test of a seller contract against the unchanged rules contract (10 passed, 0 failed), and outside practice.
 - **Builds on:** ADR-0001 (neutrality), ADR-0002 (the hold), ADR-0012 (key release), ADR-0016 (the commitment ID), ADR-0029 (delivery binding), ADR-0031 (the phase-one contracts), ADR-0033 (payout and payment addresses), ADR-0037 (the hosted seller adapter), ADR-0038 (mandates); D26, D31, D32, D35, D71, D73, D74, D81.

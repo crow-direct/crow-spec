@@ -1,6 +1,7 @@
 # ADR-0047: Three check kinds read the recorded data: passes_through, monotonic_column and equal_lengths
 
 - **Status:** Accepted, 2026-11-25 (D98). A decision Rafa can overrule.
+- **Since this record (reviewed 2026-12-10):** built. `site/ref/checks.txt`, "Checking recorded data", in crow-direct/crow is the reference for the three kinds.
 - **Date:** 2026-11-25
 - **Raised by:** T-610, plan item P-04, roadmap row N225. The research note `docs/research/2026-11-24-delivery-proofs.md` (T-582) sketched the three kinds beside `signature_valid`; ADR-0045 section 8 sent them to the next schema version.
 - **Builds on:** ADR-0001 (neutrality), ADR-0006 (deterministic checks run first), ADR-0021 (checks read the bytes as delivered), ADR-0022 (no float in a hashed body), ADR-0036 (a deal is judged under the policy it bound), ADR-0045 (`signature_valid`, `checkKinds`, the decline for a kind a build lacks); D26, D28, D31, D32, D92.
@@ -51,7 +52,7 @@ A series is one of two shapes, closed (`$defs/Series` in `commitment.schema.json
 
 - **Rule.** It passes when rows r1 < r2 < ... < rn exist such that at row rk every series is within `tolerance` of waypoint k's coordinate for that series: `|value - coordinate| <= tolerance`. The distance is per axis (the largest axis decides), in the series' own integer units.
 - **Order is strict.** Each waypoint needs its own row, later than the last one's. Two equal waypoints in a row need two matching rows.
-- **One forward scan decides it.** It takes the earliest row for each waypoint in turn; an earlier match never rules out a later one [measured: a property test compares the scan with a full search on 500 random paths, `passes-through.test.ts`].
+- **One forward scan decides it.** It takes the earliest row for each waypoint in turn; an earlier match never rules out a later one [measured on 2026-11-25: a property test among the checks' tests in `packages/judgment/src/checks/` compared the scan with a full search on 500 random paths].
 - **All series must have the same number of rows,** or the check fails. It reads samples by row, so a short column is a failure, not a truncation.
 - **The waypoints are constants in the terms.** The buyer's order comes before the offer, as a nonce does today.
 - **Parameters:** `series` 1 to 32 entries; `waypoints` 1 to 1,024 entries, each with exactly one coordinate per series (`validateCheck` checks the count, which the schema cannot express); `tolerance` an integer from 0 to 2^53 - 1.

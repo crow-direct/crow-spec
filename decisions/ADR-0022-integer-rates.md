@@ -1,6 +1,7 @@
 # ADR-0022: Integer rates and fraction thresholds
 
 - **Status:** Accepted, 2026-10-30 (D18)
+- **Superseded in part.** For policies that bind `agg-9` or later, ADR-0064 and ADR-0068 supersede two rules of "Threshold semantics": "a floor above one half" and "ties escalate". There the accept and reject shares must sum to more than 1. `agg-3` to `agg-8` keep both rules. The integer types, the cross-multiplied comparisons and the rounding rules stay.
 - **Date:** 2026-10-30
 - **Raised by:**
   - The schema v0.5 review (PR 23), which flagged float rates feeding money arithmetic.

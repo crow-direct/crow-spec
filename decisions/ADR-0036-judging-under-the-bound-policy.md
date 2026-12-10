@@ -1,6 +1,7 @@
 # ADR-0036: A deal is judged under the policy it bound, on every later build
 
 - **Status:** Proposed, 2026-11-12 (D65). Rafa may overrule any line. Nothing here is built.
+- **Since this record (reviewed 2026-12-10):** built and in force. The build keeps every released screen, template pair, aggregation version and registry (`apps/adjudicator/src/kept-policies.json` in crow-direct/crow), and the deploy script refuses a deploy that would orphan an open deal. The section "Until the build lands" no longer applies.
 - **Raised by:** T-373, from the finding in T-367's Handoff (PR 386). Research: this note, one scratch test that was run and not committed, and one red-team pass (last section).
 - **Builds on:** ADR-0001, ADR-0006 (the policy and registry bindings), ADR-0030 section 6 (the bound policy is read by its hash), ADR-0031 (phase one: the first decision is final), ADR-0035 (the screen's second version; PR 386, merged on 2026-11-12 as `8d20405` while this record was in review); D26, D28, D29, D31, D32.
 - **Amends:** ADR-0006's policy binding. A build honours every version it keeps, where today it honours only its own.

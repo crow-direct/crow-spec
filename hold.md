@@ -1,6 +1,6 @@
 # The Holdback Protocol: the seed
 
-- **Version:** v0.20017
+- **Version:** v0.20018
 - **Status:** Draft, until section 1's rule for leaving draft is met.
 - **Canonical copy:** this document, `hold.md`, in https://github.com/crow-direct/crow-spec, at the tag named by its version. Up to v0.20015 it was named `protocol.md`. Implementations pin a tag; they keep no copy.
 
@@ -38,6 +38,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 - **Default outcome:** what anyone may trigger when no decision comes in time: the price to the buyer or to the seller, as the terms name.
 - **Defect (proposed):** a fault an adjudicator finds in a delivery before any judge is called: one of the three facts of 8.4 not established through the seller's fault, or a failed required deterministic check.
 - **Cure (proposed):** a delivery that replaces one an adjudicator returned for a defect (7.3 rule 7).
+- **Cancel (proposed):** the seller's own step that ends a deal before any delivery and refunds the price, and every fee not paid at a cancel, to the buyer (7.7).
 
 ## 3. The parties
 
@@ -110,6 +111,7 @@ A platform that lacks one of these cannot host a conforming deployment.
     | Decided | A decision is applied | commitment ID, adjudicator, role, outcome, judgment record hash, seed |
     | FallbackStarted | The fallback's turn begins | commitment ID |
     | Accepted | The buyer accepts | commitment ID, attempt |
+    | Cancelled (proposed) | The seller cancels (7.7) | commitment ID, the cancel's structure hash |
     | KeyReleased | The buyer's key is released | commitment ID, the buyer's sealed key |
     | Paid | Tokens leave the hold | commitment ID, account, amount |
     | Varied | A variation moves the hold to new terms | the old commitment ID, the new commitment ID |
@@ -140,6 +142,7 @@ A platform that lacks one of these cannot host a conforming deployment.
 | --- | --- | --- | --- |
 | Agree and fund | Seller (the terms), primary adjudicator (acceptance) if one is named, buyer (agreement), buyer's payment account (funding) | Before `offerExpiresAt` and `fundBy` | Held |
 | Deliver | Seller | Held, before `deliverBy` | Delivered |
+| Cancel (proposed) | Seller | Held, before `deliverBy`, no delivery posted (7.7) | Refunded |
 | Accept | Buyer | Delivered, before any decision; or Held after a return (proposed) | Released, with the key |
 | Decide | The adjudicator whose turn it is (7.3) | Before its deadline | Released, Rejected or Escalated |
 | Return for cure (proposed) | The adjudicator whose turn it is (7.3 rule 7) | Delivered or Escalated, before `deliverBy` | Held |
@@ -190,20 +193,22 @@ A deal whose rubric a panel may judge MUST name a verifier program that also pro
 | `reject`, once final | Buyer's payment account | Each fee the terms pay at this end goes to its recipient; the adjudicator's fee goes to the deciding adjudicator. The rest return to the buyer's payment account |
 | Accept by the buyer before any decision | Seller's payout account | Each fee the terms pay at this end goes to its recipient. The rest, the adjudicator's fee among them, return to the buyer's payment account |
 | Reclaim | Buyer's payment account | Each fee the terms pay at this end goes to its recipient. The rest, the adjudicator's fee among them, return to the buyer's payment account |
+| Cancel by the seller (7.7; proposed) | Buyer's payment account | Each fee the terms pay at a cancel goes to its recipient. The rest, the adjudicator's fee always among them, return to the buyer's payment account. Terms that pay no fee at a cancel return the whole hold to the buyer |
 | Default outcome | As the terms name: the buyer's payment account or the seller's payout account | Each fee the terms pay at this end goes to its recipient. The rest, the adjudicator's fee among them, return to the buyer's payment account |
 | Variation both parties sign (7.6) | Carried to the new deal; a larger new hold is funded by the buyer's payment account, a smaller one returns the difference to it | Carried with the hold; the old terms pay none |
 | Waiver both parties sign (7.6) | Split as both agree between the buyer's payment account and the seller's payout account, any amount to each, summing to the price | Fees already earned stay earned; each other fee the terms pay at this end goes to its recipient; the rest return to the buyer's payment account |
 
-At any point before the deal is final, the buyer and the seller may together split the price however they agree (7.6). Without both signatures the price goes whole to one side. Every fee follows 7.5. An adjudicator that escalates, or returns a delivery for cure, earns nothing. Settlement MUST NOT pay any account the terms do not name.
+At any point before the deal is final, the buyer and the seller may together split the price however they agree (7.6). Without both signatures the price goes whole to one side. A step one party signs alone moves the price only to the other party: the buyer's accept pays the seller, and the seller's cancel refunds the buyer (7.7). Every fee follows 7.5. An adjudicator that escalates, or returns a delivery for cure, earns nothing. Settlement MUST NOT pay any account the terms do not name.
 
 ### 7.5 Fees
 
 1. The hold MUST be the price plus every fee the terms name. A fee outside the terms MUST NOT be taken from the hold.
 2. Each fee MUST name its amount and token, its recipient account, and the ends of the deal at which it is paid. At every other end it returns to the buyer's payment account.
-3. The adjudicator's fee, when the terms name an adjudicator, is one fee among them. Its terms are fixed by this document: it is paid once, to the adjudicator whose first accept or reject settles it, and returns to the buyer at a reclaim, a default or a waiver before any decision. Later attempts move the price only (proposed).
+3. The adjudicator's fee, when the terms name an adjudicator, is one fee among them. Its terms are fixed by this document: it is paid once, to the adjudicator whose first accept or reject settles it, and returns to the buyer at a reclaim, a default, a cancel or a waiver before any decision. Later attempts move the price only (proposed).
 4. A fee is fixed when the terms are signed. Only a change both parties sign (7.6) can add, raise or redirect it.
 5. A fee MAY be 0.
 6. **Protocol fees.** Every service MUST declare a protocol fee, fixed when it is deployed: a recipient account, a rate in basis points of the price, rounded up, and the ends at which it is paid. A protocol fee MAY be 0, and then MAY have no recipient. Settlement MUST refuse terms that do not carry, among their fees, each non-zero protocol fee of the services the deal uses: paid to its recipient, for at least its rate of the price, and at least at the ends it declares.
+7. **A cancel is its own end (proposed).** A fee is paid at a cancel (7.7) only when its ends name the cancel; a fee paid at the reclaim is not paid at a cancel unless its ends name both. The adjudicator's fee is never paid at a cancel. A service that wants its protocol fee paid at a cancel declares the cancel among its ends (rule 6).
 
 ### 7.6 Changing the terms
 
@@ -215,6 +220,19 @@ The buyer and the seller may change a deal at any point before it is final, toge
 4. **Replacement.** Both sign new terms, and in one atomic step the old hold is released to the buyer by a settlement both sign and the new hold is funded from it. Either both steps happen or neither does. The new terms have a new commitment ID, and need the primary adjudicator's acceptance if they name one. A binding that cannot make the two steps atomic MUST NOT offer a replacement; the parties then waive and sign new terms.
 5. A change MUST carry both parties' signatures over the same content. Settlement MUST refuse a change with one signature.
 6. A change MUST NOT pay any account that neither the old terms nor the new terms name, and MUST NOT take a fee an adjudicator has already earned.
+
+### 7.7 The seller's cancel (proposed)
+
+A seller that will not deliver may end the deal at once, on its own, by giving up its whole claim to the hold. A cancel changes no term. It is the mirror of the buyer's accept: each is one party giving up its own claim in favour of the other. These rules bind a deployment that applies the cancel (section 14); a settlement program that does not apply it refuses every cancel.
+
+1. **One signature.** The seller signs a cancel (section 13). The cancel's `seller` field MUST equal the terms' `seller` account. Settlement MUST check the signature against that account (5.2) and MUST refuse a cancel that names or is signed by any other account. A cancel needs no signature from the buyer and no decision from an adjudicator.
+2. **Before any delivery.** A cancel is allowed only in Held, before `deliverBy`, while no delivery has been posted under the terms: exactly while the seller could still make its first delivery. Settlement MUST refuse a cancel at any other time, such as after a delivery, after a return for cure, after a reject or after `deliverBy`. A binding MUST compare `deliverBy` the same way for a cancel as for a delivery, so that no time unit allows both a cancel and the reclaim.
+3. **The price to the buyer.** A cancel MUST pay the whole price to the buyer's payment account. It pays each fee the terms pay at a cancel to that fee's recipient, and returns every other fee to the buyer's payment account (7.5 rule 7). It pays no other account and releases no key. The deal ends Refunded. When the terms pay no fee at a cancel, the buyer gets the whole hold back.
+4. **Once.** A cancel ends the deal, so settlement applies at most one per deal. It MUST refuse a later cancel, or the same cancel submitted again, and change nothing. A relay given a cancel that the deal has already applied SHOULD answer with the deal's final stage, not an error.
+5. **Races.** While a cancel is allowed, every other step needs the seller's own signature: a delivery, or a waiver or variation both parties sign. No reclaim, decision, default outcome or accept by the buyer can be due then. The first step applied wins, and settlement refuses the rest.
+6. **The record.** Settlement records the `Cancelled` event (6.10) before the payment; the event shows when the deal ended. The signed cancel shows who ended it and, if the seller gives one, why. The optional reason code is at most 32 bytes, such as the ASCII code `cannot-deliver`. Settlement does not read it and MUST NOT refuse a cancel for its value. The seller SHOULD NOT put the work's content or anyone's identity in it, since a public platform shows it to everyone. Whoever reads it MUST treat it as untrusted data, as delivered content (9.4).
+7. **A signed cancel is a standing offer to refund.** Anyone who holds it may submit it until it expires, even after the seller changes its mind, and it wins if it lands before the seller's delivery. A seller SHOULD sign a cancel only to submit it at once, with a short expiry.
+8. **Scope is the seller's own.** Settlement checks only the signature. A seller that limits what its agent or key may sign, such as an agent allowed to deliver but not to cancel, enforces that in its own key or account policy; no counterparty checks it, because the buyer signs nothing.
 
 ## 8. The work
 
@@ -296,6 +314,7 @@ A binding maps section 5's primitives onto one platform, and names the canonical
 | Beacon | A threshold-signed public beacon verified on chain |
 | Beacon seed (7.3 rule 8) | `keccak256(abi.encodePacked(commitmentId, role, attempt, value))`: `commitmentId` and the round's `value` as `bytes32`, `role` the UTF-8 string `fallback` or `appeal`, `attempt` a `uint8` |
 | Immutability | No owner, role, pause, upgrade proxy, fallback or receive function |
+| Cancel (7.7; proposed) | No new primitive. The EIP-712 type is `Cancel(bytes32 commitmentId,address seller,bytes32 reasonCode,bytes32 nonce,uint64 expiresAt)`, under the deal's domain; an empty `reasonCode` is 32 zero bytes, and a shorter code is right-padded with zero bytes. The event is `Cancelled(bytes32 indexed commitmentId, bytes32 cancelHash)`, followed by `Paid` and `Closed` as at a reclaim |
 
 Test vectors: https://github.com/rafaeldavid/crow/tree/stable-2026-12-04/spec/test-vectors. They do not yet include the vectors for this binding's structure hashes and signatures that section 11 requires.
 
@@ -309,7 +328,7 @@ Each level contains the one before. An implementation states the highest level i
 
 | Level | What it adds | Sections |
 | --- | --- | --- |
-| L0, settle | Terms, the hold, delivery with the committed key, the buyer's accept, the default outcome, changes both parties sign, every timeout. No adjudicator | 3 to 8, 10, 13 |
+| L0, settle | Terms, the hold, delivery with the committed key, the buyer's accept, the seller's cancel where the deployment applies it (proposed; section 14), the default outcome, changes both parties sign, every timeout. No adjudicator | 3 to 8, 10, 13 |
 | L1, revisit | The grace period after a reject and seller retries | adds rule 11 and 7.1 rules 4 and 5 |
 | L2, judge | Named adjudicators, a verifier program, decisions, the fallback, escalation, defended verification, the adjudicator's key check and receiving keys | adds 7.3, 8.4, 8.7, 9 |
 
@@ -355,6 +374,8 @@ These are the signed messages, by field, independent of any platform. Types: **a
 
 **Accept** (signed by the buyer, before any decision or after a reject): `commitmentId` (hash), `buyer` (account), `attempt` (count), `deliveryHash` (hash), `nonce` (bytes), `expiresAt` (time).
 
+**Cancel** (signed by the seller, before any delivery; proposed): `commitmentId` (hash), `seller` (account), `reasonCode` (bytes, at most 32, optional), `nonce` (bytes), `expiresAt` (time). See 7.7.
+
 **Settlement** (the waiver; buyer and seller sign the same fields): `commitmentId` (hash), `deliveryHash` (hash: the posted delivery's, a late delivery's in Held (7.6), or empty before any delivery), `payouts` (list of { `account`; `amount` }, summing to the price), `releaseKey` (yes or no), `nonce` (bytes), `expiresAt` (time).
 
 **Variation** (buyer and seller sign the same fields): `commitmentId` (hash, the deal varied), `nextCommitmentId` (hash, the new terms' commitment ID), `nonce` (bytes), `expiresAt` (time). The step also carries the new terms with the seller's signature, the buyer's agreement, the primary's acceptance if one is named, and a funding authorization when the new hold is larger.
@@ -370,7 +391,8 @@ Each deployment fixes these, and publishes them in its deployment record:
 - the settlement program, the custody program, the funding adapter and the token;
 - the Permit2 contract, if the deployment accepts Permit2;
 - the beacon, the beacon margin and the custody expiry margin;
-- whether its settlement program applies a `cure` decision (7.3 rule 7), while that rule is proposed.
+- whether its settlement program applies a `cure` decision (7.3 rule 7), while that rule is proposed;
+- whether its settlement program applies the seller's cancel (7.7), while that rule is proposed.
 
 The judge registry and policy are bound per deal, by hash.
 

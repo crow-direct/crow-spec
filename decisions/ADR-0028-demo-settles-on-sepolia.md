@@ -1,6 +1,7 @@
 # ADR-0028: The public demo settles on Sepolia
 
 - **Status:** Proposed, 2026-11-03. Rafa decided the move (D41: "the public demo to settle on Sepolia"); the design below is decided under "autonomy inside the repo" and Rafa may overrule any line.
+- **Retired, 2026-12-10.** Built: the public service settles on Sepolia since 2026-11-03 (D41). The live setup is in `docs/operations.md` of crow-direct/crow, and the code is `apps/demo-cloud/` and `packages/settlement/evm/`. ADR-0031 superseded point 7 (the adjudicators' bonds) and the note on appeals; the world names, hosts and fee amounts below are those of 2026-11-03. This text stays as history.
 - **Date:** 2026-11-03
 - **Research:** `docs/research/2026-11-03-sepolia-demo-settlement.md` (Fable 5.1, maximum effort; measurements of Sepolia, its public RPCs, drand and Cloudflare's limits).
 - **Builds on:** ADR-0002 (custody on the neutral settlement layer), ADR-0003 (CPP base), ADR-0005 (operators relay signed messages), ADR-0018 (beacon), ADR-0023 (operator fee), ADR-0025 (EVM funding and token identifiers, Proposed), ADR-0026 (funding paths); T-202, T-205, T-206, T-209.

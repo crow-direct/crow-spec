@@ -1051,7 +1051,7 @@ The full text is kept privately (`docs/private-materials.md`).
 
 ## D56. The tagline is "Verifiable settlement for AI commerce", on a landing page from Rafa's mock (T-312)
 
-**Status:** decided, 2026-11-10.
+**Status:** superseded, 2026-12-07 (D124 replaced the tagline).
 
 **Decided 2026-11-10 by Rafa.** The tagline is "Verifiable settlement for AI commerce". It replaces D40's "Programmatic Escrow and Arbitration" on the site, in `site/llms.txt` and in the README's first line.
 
@@ -1164,6 +1164,8 @@ The full text is kept privately (`docs/private-materials.md`).
 ## D61. What the mainnet test on Ethereum mainnet requires and costs, the gate of 39 conditions before it, and Base as the recommended L2 for later (ADR-0034)
 
 **Status:** deferred, 2026-11-11.
+
+**Since 2026-12-10:** Base mainnet replaces Ethereum mainnet as the first main network (D130; Rafa: "Base mainnet replaces Eth mainnet"). The gate below stands, read with ADR-0034's Base lines.
 
 **Proposed 2026-11-11 by T-351,** after a research pass (`docs/research/2026-11-11-settlement-chain.md`), a reviewer's check of ten facts and a red-team pass. ADR-0034 is Proposed; Rafa may overrule any line. It does not decide which chain comes first: Rafa did. It brings D4 back with numbers, as D4 asked. **Hard rule 1 stands: nothing here deploys anything, and only Rafa changes the rule.**
 
@@ -2186,7 +2188,7 @@ Rafa, 2026-12-05: "a vault holds a minimum of one asset (not token)". `vault.md`
 
 ## D126. Adjudicators sign their receiving keys, and the beacon seed is written out (ADR-0067)
 
-**Status:** proposed, 2026-12-09 (crow-spec#18).
+**Status:** adopted, 2026-12-09 (crow-spec#18; merged under the autonomy rule as `hold.md` v0.20017 and `adjudication.md` v0.10006).
 
 The follow-ups PR #9 left in `hold.md` and the EVM binding, each a change or closed with a reason:
 
@@ -2234,3 +2236,57 @@ Crow finishes ADR-0064 decision 3. Schema v0.22 adds `PanelNumbers`: one role's 
 **Litmus tests.** Neutrality: the listing's numbers are derived and unsigned; the policy hash both parties sign is unchanged. The hold: unchanged. Defended judgment: the signed record states the numbers a decision ran under.
 
 **Overrule by:** marking agg-10 retired before any deal binds it, and dropping `observed.panelNumbers` from the listing.
+
+## D130. The next contract version settles on Base Sepolia (ADR-0070, crow#1097)
+
+**Status:** decided, 2026-12-10.
+
+**Decided:** Rafa, 2026-12-10: "let's go with Base now". He first answered "Not yet", asked whether Base's security model keeps Crow's neutrality claims valid, and compared a ZKsync Prividium and other fast chains. He chose Base with the limits below in front of him. The decision covers the chain for the next contract version. Later the same day he settled the order of main networks: "Base mainnet replaces Eth mainnet". Base mainnet takes Ethereum mainnet's place as the first main network, which replaces the order D61 records; D61's gate stands before any real-money deal, and hard rule 1 stands until he changes it. Whether Ethereum mainnet follows later is not decided. He also left Permit2 funding out of that version: "skip Permit2 from next version". A buyer with a plain key would have to send an approval transaction first, where ERC-3009 funding is a signature only; Base has Circle's USDC, so it does not need the route; a later chain gets its own deployment and can add it then. Nothing is deployed by this entry; a contract deploy still waits for his go-ahead.
+
+**Proposed 2026-12-10,** after a research pass that compared Ethereum Sepolia, Base Sepolia, ZKsync Atlas and Tempo.
+
+- **Why now.** A deal takes about 50 s on Ethereum Sepolia: three transactions, each waiting for a 12 s block (smoke deals ended paid in 41 to 112 s, measured). The next contract version needs a new deployment anyway, so it is the cheapest moment to change chain.
+- **The proposal.** Deploy the next version on Base Sepolia, on the path to Base mainnet: 200 ms blocks (measured 2026-12-10), the beacon's precompiles, Circle's USDC with ERC-3009, and the approve page's passkey wallet, so today's contracts run unchanged. The proposal also built in the Permit2 funding route `hold.md` section 11.1 allows, so Tempo could follow as a second deployment; that part is not adopted. Keep Ethereum Sepolia running until its open deals finish.
+- **Alternatives.** Stay on Ethereum Sepolia: no switch, but no way to seconds. Tempo: about 0.5 s blocks, final at once, native passkeys, but no ERC-3009 stablecoin, so today's contracts cannot fund a hold there. ZKsync Atlas: no public main network, and Era lacks the beacon's precompiles.
+- **What Base does not give.** Hard finality waits for Ethereum, about 17 to 18 minutes (measured). ETHBEAT reports Base's state updates to Ethereum stopped for 2 days 5 hours on 2026-12-05 to 2026-12-07. One sequencer: an outage stops every step while the deal's clock does not follow real time, so a deal is protected only with windows long enough for a step forced through Ethereum, about 30 minutes (inferred), and a forced step's result can stay unknown for up to 12 hours (ETHBEAT's Base page, read 2026-12-10: "up to a 12h delay"). Upgrades have no delay and need both a Coinbase multisig and a security council (same page). The sequencer becomes a named control point in `docs/neutrality.md` with fixtures before any deal.
+- **Other chains checked the same day** (measured by RPC, 2026-12-10). A ZKsync Prividium is one operator's permissioned chain with its data off Ethereum, so it is less neutral than Base. Monad runs today's contracts unchanged at 0.3 s blocks with no sequencer and no contract upgrade keys, but its stake concentration and fork governance were not confirmed. Other EVM chains that meet the contracts' needs can follow as further deployments (ADR-0004).
+- **Before any deal there,** the chain adapter's 2 s receipt poll (`live.ts`) and its log read from the deployment block (`sync.ts`) change, since on a 200 ms chain they set the pace.
+
+**Still for Rafa:** nothing. Permit2 comes back only when a requested chain has no ERC-3009 stablecoin.
+
+**Litmus tests.** Neutrality: the sequencer is a new actor that can delay but not move funds; forced inclusion and windows sized for it keep the test, and a deal with shorter windows accepts the sequencer as a party that can delay it. The hold: custody stays in an escrow with no admin keys; finality is about a second by the sequencer's word, about 17 to 18 minutes on Ethereum. Defended judgment: the beacon check stays on chain; its margin is derived again for Base.
+
+**Overrule by:** a later entry that names another chain before the next version deploys; that version then deploys there, or on Ethereum Sepolia with ERC-3009 funding only.
+
+## D132. A decision record is retired or reformed, and its rules live in code
+
+**Status:** adopted, 2026-12-10.
+
+Rafa, 2026-12-10: "I assume ADRs should either be retired or reformed, it should live in code and only in text guidance if there's no other way to do it." A test file could not be retired because a record named it as evidence (crow#1096), so every record was reviewed against crow-direct/crow at `fbeb9089`.
+
+- **Retired** means the decision is carried out and its rules live in code or in a standing page. The record gets a line that names where. The text stays as history under the same file name, because code, schemas and planned API routes link to it. Retired does not mean reversed.
+- **Reformed** means the record stays for its why (the choice, the alternatives, the tradeoffs), and its restated rules shrink to a pointer to the schema, the code, the law or test, or the reference page. A rule is added to the reference page before its text is cut.
+- **Kept** means text is the only place it can live: a principle, a design not built that is still the plan, or a point that waits for Rafa.
+- **A file a record names in a "measured" or "as built" line is evidence from the record's date.** It does not oblige anyone to keep that file.
+
+This review adds a header line to each record that needed one: retired, superseded in part, or a note of what changed since. It rewrites no body text, except one citation in ADR-0047. Reforming the bodies is later work, one area at a time. It also marks D56 superseded by D124 and gives D126 a state the log defines. The number skips D130 and D131, which open pull requests claim.
+
+**Litmus tests.** No rule changes. Neutrality, the hold and defended judgment are untouched.
+
+**Overrule by:** deleting the added line from any record; each stands alone.
+
+## D134. The seller may cancel before it delivers, and the buyer gets its money back (ADR-0073, crow#1159)
+
+**Status:** adopted, 2026-12-10.
+
+Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it isn't already." It was not: the only early refund was the waiver both parties sign. On 2026-12-10 two funded deals with Crow's hosted pilot seller were never delivered, and 4,087 tUSDC stays held until 2026-12-16 and 2026-12-17, because the buyer's agent could not co-sign a waiver (measured, crow#1159).
+
+- **The rule.** The seller signs a cancel on its own. Settlement checks it against the terms' seller and pays the whole price to the buyer's payment account at once. No buyer signature, no adjudicator, no key. A cancel is its own fee end: a fee is paid there only when the terms name it, never the adjudicator's, so by default the buyer gets the whole hold back. The deal ends Refunded, with a `Cancelled` event and the signed cancel as the record.
+- **Reviews.** A red-team pass and Gemini 4 Neon found no blocker. Both flagged the first draft's "no fee at a cancel, whatever the terms say", which let one signature take away a fee both parties signed; it became the fee end above. Smaller fixes: a 32-byte reason code read as untrusted data, L0 only where a deployment applies the cancel, the `seller` field checked, and one `deliverBy` comparison for cancel and delivery.
+- **When.** Only in Held, before `deliverBy`, before any delivery: while the seller could force the same refund by not delivering. Not after a delivery, a return for cure or a reject, where the buyer may still accept the work, and not after `deliverBy`, where anyone may reclaim.
+- **Idempotent.** A cancel ends the deal, so it applies once; a repeat is refused without effect, and the API replays its first answer.
+- **Where it lands.** `hold.md` v0.20018, marked proposed. The phase-one contracts stay unchanged; the next contract version adds the entry point. crow#1159 carries the API, SimChain and fixtures. The number skips D133, which an open pull request is likely to take.
+
+**Litmus tests.** Neutrality: a single signature moves the price only to the buyer, the party with the competing claim; fees move only as both parties signed; no step any party holds is taken away. The hold: funds leave once, by a rule of `hold.md`, to accounts the terms name. Defended judgment: unchanged; nothing is delivered, so nothing is judged.
+
+**Overrule by:** removing `hold.md` 7.7, the Cancel message, the `Cancelled` event, 7.5 rule 7 and the matching lines of 2, 7.2, 7.4, 7.5 rule 3, 11.1, 12 and 14.

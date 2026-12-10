@@ -1,7 +1,7 @@
 # The Holdback Protocol: appeals and bonds
 
 - **Version:** v0.10001
-- **Extends:** `hold.md` v0.20017, sections 7 and 9, and `adjudication.md` v0.10006, section 13.
+- **Extends:** `hold.md` v0.20018, sections 7 and 9, and `adjudication.md` v0.10008, section 13.
 - **Status:** Draft, reserved. No version of `hold.md` or `adjudication.md` runs this module, and no deployment applies it. Every rule here is the design a later version starts from; section 11 lists the points that are open.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `appeals-and-bonds-` followed by its version, such as `appeals-and-bonds-v0.10001`.
 
@@ -55,7 +55,7 @@ Terms defined in `hold.md` section 2 and `adjudication.md` section 2 keep their 
 
 ### 4.1 Who may appeal, and when
 
-1. Only a first decision can be appealed. A decision reached through an escalation, an early accept, a mutual settlement, a reclaim and a default outcome cannot.
+1. Only a first decision can be appealed. A decision reached through an escalation, an early accept, a mutual settlement, a seller's cancel, a reclaim and a default outcome cannot.
 2. Only the party the first decision went against may appeal: the buyer after an `accept`, the seller after a `reject`. Settlement MUST refuse the other party's appeal. The favoured party has nothing to win, and with one appeal per deal its appeal would shut the losing party out.
 3. An appeal MUST be filed strictly before `appealBy`.
 4. A deal takes at most one party appeal. Settlement MUST refuse a second.
@@ -118,7 +118,7 @@ Terms defined in `hold.md` section 2 and `adjudication.md` section 2 keep their 
 
 1. In the guaranteed mode the payee's money is final at the first decision: an overturn pays from the bond, never from the hold (D20).
 2. The deal is final when no appeal path remains: at `appealBy` when no appeal was filed, at the appeal decision when one was decided, and at `appealDecideBy` when one expired undecided. A late trigger does not move that time.
-3. A deal decided after an escalation, or ended by an early accept, a mutual settlement, a reclaim or a default, is final at that step.
+3. A deal decided after an escalation, or ended by an early accept, a mutual settlement, a seller's cancel, a reclaim or a default, is final at that step.
 
 ## 5. Adjudicator bonds
 
@@ -144,7 +144,7 @@ Terms defined in `hold.md` section 2 and `adjudication.md` section 2 keep their 
 | An escalation | Every reservation is released; the appeal adjudicator: the price, or its free bond if that is less |
 | A decision after an escalation | Every reservation is released |
 | An appeal decision or an appeal's expiry | Every reservation is released |
-| An offer's expiry, a reclaim, a mutual settlement | Every reservation is released |
+| An offer's expiry, a seller's cancel, a reclaim, a mutual settlement | Every reservation is released |
 | The default outcome is applied | Paid as 5.5 says; every reservation is then released |
 
 ### 5.4 The overturn payout
@@ -252,7 +252,7 @@ Each must be decided before a version of `hold.md` adopts this module.
 - [RFC2119] Bradner, S., "Key words for use in RFCs to Indicate Requirement Levels", BCP 14, RFC 2119, March 1997.
 - [RFC8174] Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words", BCP 14, RFC 8174, May 2017.
 - `hold.md` and `adjudication.md`, in this repository.
-- Decision records in `decisions/`: ADR-0007, ADR-0012, ADR-0014, ADR-0031, ADR-0072; D20, D21, D27, D28, D43, D57, D132.
+- Decision records in `decisions/`: ADR-0007, ADR-0012, ADR-0014, ADR-0031, ADR-0072; D20, D21, D27, D28, D43, D57, D133.
 
 ## Appendix A. The reference this module was written from (informative)
 

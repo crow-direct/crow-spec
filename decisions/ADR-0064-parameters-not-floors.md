@@ -1,6 +1,7 @@
 # ADR-0064: The protocol sets no safety floor; the parties set the numbers, with defaults
 
 - **Status:** Accepted, 2026-12-05. Decided by Rafa, who set the principle on 2026-12-05 and approved this record for merge the same day.
+- **Since this record (reviewed 2026-12-10):** the four gaps in Consequences are closed in crow-direct/crow for policies that bind `agg-9` (ADR-0068: the numbers come from the policy) or `agg-10` (ADR-0069: the record and the listing state them). Crow's default policy still binds `agg-7`.
 - **Date:** 2026-12-05
 - **Builds on:** ADR-0001 (neutrality), ADR-0006 (defended judgment), ADR-0015 (user choice), ADR-0043 (no one-family decision), ADR-0053 (the seed is a short normative spec), ADR-0061 (`adjudication.md`); D28, D31, D32.
 - **Changes:** seed rule 7 and sections 5.5, 9.2, 11 and 11.1 of `protocol.md` (v0.20014 to v0.20015); sections 1, 2, 3.2, 4.2, 4.3, 6.3, 7.5, 9.2, 10.1, 10.2, 12, 14, 15 and Appendix A of `adjudication.md` (v0.10002 to v0.10003). It lands after ADR-0062, the seller's right to cure, and keeps its rules; `standards.md`; this record and D122. No signed message's fields change, so the domain version stays `0.2`.
