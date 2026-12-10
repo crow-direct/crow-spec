@@ -1,6 +1,7 @@
 # ADR-0034: The mainnet test on Ethereum mainnet: what it requires and costs, the gate before it, and the L2 that follows
 
 - **Status:** Proposed, 2026-11-11. **It does not decide which chain comes first: Rafa decided that** (section 2). It records what his decision requires and costs, writes the gate, and recommends an L2 for the later step. Rafa may overrule any line. **Nothing here deploys anything, and hard rule 1 stands until Rafa changes it** (section 6). Merging this file records a proposal. Only Rafa's own commit or pull-request approval accepts it or settles one of its open points (section 8).
+- **Superseded in part (2026-12-10):** the order of main networks. Base mainnet replaces Ethereum mainnet as the first main network (ADR-0070, D130; Rafa: "Base mainnet replaces Eth mainnet"). The gate stands, read with the Base lines of section 9.
 - **Since this record (reviewed 2026-12-10):** deferred (D61); nothing in the gate has started. Open point O-8 is answered: the 29 s margin stands (D63).
 - **Date:** 2026-11-11
 - **Raised by:** T-351. D4 says of the target chain "revisit on evidence", and ADR-0031 says the on-chain beacon proof "comes back with the choice of chain".
