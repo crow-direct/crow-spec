@@ -1,10 +1,10 @@
-# ADR-0070: The next contract version settles on Base Sepolia and adds Permit2 funding
+# ADR-0070: The next contract version settles on Base Sepolia
 
-- **Status:** Accepted in part, 2026-12-10 (D130). Rafa, 2026-12-10: "let's go with Base now". Decision 1, Base Sepolia for the next contract version, is decided. The mainnet order is decided too: Rafa, 2026-12-10: "Base mainnet replaces Eth mainnet". Decision 2, Permit2 funding, stays proposed ("What is still open", below). Nothing here deploys anything or changes a contract, a deploy script or a chain list.
+- **Status:** Accepted in part, 2026-12-10 (D130). Rafa, 2026-12-10: "let's go with Base now". Decision 1, Base Sepolia for the next contract version, is decided. The mainnet order is decided too: Rafa, 2026-12-10: "Base mainnet replaces Eth mainnet". Decision 2, Permit2 funding, is not adopted: Rafa, 2026-12-10: "skip Permit2 from next version". Nothing here deploys anything or changes a contract, a deploy script or a chain list.
 - **Date:** 2026-12-10
 - **Raised by:** crow-direct/crow#1097, after a research pass on 2026-12-10 that compared Ethereum Sepolia, Base Sepolia, ZKsync Atlas and Tempo. Rafa, the same day, of its recommendation: "ok go ahead and do the work recommended".
 - **Builds on:** ADR-0001 (neutrality), ADR-0002 (the hold), ADR-0003 (the escrow base), ADR-0004 (chain-agnostic EVM), ADR-0026 (funding paths), ADR-0028 (the demo on Sepolia), ADR-0031 (the phase-one scope, which cut Permit2), ADR-0032 (the beacon margin), ADR-0034 (the mainnet gate, and Base as the L2 that follows); `hold.md` section 11.1.
-- **Amends:** nothing yet. If Rafa accepts it, it brings forward ADR-0034's open point O-7 (a Base Sepolia deployment) and reverses ADR-0031's Permit2 cut for the next version only.
+- **Amends:** ADR-0034's order of main networks (decision 5). It brings forward ADR-0034's open point O-7 (a Base Sepolia deployment). ADR-0031's Permit2 cut stands.
 
 Labels: **measured** (a call or a read made on 2026-12-10, by this record's author or by the research pass), **documented** (a published page or a file in these repositories says it; each page's link and the date it was read are given), **inferred** (reasoning from those), **guessed**, and **not confirmed** (the research looked and could not establish it).
 
@@ -25,10 +25,10 @@ Labels: **measured** (a call or a read made on 2026-12-10, by this record's auth
 
 ## Decision
 
-Points 1 and 5 are decided (Rafa, 2026-12-10). Points 2 to 4 are proposed with them; point 2 stays open for him.
+Points 1 and 5 are decided, and point 2 is not adopted (Rafa, 2026-12-10). Points 3 and 4 are proposed with them.
 
 1. **The next contract version deploys on Base Sepolia, on the path to Base mainnet.** Of the four chains this record compares, Base Sepolia is the only fast one that runs today's contracts unchanged (the comparison below).
-2. **That version builds in the Permit2 funding route** that `hold.md` section 11.1 already allows, beside ERC-3009. A chain without an ERC-3009 stablecoin, Tempo first, can then follow as a second deployment of the same code, not a redesign.
+2. **Not adopted: the Permit2 funding route stays out of the next version** (Rafa, 2026-12-10: "skip Permit2 from next version"). Funding stays ERC-3009 only. The proposal was to build in the route that `hold.md` section 11.1 allows, so a chain without an ERC-3009 stablecoin, Tempo first, could follow as a second deployment of the same code. Why it is out is under "What Rafa decided", below.
 3. **Ethereum Sepolia keeps running until its open deals finish.** No new deal starts there once the Base Sepolia deployment takes deals; the operators keep serving and closing the deals already open.
 4. **Before any deal on Base Sepolia, the chain adapter changes in the two places a fast chain makes the limit** (Consequences, "The chain adapter"), and the sequencer becomes a named control point in `docs/neutrality.md` with its fixtures (ADR-0034 line MG-34).
 
@@ -59,7 +59,7 @@ All chain facts were gathered on 2026-12-10, from the research note `chain-resea
 **Tempo.** The closest alternative, and the better long-term fit for speed and passkeys.
 - For it: about 0.5 s blocks with immediate finality [measured], so a step is final as soon as it is included; native passkey transactions and paid-for fees [documented, (j)]; Permit2 already deployed [documented, (o)].
 - Against it, now: it has no ERC-3009 stablecoin [documented, (l)], so today's contracts cannot fund a hold there. Its USDC is bridged, not Circle's. The approve page's passkey wallet is on its main network only [measured by the research pass]. Its validators are permissioned and it upgrades often [documented, (q)].
-- What this record does for it: decision 2 builds the Permit2 route, which removes the funding block. Tempo then needs a deployment and its own chain facts recorded (MG-34), not new contract code [inferred].
+- What this record does for it: nothing. Decision 2 would have built the Permit2 route, which removes the funding block; it is not adopted. Tempo needs a contract version with that route, a deployment and its own chain facts recorded (MG-34) [inferred].
 
 **ZKsync Atlas.**
 - For it: it claims 1 s finality by proof [documented, (c)], which would remove the sequencer's word as the first confirmation.
@@ -90,7 +90,7 @@ Sizes are this record's estimates: S is days, M is a week or two [guessed].
 
 | Part | The work |
 | --- | --- |
-| Contracts (M, inside the next version) | Allow Base Sepolia in the deploy script and in `packages/core/src/chains.ts`. Build the Permit2 route back (the parts ADR-0031 section 3 lists as removed). Choose between Circle's test USDC and Crow's own test token. Use Coinbase's escrow deployment if the version keeps that escrow, and check its code. Derive the beacon margin and the expiry margin for Base (ADR-0034 section 9.4, BR-7). Re-measure gas; point the fork tests at the new network |
+| Contracts (M, inside the next version) | Allow Base Sepolia in the deploy script and in `packages/core/src/chains.ts`. The Permit2 route stays out (decision 2). Choose between Circle's test USDC and Crow's own test token. Use Coinbase's escrow deployment if the version keeps that escrow, and check its code. Derive the beacon margin and the expiry margin for Base (ADR-0034 section 9.4, BR-7). Re-measure gas; point the fork tests at the new network |
 | Operator nodes (M) | Add Base Sepolia's chain ID to `LIVE_CHAIN_IDS` in `packages/settlement/evm/live.ts`, which holds Sepolia and the local chain only today [measured]. A new `SETTLEMENT` value and world, keyed RPC secrets, relayer accounts funded on the new network, and the two adapter changes below. Take time from the chain, not the node's own clock (ADR-0034 section 9.4) |
 | Crow Vault and the approve page (M) | Redeploy the factory and the payment module, and write a new deployments file. The passkey wallet is deployed on Base Sepolia [documented, (f)], so it carries over [inferred]. The test ramp mints Crow's own token, so it keeps that token or changes how it pays out |
 | Docs and agents (S to M) | Every agent pins the chain and the contract it signs for. Update `llms.txt`, the certified set, the reference pages, the heartbeat's addresses and Crow Control. Open deals finish on Sepolia |
@@ -115,8 +115,8 @@ Base's public RPC is rate-limited [documented, (n)], so the operators read throu
 
 ## Which litmus tests it affects, and how
 
-1. **Neutrality (ADR-0001).** It adds one actor, the sequencer, which can delay or reorder a step but cannot move funds or forge a signature. With forced inclusion through Ethereum and windows sized for it, no single party stops a deal from settling by its terms; with windows shorter than about 30 minutes, the sequencer can pick a timeout outcome by delay [inferred]. The sequencer becomes a named control point with fixtures before any deal (MG-34). Permit2 adds an outside contract to the funding path; the next version's review checks what that contract can do [not checked here].
-2. **The hold (ADR-0002).** Custody stays in an escrow with no admin keys on a neutral settlement layer. Finality changes shape: about 17 to 18 minutes to hard finality on Ethereum against about 16 to 19 minutes on Ethereum Sepolia [measured], with inclusion in about a second as the sequencer's word before it. Permit2 funding keeps the binding's rule that no authorization can be submitted to the token outside a deal (`hold.md` section 11.1).
+1. **Neutrality (ADR-0001).** It adds one actor, the sequencer, which can delay or reorder a step but cannot move funds or forge a signature. With forced inclusion through Ethereum and windows sized for it, no single party stops a deal from settling by its terms; with windows shorter than about 30 minutes, the sequencer can pick a timeout outcome by delay [inferred]. The sequencer becomes a named control point with fixtures before any deal (MG-34). Permit2 is not adopted, so no outside contract joins the funding path.
+2. **The hold (ADR-0002).** Custody stays in an escrow with no admin keys on a neutral settlement layer. Finality changes shape: about 17 to 18 minutes to hard finality on Ethereum against about 16 to 19 minutes on Ethereum Sepolia [measured], with inclusion in about a second as the sequencer's word before it. Funding stays ERC-3009 only, as today.
 3. **Defended judgment (ADR-0006).** Base has the BLS12-381 precompiles, so the beacon check stays on chain [documented, (f)]. The beacon margin is derived again for Base; it does not bind the sequencer, and binds nobody while block times lag real time after a halt (ADR-0034 section 9.2; ADR-0032 residual 3).
 
 ## What Rafa decided, and what is still open
@@ -136,7 +136,13 @@ Two alternatives were checked the same day and set aside:
 
 **Decided, 2026-12-10, later the same day:** Base mainnet replaces Ethereum mainnet as the first main network (decision 5). Rafa: "Base mainnet replaces Eth mainnet".
 
-**Still open for Rafa:** Permit2 in the next version, which reverses ADR-0031's cut for that version only.
+**Decided, 2026-12-10: Permit2 stays out of the next version** (decision 2). Rafa: "skip Permit2 from next version". Three reasons:
+
+- **It adds a transaction.** A buyer with a plain key must first approve the Permit2 contract, once per token and wallet, in a transaction that needs gas. ERC-3009 funding is a signature only, and the buyer sends no transaction [measured in crow `contracts/src/HoldbackTypes.sol` and `vault/src/ICrestVault.sol`, 2026-12-10]. Rafa, of that approval: "this would not work because now we need to sign an extra transaction".
+- **Base does not need it.** Circle's USDC there has ERC-3009 [documented, (f)].
+- **A later chain gets its own deployment anyway** (ADR-0004), so the route can join the version built for a chain that lacks an ERC-3009 stablecoin. That version then differs from Base's and needs its own review [inferred].
+
+Revisit when a requested chain has no ERC-3009 stablecoin. No point of this record waits for Rafa.
 
 ## Sources
 
