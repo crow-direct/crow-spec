@@ -1,6 +1,7 @@
 # ADR-0068: Crow's adjudicator reads the panel's family minimums and shares from the policy
 
 - **Status:** Proposed, 2026-12-09, under the in-repository autonomy rule. Rafa may overrule any line.
+- **Since this record (reviewed 2026-12-10):** adopted (D128) and built in crow-direct/crow as `agg-9` and schema v0.21. ADR-0069 closes both points under "What this leaves open".
 - **Date:** 2026-12-09
 - **Builds on:** ADR-0064 (the protocol sets no safety floor), ADR-0036 (a deal is judged under the policy it bound), ADR-0043 (no one-family decision after a fault), D31.
 - **Changes:** crow `spec/schemas` v0.20 to v0.21 (`adjudicator.schema.json`, `common.schema.json`'s Fraction description), `packages/core` (types, the registration parser), `packages/judgment` (`terms.ts`, `aggregate.ts`, `kept.ts`, `pipeline.ts`; aggregation `agg-9`), `apps/adjudicator` (`policy.ts`, `service.ts`, `kept-policies.json`, the shadow and calibration scripts), `apps/operator` (`registrations.ts`), `packages/testkit`. crow-direct/crow#983. No signed type changes; the EIP-712 domain stays 0.8.

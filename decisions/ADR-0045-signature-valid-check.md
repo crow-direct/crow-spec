@@ -1,6 +1,7 @@
 # ADR-0045: A check verifies a signature by a key the terms pin
 
 - **Status:** Proposed, 2026-11-25 (D90). Amended 2026-11-25 by D92: an adjudicator signs no decision on a kind it does not run, at any role. A decision Rafa can overrule. Design only: no code and no schema file changes with this record.
+- **Since this record (reviewed 2026-12-10):** built. Schema v0.13 carries the kind and `checkKinds`; the evaluator is `packages/judgment/src/checks/signature-valid.ts` in crow-direct/crow, and `site/ref/checks.txt`, "Checking a signature", is the reference. Not built: the Project Wycheproof vectors of section 9 and the fixture `neutrality.proof-check-both-offline` of section 10.
 - **Date:** 2026-11-25
 - **Raised by:** T-585, roadmap row N225. The research note `docs/research/2026-11-24-delivery-proofs.md` (T-582) recommends new check kinds over a proof field on the delivery, and `signature_valid` first.
 - **Builds on:** ADR-0001 (neutrality), ADR-0006 (deterministic checks run first), ADR-0021 (checks read the bytes as delivered), ADR-0022 (no float in a hashed body), ADR-0031 (phase one: the first decision is final), ADR-0036 (a deal is judged under the policy it bound); D26, D28, D31, D32, D35.

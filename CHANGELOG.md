@@ -2,6 +2,15 @@
 
 The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## v0.20018 and adjudication v0.10007, 2026-12-10
+
+The seller may cancel a deal before it delivers, and the buyer gets the price back at once (ADR-0073, D134; crow-direct/crow#1159). The rule is proposed: the phase-one contracts do not apply it, and a deployment says whether it does. A new message and a new fee end are added; no existing signed message's fields change, so the domain version stays `0.2`.
+
+- `hold.md`: a new step, the seller's cancel: one seller signature, allowed only in Held before `deliverBy` and before any delivery, pays the price to the buyer's payment account, applied at most once (2, 7.2, 7.7).
+- `hold.md`: the cancel's row in "Where the money goes". A cancel is its own fee end: a fee is paid there only when its ends name the cancel, and never the adjudicator's fee, so terms silent on it refund the whole hold (7.4, 7.5 rules 3 and 7).
+- `hold.md`: a new `Cancelled` event, a new Cancel message, the EVM type and event, the cancel in L0, and a deployment parameter (6.10, 11.1, 12, 13, 14).
+- `adjudication.md`: the "Refines" line names `hold.md` v0.20018. `README.md`, `lineage.md` and `standards.md` name v0.20018.
+
 ## v0.20017 and adjudication v0.10006, 2026-12-09
 
 The adjudication follow-ups for `hold.md` and the EVM binding (crow-spec#18; ADR-0067, D126). No existing signed message's fields change; the domain version stays `0.2`.

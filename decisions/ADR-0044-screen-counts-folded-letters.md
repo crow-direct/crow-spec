@@ -1,6 +1,7 @@
 # ADR-0044: The screen's NFKC signal counts only characters that fold to a letter
 
 - **Status:** Proposed, 2026-11-25. Adopted by the coordinator's session on Rafa's "Yes" of 2026-11-20 to "Should the screen stop flagging honest reports for their typography?", under the in-repository autonomy rule (D89). Rafa may overrule any line.
+- **Retired, 2026-12-10.** The rule lives in code in crow-direct/crow: `packages/judgment/src/normalize.ts` and `screen.ts` hold it, `packages/judgment/src/screen.typography-t577.test.ts` pins every case, `docs/judgment-and-defenses.md` describes it, and `apps/adjudicator/src/kept-policies.json` names the default version. This text stays as history.
 - **Raised by:** T-557 (`docs/research/2026-11-19-screen-flags-on-real-reports.md`), built by T-577 (`docs/tasks/T-577-screen-typography.md`). Roadmap row N40.
 - **Builds on:** ADR-0006 (the defended panel, threats T1 and T2), ADR-0035 (screen-1), ADR-0036 (a deal is judged under the policy it bound), ADR-0043 (the same two-deploy pattern for `agg-4`); D32.
 - **Changes:** `packages/judgment` (`normalize.ts` adds a count, `intake.ts` passes it, `screen.ts` becomes `screen-2`, `kept/screen-1.ts` is the frozen copy, `kept.ts`, tests), `packages/sdk/src/decrypt.ts` (passes the count), `apps/adjudicator/src/kept-policies.json` (`screen-2` kept, not the default), `fixtures/replay/kept-policies.json` (new records only), `packages/testkit/src/replay.ts` (a typography read path), `site/setup.mjs` (rebuilt). No contract, signed type, schema or API route changes.

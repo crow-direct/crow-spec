@@ -1,6 +1,6 @@
 # ADR-0072: Party appeals and bonds leave SimChain
 
-- **Status:** Proposed, 2026-12-10. Rafa decided its main line the same day (D132). Rafa may overrule any line.
+- **Status:** Proposed, 2026-12-10. Rafa decided its main line the same day (D133). Rafa may overrule any line.
 - **Date:** 2026-12-10
 - **Raised by:** crow-direct/crow#1129, after a read-only study of the code the current product does not use (2026-12-10, crow `main` at `f3023aeb`).
 - **Builds on:** ADR-0031 (the phase-one contract scope), ADR-0007 (bonded adjudicators), ADR-0014 (incentives and backers), ADR-0053 (the normative protocol spec), ADR-0061 (the adjudication spec); D21, D27, D43, D57.
@@ -91,7 +91,7 @@ Removing a signed field moves the EIP-712 domain version and every hash vector; 
 
 Litmus test 3 ends "SimChain keeps both." The proposed wording, which is Rafa's edit:
 
-> Appeals are backed by the adjudicator's bond. Phase one sets this line aside: no party appeals and no bonds run, on chain or in SimChain, and the first decision by the primary or the fallback adjudicator is final (Rafa, 2026-11-11 and 2026-12-10; D57, D132; ADR-0031, ADR-0072). The protocol spec keeps their design for a later phase (crow-spec `appeals-and-bonds.md`).
+> Appeals are backed by the adjudicator's bond. Phase one sets this line aside: no party appeals and no bonds run, on chain or in SimChain, and the first decision by the primary or the fallback adjudicator is final (Rafa, 2026-11-11 and 2026-12-10; D57, D133; ADR-0031, ADR-0072). The protocol spec keeps their design for a later phase (crow-spec `appeals-and-bonds.md`).
 
 ## Alternatives considered
 
@@ -108,6 +108,7 @@ Litmus test 3 ends "SimChain keeps both." The proposed wording, which is Rafa's 
 - **The guard test gets stricter.** `tests/cut-feature-alignment.test.ts` stops excluding `packages/settlement/sim/`.
 - **The scripted demo matches the live deployment:** no appeal beat and no bond review.
 - **What phase one gave up stays given up, now everywhere.** A wrong first decision has no remedy in the protocol; the loss is bounded by one deal's price and fee, and the recourse is the signed record and the law (D26). ADR-0031's "What gets weaker" stands as written.
+- **A stored SimChain journal replays only under the rules it was written with.** A journal written under the full profile that holds terms with an appeal window above 0, a party appeal, or an acceptance that reserved a bond is refused on replay, so a world that stores one does not open under the new code [measured by the removal's red teams]. Only the demo's cloud Worker stores a journal. Such a world fails to open with a message that names the refused entry and the remedy: the build that wrote it, or a new world name. The live Sepolia path replays nothing.
 - **The return is a new build, not a revert.** It needs the fixes ADR-0031 names, a schema version, and the open points the module spec lists.
 
 ## Litmus tests

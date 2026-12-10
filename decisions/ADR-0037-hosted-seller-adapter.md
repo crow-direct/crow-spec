@@ -1,6 +1,7 @@
 # ADR-0037: Crow hosts a seller adapter for a design partner on its own Cloudflare account
 
 - **Status:** Accepted, 2026-11-14. Rafa chose the runtime: a Cloudflare Worker with one durable store (a Durable Object) per seller, option A, not a container (Rafa, 2026-11-14; D68). Nothing here is built.
+- **Retired, 2026-12-10.** Built and live. The rules live in `apps/hosted-sellers/` and `examples/seller-adapter-core.ts` of crow-direct/crow with their tests; `docs/operations.md` ("Hosted sellers") is the runbook. The text records why a Worker and not a container. This text stays as history.
 - **Date:** 2026-11-14
 - **Raised by:** T-407 (`docs/tasks/T-407-hosted-seller-adapter.md`), from Rafa's decision on 2026-11-14 that Crow runs the seller side for a design partner whose only interface is an HTTP job API priced in credits. Research: this note (code read at `a0a70dc`, `origin/main` on 2026-11-14; Cloudflare's documentation read the same day; nothing run) and one independent research pass (section 9).
 - **Builds on:** ADR-0001 (neutrality), ADR-0005 (access by API), ADR-0033 (payout and payment addresses); D26 (the law is the backstop), D31 (parametrize, don't restrict), D32 (parties carry responsibility), D35 (rails, not a record-keeper), D47 (Crow's test seller); the adapter's tasks T-318, T-324, T-329, T-331, T-366 and T-406.

@@ -1,6 +1,7 @@
 # ADR-0009: Testing strategy
 
 - **Status:** Accepted, 2026-10-30.
+- **Retired, 2026-12-10.** The layers and their rules are kept in `docs/testing.md` and `ci/test-classes.txt` of crow-direct/crow. This text stays as history.
 - **Date:** 2026-10-30
 
 ## Decision

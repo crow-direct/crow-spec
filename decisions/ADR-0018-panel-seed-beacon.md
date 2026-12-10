@@ -1,6 +1,8 @@
 # ADR-0018: Panel seed for fallback and appeal decisions
 
 - **Status:** Accepted, 2026-10-30 (D14)
+- **Superseded in part.** ADR-0032 supersedes the round rules for the fallback and for an escalation: each round is the first published after the last moment a choice can be made plus a fixed margin. That closes the "Known gap" this record describes. The primary's commit-reveal and the rule "no substitute source" stay.
+- **Since this record (reviewed 2026-12-10):** built on chain and in the adjudicator. The last sentence of the "Corrected figures" bullet still carries an unfilled placeholder for the verifier's final gas.
 - **Date:** 2026-10-30
 - **Raised by:** T-004 Handoff item 1, and an independent research pass (Fable, max effort). It changes T-006, T-009 and T-010, and amends ADR-0016 §4.
 

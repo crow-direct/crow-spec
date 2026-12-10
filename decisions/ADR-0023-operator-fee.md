@@ -1,6 +1,7 @@
 # ADR-0023: Operator fee
 
 - **Status:** Accepted, 2026-11-01 (D33, confirmed by Rafa: "Confirm D33")
+- **Since this record (reviewed 2026-12-10):** the EVM mechanism below is built, though its heading says proposed. Amended by ADR-0033 (the buyer's payment address signs the fee transfer). The amounts are dated: each operator sets its own schedule, and Crow's nodes charge no fee for the first pilots (`site/ref/limits.txt` in crow-direct/crow).
 - **Date:** 2026-11-01
 - **Raised by:** Rafa: fees at the API level, not a protocol fee in the contracts; 0.01% of settled volume, with cost-plus weighed. The research pass of 2026-11-01 behind D33 (`docs/decisions-today.md`) measured what a deal costs Crow and compared take rates.
 - **Changes:** schema v0.7 (additive), `packages/core` (types, EIP-712, fee rule, problem type), `packages/settlement` (interface and SimChain), `packages/sdk` (the agree operation carries the fee), `apps/operator` (prepare, 402, status), `apps/demo-cloud` (schedule from variables), `examples/` (the agent checks the fee), T-029.

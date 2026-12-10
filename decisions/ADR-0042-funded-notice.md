@@ -1,6 +1,7 @@
 # ADR-0042: A seller hears of a funded hold on the event stream it opens
 
 - **Status:** Accepted, 2026-11-20 (D86). Rafa decided it on 2026-11-20: "How does a seller learn that the buyer's money is held? Use the event feed and the chain read". No webhook and no operator signature on each notice. Proposed on 2026-11-19.
+- **Since this record (reviewed 2026-12-10):** the seller's guide carries the rule (`site/ref/http-seller.txt` in crow-direct/crow). The follower in Crow's seller commands, the chain read that gates a start and the stream's three repairs are not built. Amended by ADR-0057 (D112): an operator now stores sealed requests addressed to an address until they expire; it still stores no contact and calls out to nobody.
 - **Date:** 2026-11-19
 - **Raised by:** T-573, roadmap row N210. Stage 2 of the roadmap asks that "the seller's system gets a signed, retried, idempotent "funded" push (webhook or event stream) with no polling".
 - **Research:** a research pass by a Fable max-effort agent on 2026-11-19, given `CLAUDE.md`, the documents below and the inventory in Context, not a conclusion. Its findings are folded into this record; the sources it read are named where they are used.

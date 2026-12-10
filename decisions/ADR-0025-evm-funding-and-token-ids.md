@@ -1,6 +1,7 @@
 # ADR-0025: EVM funding signature and token identifiers
 
 - **Status:** Proposed, 2026-11-01 (T-202). The schema change waits for a follow-up task after PR 67 (schema v0.8) merged; this ADR does not edit `spec/schemas/`. That task is T-033, in Phase 6 since 2026-11-06 (D53); schemas 0.9 and 0.10 shipped without its items.
+- **Since this record (reviewed 2026-12-10):** built in part and live since 2026-11-03 (ADR-0028 point 8): the buyer's funding is the escrow collector's ERC-3009 signature, and a token is named by its lowercase address. Not built: the scheme names `cpp-erc3009` and `cpp-permit2`, and Permit2 funding, which phase one cut (ADR-0031 section 3). Amended by ADR-0033: the buyer's payment address signs the funding.
 - **Date:** 2026-11-01
 - **Raised by:** T-201 finding 3 (the on-chain funding signature is CPP's, not `FundingAuthorization`); T-202, which needs the token in the signed terms to name the ERC-20 the contract moves.
 - **Changes (when accepted):** schema v0.9 (`FundingAuthorization` description and examples, the `TokenAmount.token` rule for EVM settlement), `packages/core` (an EVM funding builder and the derived CPP `PaymentInfo`), T-205's `Settlement` adapter, `examples/verify.ts`.
