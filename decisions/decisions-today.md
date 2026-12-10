@@ -2234,3 +2234,25 @@ Crow finishes ADR-0064 decision 3. Schema v0.22 adds `PanelNumbers`: one role's 
 **Litmus tests.** Neutrality: the listing's numbers are derived and unsigned; the policy hash both parties sign is unchanged. The hold: unchanged. Defended judgment: the signed record states the numbers a decision ran under.
 
 **Overrule by:** marking agg-10 retired before any deal binds it, and dropping `observed.panelNumbers` from the listing.
+
+## D132. Party appeals and bonds leave SimChain; a module spec keeps their design (ADR-0072, crow#1129)
+
+**Status:** decided, 2026-12-10.
+
+**Decided 2026-12-10 by Rafa:** "Appeals and bonds: remove from simulator, move to wherever we are tracking phase 2 build, if appeals and bonds are not in hold or adjudicator protocol spec, create new protocol spec specifically for that module." It reverses one line of D57 and ADR-0031 (section 8, open point 5): "SimChain keeps appeals and bonds as the full protocol's reference". Every other line of both stands. The design is ADR-0072 (Proposed). Rafa may overrule any line of it.
+
+- **What leaves crow:** every code path outside `spec/`, `contracts/` and `vault/` that files, decides or expires a party appeal, or posts, reserves, checks or pays from a bond: in core's state machine, SimChain, the operator, the reference adjudicator, the SDK, the test kit, the fixtures, the examples, the tools, the demos and the formal model. ADR-0072 decision 1 lists it by area.
+- **What stays:** escalation to the appeal adjudicator, the fallback, the default outcome, core's two profiles, every contract, contract event and Forge test, and every signed type and schema.
+- **Why.** No deployment runs either feature, yet about 1,950 source lines and 860 test lines in 370 files still name them [measured at crow `fbeb9089`, by text match], and the carried code is a design with two findings that block mainnet (L-3, L-5).
+- **The spec.** `hold.md` and `adjudication.md` do not specify party appeals or bonds; `adjudication.md` section 13 reserves them. A new module spec, `appeals-and-bonds.md`, holds the design, written from crow at `fbeb9089`; every rule in it is reserved.
+- **The way back.** Crow `main` at `fbeb908976fdb51d1d7431f0de195e45331901c1` is the last commit that holds the code and its tests. The later phase's work item is on the maintainers' roadmap.
+- **Litmus tests.** Neutrality and the hold pass: the removal adds no step and no account. Defended judgment: the line "Appeals are backed by the adjudicator's bond", set aside for the contracts by D57, is now set aside in SimChain too.
+- **Still open for Rafa:** the sentence in `CLAUDE.md` that ends "SimChain keeps both" (ADR-0072 decision 5 proposes the wording); whether the schemas and signed types drop the appeal and bond fields, which needs its own ADR and a version bump (decision 4); whether core keeps two profiles afterwards.
+
+| Option | Effect |
+| --- | --- |
+| Keep both in SimChain (D57's line) | A runnable reference; every settlement and judgment change keeps paying for code no deployment runs |
+| Remove them and keep the design in a module spec (chosen) | The code and tests shrink; the spec and one commit are the reference; the return is a new build |
+| Remove them and collapse core to the phase-one profile | Also removes Permit2 funding, third-party payouts and the recorded offer expiry from SimChain; not decided |
+
+**Overrule by:** reverting crow-direct/crow#1130 to #1133 and restoring ADR-0031 section 8, open point 5.

@@ -454,3 +454,8 @@ For a later docs package. Lines are those of commit `26d4670` [measured by a sea
 | `contracts/README.md` | 21, 78 | The `lib/permit2` build step; `HoldbackBonds` among six ABIs | Drop both when the code goes |
 | `formal/README.md` | 35-37, 43, 54, 58, 61-62, 70, 96-104 | The appeal states, `FileAppeal`, `DecideAppeal`, `ExpireAppeal`, the bond debits, `Expire` for `expire_offer` | The task that owns `formal/` brings the model level with the phase-one state model, or keeps the full model and marks it |
 | `CLAUDE.md` | litmus test 3; property 2 | "Appeals are backed by the adjudicator's bond."; "Any capital holder can join the bonding." | Rafa's edit; the proposed wording is under "What waits on Rafa" |
+
+## Amended by ADR-0072 (D132)
+
+- Section 8, open point 5, "SimChain keeps appeals and bonds, as the full protocol's reference", no longer holds (Rafa, 2026-12-10): party appeals and bonds leave SimChain and core, and the module spec `appeals-and-bonds.md` keeps their design. The sentences that repeat it ("and SimChain keeps it" in the Amends line, "SimChain keeps the full rule" in section 8 point 2, "SimChain's behaviour" under the litmus tests) fall with it.
+- Every other line stands, the phase-one scope included.
