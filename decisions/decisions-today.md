@@ -2274,3 +2274,19 @@ This review adds a header line to each record that needed one: retired, supersed
 **Litmus tests.** No rule changes. Neutrality, the hold and defended judgment are untouched.
 
 **Overrule by:** deleting the added line from any record; each stands alone.
+
+## D134. The seller may cancel before it delivers, and the buyer gets its money back (ADR-0073, crow#1159)
+
+**Status:** adopted, 2026-12-10.
+
+Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it isn't already." It was not: the only early refund was the waiver both parties sign. On 2026-12-10 two funded deals with Crow's hosted pilot seller were never delivered, and 4,087 tUSDC stays held until 2026-12-16 and 2026-12-17, because the buyer's agent could not co-sign a waiver (measured, crow#1159).
+
+- **The rule.** The seller signs a cancel on its own. Settlement checks it against the terms' seller and pays the whole price to the buyer's payment account at once. No buyer signature, no adjudicator, no key. A cancel is its own fee end: a fee is paid there only when the terms name it, never the adjudicator's, so by default the buyer gets the whole hold back. The deal ends Refunded, with a `Cancelled` event and the signed cancel as the record.
+- **Reviews.** A red-team pass and Gemini 4 Neon found no blocker. Both flagged the first draft's "no fee at a cancel, whatever the terms say", which let one signature take away a fee both parties signed; it became the fee end above. Smaller fixes: a 32-byte reason code read as untrusted data, L0 only where a deployment applies the cancel, the `seller` field checked, and one `deliverBy` comparison for cancel and delivery.
+- **When.** Only in Held, before `deliverBy`, before any delivery: while the seller could force the same refund by not delivering. Not after a delivery, a return for cure or a reject, where the buyer may still accept the work, and not after `deliverBy`, where anyone may reclaim.
+- **Idempotent.** A cancel ends the deal, so it applies once; a repeat is refused without effect, and the API replays its first answer.
+- **Where it lands.** `hold.md` v0.20018, marked proposed. The phase-one contracts stay unchanged; the next contract version adds the entry point. crow#1159 carries the API, SimChain and fixtures. The number skips D133, which an open pull request is likely to take.
+
+**Litmus tests.** Neutrality: a single signature moves the price only to the buyer, the party with the competing claim; fees move only as both parties signed; no step any party holds is taken away. The hold: funds leave once, by a rule of `hold.md`, to accounts the terms name. Defended judgment: unchanged; nothing is delivered, so nothing is judged.
+
+**Overrule by:** removing `hold.md` 7.7, the Cancel message, the `Cancelled` event, 7.5 rule 7 and the matching lines of 2, 7.2, 7.4, 7.5 rule 3, 11.1, 12 and 14.
