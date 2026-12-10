@@ -1,6 +1,6 @@
 # ADR-0070: A judged view lets a report over 1 MiB be delivered and judged
 
-- **Status:** Proposed, 2026-12-10, under the in-repository autonomy rule. Rafa may overrule any line.
+- **Status:** Parked at design, 2026-12-10. Rafa adopted an independent review's list: this waits for a second measured case of a large report (one incident is not enough for a terms-format change and new judging code). The built and measured code is parked in crow draft PR 1103.
 - **Date:** 2026-12-10
 - **Builds on:** D108 (judgment reads at most 1 MiB, so every host judges alike), ADR-0006 (defended multi-model judgment), ADR-0036 (a kept version never changes its record), D28 and D32 (agreed terms bind; the buyer writes its protection into the terms), D31 (parametrize, don't restrict).
 - **Changes:** crow `spec/schemas` v0.22 to v0.23 (`commitment.schema.json` `JudgedView` and `acceptance.judgedView`, `judgment.schema.json` `intake.view`, the OpenAPI `prepareOffer` field `judgedView`), `packages/judgment` (`view.ts`, `intake.ts`, `preflight.ts`), `apps/adjudicator` (`service.ts`), `apps/operator` (`prepare.ts`), `examples/seller-adapter-*` (`deliveryCapBytes`, a template's `judgedView`), `examples/report-converter.ts` (`compact`). crow-direct/crow#1089. No signed type changes; the EIP-712 domain stays 0.8.
@@ -53,3 +53,14 @@ A panel reads at most 100,000 characters whole (`DEFAULT_MAX_DATA_CHARS`). A lon
 - **The live store is 1 MiB.** Crow's Durable Object stores at most 1,048,576 ciphertext bytes (`DEMO_MAX_CIPHERTEXT_BYTES`), so the public operators still refuse a larger delivery. Raising it is a deploy, with its own measurement of the World's memory.
 - **The intake constant and the schema differ by 28 bytes.** `MAX_CIPHERTEXT_BYTES` in intake is 10 MiB plus 28, while a stored or signed ciphertext is at most 10,485,760 bytes. The seller adapter uses the smaller number.
 - **What the view leaves out is unjudged.** By design: the buyer agrees to it (D28, D32).
+
+## Open questions (for a revival)
+
+1. **Is the 1 MiB judged limit what bounds what judges read?** No [measured]. The panel prompt holds at most 100,000 characters of the deliverable (`DEFAULT_MAX_DATA_CHARS`, crow `packages/judgment/src/prompt.ts`); a longer judged input is sampled and the deal escalates. The 1 MiB limit bounds the checks and the screen. A large report therefore needs either a view of at most 100,000 characters for the panel, or a checks-only deal.
+2. **Should the checks read the view or the whole delivery?** At 10 MiB the checks do not fit a 128 MB host (D108), so this draft has them read the view. A buyer who wants a field checked must include it.
+3. **Which selection language?** JSON pointers with a wildcard stream and select only; the report-mapping language restructures and could put terms text into the judged data.
+4. **Should the seller's preflight warn when a rubric deal's view exceeds 100,000 characters,** since the panel would sample it and escalate?
+5. **The live store.** Crow's Durable Object stores 1,048,576 ciphertext bytes; a larger delivery needs that raised and the World's memory measured.
+6. **Version skew.** Should adjudicators advertise view support on their record, so a party sees which can judge a view before signing?
+7. **Seller-side pieces** (a configurable read cap and compact output) landed separately in crow PR 1090; a revival builds on those.
+
