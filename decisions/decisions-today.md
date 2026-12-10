@@ -2234,3 +2234,11 @@ Crow finishes ADR-0064 decision 3. Schema v0.22 adds `PanelNumbers`: one role's 
 **Litmus tests.** Neutrality: the listing's numbers are derived and unsigned; the policy hash both parties sign is unchanged. The hold: unchanged. Defended judgment: the signed record states the numbers a decision ran under.
 
 **Overrule by:** marking agg-10 retired before any deal binds it, and dropping `observed.panelNumbers` from the listing.
+
+## D130. Draft: large deliveries and robot data as a signed manifest, checked in full and judged by a sample (ADR-0070, crow#1089)
+
+**Status:** draft for Rafa, 2026-12-10; not adopted, no code. Reviewed by an engineering review, a red team and a council of Gemini 4 Neon and DeepSeek V4 Pro, then simplified on Rafa's direction ("overfitting"): where the protocol already has a rule, or the parties can choose, the design adds nothing. It replaces the judged-view draft, whose code stays parked in crow draft PR 1103.
+
+**Proposed.** A large delivery is a signed manifest of at most 1 MiB, marked by a critical extension, that commits every file by a root over its encrypted chunks. The data lives wherever the terms say; the existing defect, pass-the-turn and default-outcome rules handle a store that fails. Every deciding adjudicator checks every piece itself, as today. Checks test the manifest, formats (LeRobot and MCAP first) and robot data values on a sample of items, and the panel reads that sample's text; one sample per attempt, never redrawn by a cure. Results count failed items against an accept number. What a video shows stays the seller's promise, backed by the law. No signed message, contract or fault rule changes. Interim: re-buys are checks only, under 1 MiB.
+
+**Open for Rafa:** five decisions in ADR-0070.
