@@ -2234,3 +2234,15 @@ Crow finishes ADR-0064 decision 3. Schema v0.22 adds `PanelNumbers`: one role's 
 **Litmus tests.** Neutrality: the listing's numbers are derived and unsigned; the policy hash both parties sign is unchanged. The hold: unchanged. Defended judgment: the signed record states the numbers a decision ran under.
 
 **Overrule by:** marking agg-10 retired before any deal binds it, and dropping `observed.panelNumbers` from the listing.
+
+## D130. A judged view lets a report over 1 MiB be delivered while judgment reads at most 1 MiB (ADR-0070, crow#1089)
+
+**Status:** adopted, 2026-12-10 (crow PR for crow#1089).
+
+**Why.** A pilot seller's two-repository review answered 2,180,681 bytes, and Crow's hosted seller refused it before delivery [measured]. Judgment reads at most 1 MiB (D108), and most of that report is proof-of-concept code nobody judges.
+
+**Decided.** The terms may name `acceptance.judgedView`: JSON pointers to include and exclude, `*` matching every key or list item, for JSON deliveries only. The adjudicator checks the whole delivery's hash, applies the view and judges only the view: the checks, the screen and the panel read it, at most 1 MiB, and the record states its SHA-256. The delivery may be up to the 10 MiB a delivery holds. The seller's preflight applies the same view and refuses to deliver an over-size one; the hosted seller's delivery cap becomes a setting up to 10,485,732 bytes. Terms without a view keep the 1 MiB rule. The checks read the view, not the whole delivery, because at 10 MiB they would not fit a 128 MB host (D108). A panel still reads 100,000 characters whole; a longer view is sampled and the deal escalates. Schema v0.23.
+
+**Litmus tests.** Neutrality: both parties sign the view by hash, and every adjudicator applies the same function to the same bytes. The hold: unchanged. Defended judgment: the defences run on what the panel reads, and the view moves no text out of the data position.
+
+**Overrule by:** dropping `judgedView` from the acceptance schema before any deal binds it, and setting the seller adapter's delivery cap back to 1 MiB.
