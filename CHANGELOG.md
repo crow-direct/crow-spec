@@ -2,12 +2,6 @@
 
 The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
-## adjudication v0.10007, 2026-12-10
-
-A judged view (ADR-0070, D130; crow#1089). No signed message changes.
-
-- `adjudication.md`: the acceptance body may name a judged view of a JSON delivery; the adjudicator checks the whole delivery's hash, then judges only the view, and the record states the view's hash and size (4.1 rule 5, 10.1 item 4).
-
 ## v0.20017 and adjudication v0.10006, 2026-12-09
 
 The adjudication follow-ups for `hold.md` and the EVM binding (crow-spec#18; ADR-0067, D126). No existing signed message's fields change; the domain version stays `0.2`.

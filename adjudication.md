@@ -1,6 +1,6 @@
 # The Holdback Protocol: adjudication
 
-- **Version:** v0.10007
+- **Version:** v0.10006
 - **Refines:** `hold.md` v0.20017, sections 8.4 to 8.6 and 9.
 - **Status:** Draft. It leaves draft with `hold.md`.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `adjudication-` followed by its version, such as `adjudication-v0.10001`. Implementations pin a tag; they keep no copy.
@@ -62,7 +62,6 @@ Terms defined in `hold.md` section 2 keep their meaning.
 2. The rubric MAY be empty. A deal with an empty rubric is decided by its checks alone (5.4).
 3. The body MUST follow the acceptance format the policy names (4.2 rule 1). Its body hash is `acceptanceHash` (P 5.5).
 4. The body MAY cap how many times the deal's deliveries are returned for cure, at any count from 0 (P 7.1 rule 8). Without a cap there is no limit before `deliverBy` (proposed).
-5. **A judged view.** The body MAY name a judged view of a JSON delivery: JSON pointers to include and to exclude, in a selection language the binding names and versions (proposed, ADR-0070). An adjudicator that judges such a deal MUST check the whole delivery against its signed hash, apply the view, and give the checks, the steps before the panel and the panel only the view. The view is a function of the delivery's bytes and the pointers alone, so every adjudicator reaches the same view. A delivery the view cannot be applied to is a seller's fault, decided as a delivery the adjudicator cannot read. An adjudicator that cannot apply the named language MUST decline the deal before it is agreed.
 
 ### 4.2 The policy
 
@@ -215,7 +214,7 @@ A policy whose values contradict each other is malformed: fractions that sum to 
    1. its format version;
    2. the commitment ID, the attempt, the delivery hash, the adjudicator's account and the role;
    3. the seed;
-   4. how the three facts were established (8.1), and whether each held, and when the terms name a judged view, the view's hash and size (4.1 rule 5);
+   4. how the three facts were established (8.1), and whether each held;
    5. for each check, its ID, whether it is required and whether it passed;
    6. the screen's version and flag, if the policy screens;
    7. when a panel judged, the family minimum, the decision family minimum, the minimum number of valid verdicts and the accept and reject fractions it ran under, defaults included;
@@ -296,7 +295,6 @@ This appendix is not part of the rules. It records what the reference adjudicato
 | --- | --- | --- |
 | 3.1, 4.4 | Every role reads the bound policy and registry by hash; a build keeps every released version and refuses one it does not carry (`apps/adjudicator/src/kept-policies.json`; ADR-0036) | Measured for the kept list, inferred for every refusal path |
 | 4.2 rules 4, 5, 7, 8, 10 | The policy carries panel sizes, family and valid minimums per role, template hashes, `aggregationVersion`, integer fractions, `judgeTimeoutSec` and `providerPrivacy` (`spec/schemas/adjudicator.schema.json`) | Measured |
-| 4.1 rule 5 | Pending crow branch `crow-1089-judged-view`: `select-1` views of JSON deliveries; intake checks the whole delivery's hash, then the checks, the screen and the panel read only the view, and the record's `intake.view` states its hash and size (`packages/judgment/src/view.ts`, `intake.ts`); the primary declines a view it cannot apply (`apps/adjudicator/src/service.ts`, `#viewProblem`) | Measured on that branch |
 | 4.3 | The registry loader refuses an unpinned model ID, a duplicate ID or model, and hashes the canonical body (`packages/judgment/src/providers/registry.ts`) | Measured |
 | 5.3, 5.4 | A failed required check rejects without a panel; an empty rubric with passing checks accepts (`docs/judgment-and-defenses.md`) | Inferred |
 | 6.3 | `panel-1` above is a transcription of `selectPanel` (`packages/judgment/src/panel.ts`, `seededIndex` in `sample.ts`) | Measured |
