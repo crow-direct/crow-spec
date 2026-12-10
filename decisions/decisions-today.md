@@ -2235,12 +2235,12 @@ Crow finishes ADR-0064 decision 3. Schema v0.22 adds `PanelNumbers`: one role's 
 
 **Overrule by:** marking agg-10 retired before any deal binds it, and dropping `observed.panelNumbers` from the listing.
 
-## D130. Draft: a judgment-scope clause for reports with many items (ADR-0070, crow#1089)
+## D130. Draft: large deliveries and robot data through a manifest, a staging store and a judgment-scope clause (ADR-0070, crow#1089)
 
-**Status:** draft, 2026-12-10; not adopted, no code. It replaces the judged-view draft, whose code stays parked in crow draft PR 1103.
+**Status:** draft for Rafa, 2026-12-10; not adopted, no code. Reviewed by an engineering review, a red team and a council of Gemini 4 Neon and DeepSeek V4 Pro. It replaces the judged-view draft, whose code stays parked in crow draft PR 1103.
 
-**Why.** A pilot seller's 2,180,681-byte report of about 360 findings could not be delivered [measured]. One judge call reads at most 100,000 characters, and a sampled rubric run ends in a refund [measured, crow `packages/judgment`], so trimming to 1 MiB does not make a large report judgeable.
+**Why.** Rafa asked that the architecture accommodate robot data standards and very large files. A pilot seller's 2,180,681-byte report could not be delivered [measured]; robot datasets run to tens of TB [sourced]. One judge call reads at most 100,000 characters and a sampled rubric run ends in a refund [measured], so trimming does not scale.
 
-**Proposed.** An optional clause the parties choose at signing: a declarative selector of key items, judged in full in batches by the same seats; an optional seeded sample of the rest with an accept number; an optional buyer challenge list where silence accepts; a judged bound with the adjudicator's window and a fee quoted from it; a record of every batch. Over the bound is the seller-fault "too large" reject; an unreadable item counts as a failure; no undeclared sampling.
+**Proposed.** A large delivery is a signed manifest of at most 1 MiB that commits every file by chunk roots and keys; the data sits in a staging store the parties name. The primary adjudicator verifies every chunk once and signs a receipt; checks test formats (LeRobot and MCAP first), structure and robot data values (kinematics, timing, frame sync, calibration); the panel reads a seeded sample of items' text; visual truth stays the seller's signed attestation. An optional judgment-scope clause sets key items, the sample, per-item results and the judged bound priced at signing. No signed struct or contract changes. Interim: re-buys are checks only, no rubric, under 1 MiB.
 
-**Open for Rafa:** the default compose rule, the seller-set status that selects items, faults compounding across seats and batches, the fee schedule, and the challenge window's length (ADR-0070).
+**Open for Rafa:** nine decisions in ADR-0070, each with the council's recommendation.
