@@ -1,6 +1,14 @@
 # Changelog
 
-The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.2` followed by a four-digit counter, and those of `vault.md` and `adjudication.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
+The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.2` followed by a four-digit counter, and those of `vault.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
+
+## appeals-and-bonds v0.10001 and adjudication v0.10008, 2026-12-10
+
+A new reserved module holds the design of party appeals and adjudicator bonds (ADR-0072, D133). No rule of `hold.md` changes, no signed message's fields change, and the domain version stays `0.2`.
+
+- `appeals-and-bonds.md` (new): who may appeal and when, the appeal message, the appeal bond and fee, the appeal adjudicator's decision, expiry and finality, the bond pool, the coverage gate, reservations, the overturn payout, the default compensation, backers, where the money goes, and the messages and events. It is written from the reference implementation's behaviour before ADR-0072 removed it, and lists twelve open points.
+- `adjudication.md`: section 13 points to the module (rule 3).
+- `README.md` and `CONTRIBUTING.md` name the module and its version rule.
 
 ## v0.20018 and adjudication v0.10007, 2026-12-10
 

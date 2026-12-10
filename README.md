@@ -10,6 +10,8 @@ This repository holds three canonical documents, each named by what it covers. T
 | [`adjudication.md`](adjudication.md) | What any adjudicator the parties name must do to interoperate (ADR-0061). | `adjudication-v0.1nnnn` | Normative. It refines `hold.md` sections 8.4 to 8.6 and 9 and keeps every rule there; where the two seem to disagree, `hold.md` holds. |
 | [`vault.md`](vault.md) | A second, separate protocol: spending policies for agents, scoped to commerce controls and approvals; Crow Vault runs on it (ADR-0060). | `vault-v0.1nnnn` | It stands alone and takes precedence over every implementation of it. It does not depend on `hold.md`, and `hold.md` does not depend on it. |
 
+A fourth document is a reserved module: [`appeals-and-bonds.md`](appeals-and-bonds.md), tagged `appeals-and-bonds-v0.1nnnn`, holds the design of party appeals and adjudicator bonds (ADR-0072). No version of `hold.md` or `adjudication.md` runs it, and it changes no rule in either.
+
 `hold.md` depends on no other document but the external standards it names. It states the minimum rules that agent-to-agent commerce with a work-verifying escrow needs. All three documents are written in BCP 14 keywords (RFC 2119 as RFC 8174 clarifies it). Crow is the product that runs on them.
 
 Two informative companions go with `hold.md`:

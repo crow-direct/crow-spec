@@ -1,6 +1,6 @@
 # The Holdback Protocol: adjudication
 
-- **Version:** v0.10007
+- **Version:** v0.10008
 - **Refines:** `hold.md` v0.20018, sections 8.4 to 8.6 and 9.
 - **Status:** Draft. It leaves draft with `hold.md`.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `adjudication-` followed by its version, such as `adjudication-v0.10001`. Implementations pin a tag; they keep no copy.
@@ -252,6 +252,7 @@ A policy whose values contradict each other is malformed: fractions that sum to 
 
 1. This version has no party appeals and no adjudicator bonds. No party can appeal a decision; only an `escalate` reaches the appeal adjudicator.
 2. A later version MAY add party appeals, bonds and negotiated dispute clauses. Terms that use them MUST carry them as a critical extension (P 6.9), so a party, the primary or settlement that does not run them refuses the deal before it is funded, and a fallback or appeal adjudicator declines its turn (3.4).
+3. The module `appeals-and-bonds.md` in this repository holds the design of party appeals and adjudicator bonds. It is reserved: no rule in it applies until a version of `hold.md` adopts it.
 
 ## 14. Conformance
 
