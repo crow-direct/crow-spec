@@ -1051,7 +1051,7 @@ The full text is kept privately (`docs/private-materials.md`).
 
 ## D56. The tagline is "Verifiable settlement for AI commerce", on a landing page from Rafa's mock (T-312)
 
-**Status:** decided, 2026-11-10.
+**Status:** superseded, 2026-12-07 (D124 replaced the tagline).
 
 **Decided 2026-11-10 by Rafa.** The tagline is "Verifiable settlement for AI commerce". It replaces D40's "Programmatic Escrow and Arbitration" on the site, in `site/llms.txt` and in the README's first line.
 
@@ -2186,7 +2186,7 @@ Rafa, 2026-12-05: "a vault holds a minimum of one asset (not token)". `vault.md`
 
 ## D126. Adjudicators sign their receiving keys, and the beacon seed is written out (ADR-0067)
 
-**Status:** proposed, 2026-12-09 (crow-spec#18).
+**Status:** adopted, 2026-12-09 (crow-spec#18; merged under the autonomy rule as `hold.md` v0.20017 and `adjudication.md` v0.10006).
 
 The follow-ups PR #9 left in `hold.md` and the EVM binding, each a change or closed with a reason:
 
@@ -2235,20 +2235,40 @@ Crow finishes ADR-0064 decision 3. Schema v0.22 adds `PanelNumbers`: one role's 
 
 **Overrule by:** marking agg-10 retired before any deal binds it, and dropping `observed.panelNumbers` from the listing.
 
-## D130. The next contract version settles on Base Sepolia and adds Permit2 funding (ADR-0070, crow#1097)
+## D130. The next contract version settles on Base Sepolia (ADR-0070, crow#1097)
 
-**Status:** needs Rafa, 2026-12-10.
+**Status:** decided, 2026-12-10.
 
-**Proposed 2026-12-10,** after a research pass that compared Ethereum Sepolia, Base Sepolia, ZKsync Atlas and Tempo. ADR-0070 is Proposed. Nothing is deployed and no contract, deploy script or chain list changes until Rafa decides.
+**Decided:** Rafa, 2026-12-10: "let's go with Base now". He first answered "Not yet", asked whether Base's security model keeps Crow's neutrality claims valid, and compared a ZKsync Prividium and other fast chains. He chose Base with the limits below in front of him. The decision covers the chain for the next contract version. Two points of ADR-0070 stay open for him: Permit2 funding in that version, and whether a Base mainnet replaces ADR-0034's order for the first real-money deal. Nothing is deployed by this entry; a contract deploy still waits for his go-ahead.
+
+**Proposed 2026-12-10,** after a research pass that compared Ethereum Sepolia, Base Sepolia, ZKsync Atlas and Tempo.
 
 - **Why now.** A deal takes about 50 s on Ethereum Sepolia: three transactions, each waiting for a 12 s block (smoke deals ended paid in 41 to 112 s, measured). The next contract version needs a new deployment anyway, so it is the cheapest moment to change chain.
 - **The proposal.** Deploy the next version on Base Sepolia, on the path to Base mainnet: 200 ms blocks (measured 2026-12-10), the beacon's precompiles, Circle's USDC with ERC-3009, and the approve page's passkey wallet, so today's contracts run unchanged. Build in the Permit2 funding route `hold.md` section 11.1 already allows, so Tempo can follow as a second deployment. Keep Ethereum Sepolia running until its open deals finish.
 - **Alternatives.** Stay on Ethereum Sepolia: no switch, but no way to seconds. Tempo: about 0.5 s blocks, final at once, native passkeys, but no ERC-3009 stablecoin, so today's contracts cannot fund a hold there. ZKsync Atlas: no public main network, and Era lacks the beacon's precompiles.
-- **What Base does not give.** Hard finality waits for Ethereum, about 17 to 18 minutes (measured). ETHBEAT reports Base's state updates to Ethereum stopped for 2 days 5 hours on 2026-12-05 to 2026-12-07. One sequencer: an outage stops every step while the deal's clock does not follow real time, so a deal is protected only with windows long enough for a step forced through Ethereum, about 30 minutes (inferred). The sequencer becomes a named control point in `docs/neutrality.md` with fixtures before any deal.
+- **What Base does not give.** Hard finality waits for Ethereum, about 17 to 18 minutes (measured). ETHBEAT reports Base's state updates to Ethereum stopped for 2 days 5 hours on 2026-12-05 to 2026-12-07. One sequencer: an outage stops every step while the deal's clock does not follow real time, so a deal is protected only with windows long enough for a step forced through Ethereum, about 30 minutes (inferred), and a forced step's result can stay unknown for up to 12 hours (ETHBEAT's Base page, read 2026-12-10: "up to a 12h delay"). Upgrades have no delay and need both a Coinbase multisig and a security council (same page). The sequencer becomes a named control point in `docs/neutrality.md` with fixtures before any deal.
+- **Other chains checked the same day** (measured by RPC, 2026-12-10). A ZKsync Prividium is one operator's permissioned chain with its data off Ethereum, so it is less neutral than Base. Monad runs today's contracts unchanged at 0.3 s blocks with no sequencer and no contract upgrade keys, but its stake concentration and fork governance were not confirmed. Other EVM chains that meet the contracts' needs can follow as further deployments (ADR-0004).
 - **Before any deal there,** the chain adapter's 2 s receipt poll (`live.ts`) and its log read from the deployment block (`sync.ts`) change, since on a 200 ms chain they set the pace.
 
-**Rafa decides:** Base Sepolia or another chain; whether the path to Base mainnet replaces ADR-0034's order (Ethereum mainnet first for the capped real-money test); and Permit2 in the next version, which reverses ADR-0031's cut for that version.
+**Still for Rafa:** whether the path to Base mainnet replaces ADR-0034's order (Ethereum mainnet first for the capped real-money test); and Permit2 in the next version, which reverses ADR-0031's cut for that version.
 
-**Litmus tests.** Neutrality: the sequencer is a new actor that can delay but not move funds; forced inclusion and windows sized for it keep the test. The hold: custody stays in an escrow with no admin keys; finality is about a second by the sequencer's word, about 17 to 18 minutes on Ethereum. Defended judgment: the beacon check stays on chain; its margin is derived again for Base.
+**Litmus tests.** Neutrality: the sequencer is a new actor that can delay but not move funds; forced inclusion and windows sized for it keep the test, and a deal with shorter windows accepts the sequencer as a party that can delay it. The hold: custody stays in an escrow with no admin keys; finality is about a second by the sequencer's word, about 17 to 18 minutes on Ethereum. Defended judgment: the beacon check stays on chain; its margin is derived again for Base.
 
-**Overrule by:** closing ADR-0070 unaccepted; the next version then deploys on Ethereum Sepolia with ERC-3009 funding only.
+**Overrule by:** a later entry that names another chain before the next version deploys; that version then deploys there, or on Ethereum Sepolia with ERC-3009 funding only.
+
+## D132. A decision record is retired or reformed, and its rules live in code
+
+**Status:** adopted, 2026-12-10.
+
+Rafa, 2026-12-10: "I assume ADRs should either be retired or reformed, it should live in code and only in text guidance if there's no other way to do it." A test file could not be retired because a record named it as evidence (crow#1096), so every record was reviewed against crow-direct/crow at `fbeb9089`.
+
+- **Retired** means the decision is carried out and its rules live in code or in a standing page. The record gets a line that names where. The text stays as history under the same file name, because code, schemas and planned API routes link to it. Retired does not mean reversed.
+- **Reformed** means the record stays for its why (the choice, the alternatives, the tradeoffs), and its restated rules shrink to a pointer to the schema, the code, the law or test, or the reference page. A rule is added to the reference page before its text is cut.
+- **Kept** means text is the only place it can live: a principle, a design not built that is still the plan, or a point that waits for Rafa.
+- **A file a record names in a "measured" or "as built" line is evidence from the record's date.** It does not oblige anyone to keep that file.
+
+This review adds a header line to each record that needed one: retired, superseded in part, or a note of what changed since. It rewrites no body text, except one citation in ADR-0047. Reforming the bodies is later work, one area at a time. It also marks D56 superseded by D124 and gives D126 a state the log defines. The number skips D130 and D131, which open pull requests claim.
+
+**Litmus tests.** No rule changes. Neutrality, the hold and defended judgment are untouched.
+
+**Overrule by:** deleting the added line from any record; each stands alone.

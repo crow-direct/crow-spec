@@ -1,6 +1,7 @@
 # ADR-0049: Free text over its cap is cut and the verdict is kept
 
 - **Status:** Accepted, 2026-11-25 (Rafa: "Yes, adopt it"), including the one sentence added to the hard rule (section 5). Built in PR 827 (T-618, merged 2026-11-25), with that sentence in `CLAUDE.md` and `docs/team.md`.
+- **Retired, 2026-12-10.** The rule lives in code in crow-direct/crow: `packages/judgment/src/verdict.ts` holds the cut, `packages/judgment/src/cut.test.ts` and `cut.redteam.test.ts` pin it, and `docs/judgment-and-defenses.md` and the hard rule in `CLAUDE.md` describe it. This text stays as history.
 - **Superseded for new policies that bind `agg-6` by ADR-0050; `agg-5` stays kept.**
 - **Date:** 2026-11-25
 - **Raised by:** Rafa, 2026-11-25: "why is there a 300 character limit? Is there a protocol constraint there? That seems arbitrary and mostly will cause issues no?" A live deal that day was refunded although every deterministic check and every valid verdict passed the work.

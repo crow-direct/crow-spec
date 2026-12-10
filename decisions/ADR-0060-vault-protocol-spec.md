@@ -1,6 +1,7 @@
 # ADR-0060: The Vault's rules are a second standalone protocol document, `vault.md`
 
 - **Status:** Proposed, 2026-12-05 (T-714). Adopted under the repository's autonomy rule; Rafa may overrule any line. Rafa, 2026-12-05: "write the hard small-core protocol spec for vault (scope is commerce controls and approvals) and add to spec repo".
+- **Since this record (reviewed 2026-12-10):** adopted (D118). `vault.md` is the text: read its section 3 for the seed rules, which ADR-0063 changed. `protocol.md` is `hold.md` since v0.20016.
 - **Date:** 2026-12-05
 - **Builds on:** ADR-0001 (neutrality), ADR-0002 (the hold), ADR-0038 (mandate limits), ADR-0041 (spend controls are a protocol of their own), ADR-0053 (the seed is a short normative spec); D26, D31, D32, D84.
 - **Amends:** ADR-0041, on where the protocol's definition lives: its rules are now written in this repository, beside Holdback's, as their own document. The contracts stay in the reference implementation.

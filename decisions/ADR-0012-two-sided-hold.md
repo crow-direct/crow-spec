@@ -1,6 +1,7 @@
 # ADR-0012: Two-sided hold, money and work
 
 - **Status:** Accepted, 2026-10-30 (D8 option A). Amended after the Phase 0 adversarial review (`docs/reviews/2026-10-30-phase0-interrogate.md`).
+- **Since this record (reviewed 2026-12-10):** amended by ADR-0031 section 8 (phase one has no appeal and no bond, so a wrong key on a judged accept has no remedy on chain; SimChain keeps the appeal ground) and ADR-0059 (each adjudicator's envelope is sealed to a key made for that deal). ADR-0046, proposed and not accepted, would have an accept carry the key the seller committed.
 - **Date:** 2026-10-30
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR-0070: The next contract version settles on Base Sepolia and adds Permit2 funding
 
-- **Status:** Proposed, 2026-12-10. Rafa decides it (D130). Nothing here deploys anything or changes a contract, a deploy script or a chain list.
+- **Status:** Accepted in part, 2026-12-10 (D130). Rafa, 2026-12-10: "let's go with Base now". Decision 1, Base Sepolia for the next contract version, is decided. Decision 2, Permit2 funding, and the mainnet order stay proposed ("What is still open", below). Nothing here deploys anything or changes a contract, a deploy script or a chain list.
 - **Date:** 2026-12-10
 - **Raised by:** crow-direct/crow#1097, after a research pass on 2026-12-10 that compared Ethereum Sepolia, Base Sepolia, ZKsync Atlas and Tempo. Rafa, the same day, of its recommendation: "ok go ahead and do the work recommended".
 - **Builds on:** ADR-0001 (neutrality), ADR-0002 (the hold), ADR-0003 (the escrow base), ADR-0004 (chain-agnostic EVM), ADR-0026 (funding paths), ADR-0028 (the demo on Sepolia), ADR-0031 (the phase-one scope, which cut Permit2), ADR-0032 (the beacon margin), ADR-0034 (the mainnet gate, and Base as the L2 that follows); `hold.md` section 11.1.
@@ -23,9 +23,11 @@ Labels: **measured** (a call or a read made on 2026-12-10, by this record's auth
 
 **What the contracts need from a chain** (ADR-0031, ADR-0034 section 1): the BLS12-381 precompiles (EIP-2537) for the drand beacon check; a stablecoin with ERC-3009, for today's funding path; Coinbase's `AuthCaptureEscrow` and its ERC-3009 collector; Multicall3. The approve page of Crow Vault also needs its passkey wallet deployed.
 
-## Decision (proposed)
+## Decision
 
-1. **The next contract version deploys on Base Sepolia, on the path to Base mainnet.** Base Sepolia is the only fast candidate that runs today's contracts unchanged (the comparison below).
+Point 1 is decided (Rafa, 2026-12-10). Points 2 to 4 are proposed with it; point 2 stays open for him.
+
+1. **The next contract version deploys on Base Sepolia, on the path to Base mainnet.** Of the four chains this record compares, Base Sepolia is the only fast one that runs today's contracts unchanged (the comparison below).
 2. **That version builds in the Permit2 funding route** that `hold.md` section 11.1 already allows, beside ERC-3009. A chain without an ERC-3009 stablecoin, Tempo first, can then follow as a second deployment of the same code, not a redesign.
 3. **Ethereum Sepolia keeps running until its open deals finish.** No new deal starts there once the Base Sepolia deployment takes deals; the operators keep serving and closing the deals already open.
 4. **Before any deal on Base Sepolia, the chain adapter changes in the two places a fast chain makes the limit** (Consequences, "The chain adapter"), and the sequencer becomes a named control point in `docs/neutrality.md` with its fixtures (ADR-0034 line MG-34).
@@ -117,11 +119,25 @@ Base's public RPC is rate-limited [documented, (n)], so the operators read throu
 2. **The hold (ADR-0002).** Custody stays in an escrow with no admin keys on a neutral settlement layer. Finality changes shape: about 17 to 18 minutes to hard finality on Ethereum against about 16 to 19 minutes on Ethereum Sepolia [measured], with inclusion in about a second as the sequencer's word before it. Permit2 funding keeps the binding's rule that no authorization can be submitted to the token outside a deal (`hold.md` section 11.1).
 3. **Defended judgment (ADR-0006).** Base has the BLS12-381 precompiles, so the beacon check stays on chain [documented, (f)]. The beacon margin is derived again for Base; it does not bind the sequencer, and binds nobody while block times lag real time after a halt (ADR-0034 section 9.2; ADR-0032 residual 3).
 
-## What Rafa decides
+## What Rafa decided, and what is still open
 
-1. Base Sepolia for the next contract version, or another chain.
-2. Whether "the path to Base mainnet" replaces ADR-0034's order (Ethereum mainnet first for the capped real-money test, an L2 after), or the capped test still runs on Ethereum mainnet first.
-3. Permit2 in the next version, which reverses ADR-0031's cut for that version only.
+**Decided, 2026-12-10:** Base Sepolia for the next contract version. Rafa first answered "Not yet" and asked whether Base's security model keeps Crow's neutrality claims valid. He had these facts in front of him when he chose (ETHBEAT's Base page, source (p), read 2026-12-10):
+
+- one sequencer, and a step forced through Ethereum can take "up to a 12h delay";
+- upgrades with no delay, which need both a Coinbase multisig (3 of 6) and a security council (8 of 11);
+- data on Ethereum, proposals open to anyone, and fraud proofs with a 5-day challenge period.
+
+Two alternatives were checked the same day and set aside:
+
+- **A ZKsync Prividium.** One operator runs its sequencer and prover and keeps its data off Ethereum, so that operator can stop, filter or withhold. It is less neutral than Base [documented in the maintainers' research of 2026-11-02; not re-verified beyond one search on 2026-12-10].
+- **Monad.** It runs today's contracts unchanged: 0.3 s blocks, the BLS12-381 precompiles, Circle's USDC with ERC-3009, EntryPoint v0.6 and the passkey wallet factory, with no sequencer and no contract upgrade keys [measured by RPC, 2026-12-10]. Its test network lacks the wallet factory [measured]. How concentrated its stake is, and who decides its forks, were not confirmed.
+
+**Other chains later.** ADR-0004 keeps the contracts chain-agnostic, so another EVM chain that meets the needs in Context can follow as a further deployment of the same code.
+
+**Still open for Rafa:**
+
+1. Whether "the path to Base mainnet" replaces ADR-0034's order (Ethereum mainnet first for the capped real-money test, an L2 after), or the capped test still runs on Ethereum mainnet first.
+2. Permit2 in the next version, which reverses ADR-0031's cut for that version only.
 
 ## Sources
 

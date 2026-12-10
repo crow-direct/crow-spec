@@ -1,6 +1,7 @@
 # ADR-0027: Judgment report, verifiable inference and tuning releases
 
 - **Status:** Proposed
+- **Superseded in part.** ADR-0050 (coded verdicts: the public record keeps no judge text) and ADR-0058 section 2 (the record's free text is sealed to the buyer and the seller) supersede section 1. Sections 2 to 6 (attestation, proofs, the missed-proof penalty, tuning releases) stay proposed and unbuilt; their open questions wait for Rafa.
 - **Date:** 2026-11-03
 - **Raised by:** T-308 (`docs/plan.md`, Phase 3; the row in `docs/backlog.md` under Judgment defenses), added by Rafa on 2026-11-03 after Anthropic published FlashProve. Research: `docs/research/t-308-judgment-report-provable-inference.md` (Fable, max effort, the same day). Reviewed by the `reviewer` role (Opus 5.5) and a red team (Sonnet 5.5) on PR 115; this text includes their fixes.
 - **Changes (when accepted and built):**

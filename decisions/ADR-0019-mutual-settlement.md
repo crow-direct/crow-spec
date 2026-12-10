@@ -1,6 +1,7 @@
 # ADR-0019: Mutual settlement
 
 - **Status:** Accepted, 2026-10-30 (D15)
+- **Since this record (reviewed 2026-12-10):** amended by ADR-0031 section 4 (on the phase-one contracts a settlement pays the buyer and the seller only; payouts to any address, D23, are deferred there and SimChain keeps them), ADR-0033 (the payees are the buyer's payment address and the seller's payout address) and ADR-0039 (how the parties change a funded deal's terms).
 - **Date:** 2026-10-30
 - **Raised by:** Rafa: "one way out, without adjudicator, is both parties agree on outcome. So it's kinda like a 2/3 agreement, or adjudicator decides if they disagree." An independent research pass (Fable, max effort) recommended option A below. It amends ADR-0001, ADR-0012 and `docs/neutrality.md`, and changes T-006, T-007 and T-010.
 

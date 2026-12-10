@@ -1,6 +1,7 @@
 # ADR-0067: Adjudicators sign their receiving keys, and the beacon seed is written out
 
 - **Status:** Proposed, 2026-12-09 (crow-spec#18).
+- **Since this record (reviewed 2026-12-10):** merged on 2026-12-09 as `hold.md` v0.20017 and `adjudication.md` v0.10006 (pull request 25 of this repository), under the autonomy rule; Rafa may overrule any line.
 - **Date:** 2026-12-09
 - **Builds on:** ADR-0018 (panel seed from a beacon), ADR-0032 (beacon rounds), ADR-0059 (per-deal adjudicator keys), ADR-0061 (`adjudication.md`), ADR-0062 (right to cure), ADR-0064 (parameters, not floors), ADR-0066 (cure notice).
 - **Changes:** `hold.md` v0.20016 to v0.20017: section 1 (refining documents), 7.3 rules 2, 3 and new rule 8, 8.1, 8.4, new 8.7, 11.1 (two rows), 12 and 13 (a new Deal key message). `adjudication.md` v0.10005 to v0.10006: 2, 6.1, 8.3, 8.4, 8.5, new 8.8, C12, new C20 and Appendix A. No existing signed message's fields change, so the domain version stays `0.2`. No contract change.

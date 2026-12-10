@@ -1,6 +1,7 @@
 # ADR-0003: Escrow contract base
 
 - **Status:** Accepted, 2026-10-30 (D3, option A), subject to the hands-on spike T-201. Amended with T-002's findings (`docs/research/prior-art.md`) and the Phase 0 adversarial review (`docs/reviews/2026-10-30-phase0-interrogate.md`).
+- **Since this record (reviewed 2026-12-10):** the spike T-201 confirmed option A on 2026-11-01 (section "Outcome of T-201"). The "As built" sections describe the contracts of 2026-11-01. ADR-0031 cut the bond vault, party appeals, the offer-expiry call and third-party payouts from the phase-one contracts; `docs/audit/scope.md` in crow-direct/crow lists what runs.
 - **Date:** 2026-10-30
 
 ## Context

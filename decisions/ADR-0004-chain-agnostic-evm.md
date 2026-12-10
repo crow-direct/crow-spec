@@ -1,6 +1,7 @@
 # ADR-0004: Chain-agnostic EVM; target Ethereum mainnet, via a local chain and Sepolia
 
 - **Status:** Accepted, 2026-11-01 (D4 update): target Ethereum mainnet; build and test on a local chain, then Sepolia. Deferred on 2026-10-30 (D4) until the start of Phase 2. The public demo settles on Sepolia since 2026-11-03 (D41, ADR-0028).
+- **Since this record (reviewed 2026-12-10):** ADR-0053 section 2b amends this record at the protocol level: the protocol runs on any virtual machine, and the EVM is its reference binding. ADR-0034 keeps Ethereum mainnet as the target and lists the gate before it. The candidates below, Base Sepolia and ZKsync Sepolia, were not taken (D4).
 - **Date:** 2026-10-30; updated 2026-11-01
 
 ## Decision

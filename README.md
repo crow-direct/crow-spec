@@ -19,6 +19,14 @@ Two informative companions go with `hold.md`:
 
 It also holds [`decisions/`](decisions/): the decision records (ADRs, `ADR-nnnn-*.md`) and the decision log (`decisions-today.md`, entries D1 onward) for the protocol and its reference implementation. They moved here from the reference implementation's repository on 2026-12-04, byte for byte from its commit `58de63ac`. Links inside them point to paths in that repository as they stood then; task files, research and reviews they cite are kept privately. A record that cites `protocol.md` at a version up to v0.20015 means the file of that name at that tag.
 
+A record's `Status` line is the day it was decided and stays as written. A line under it says where the record stands now (D132):
+
+- **Retired:** the decision is carried out, and its rules live in code or in a standing page that the line names. Retired does not mean reversed. The text stays as history under the same file name.
+- **Superseded in part:** a later record replaced the named part. The rest stands.
+- **Since this record:** what later records changed, and what is built.
+
+A file or test that a record names in a "measured" or "as built" line is evidence from the record's date. It does not oblige anyone to keep that file.
+
 ## Precedence
 
 `hold.md` is the one protocol definition. Everything else builds on it and must keep every rule in it: `adjudication.md`, the JSON Schemas, the settlement contracts, the operator API, the agent pages and the website. When another part contradicts it, that part is the one to fix.

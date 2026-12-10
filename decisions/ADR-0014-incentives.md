@@ -1,6 +1,7 @@
 # ADR-0014: Incentives for adjudicators, capital and commitment design
 
 - **Status:** Accepted, 2026-10-30 (D10), for the bond pool shape (section 2), public quality signals (section 1, except audit sampling) and the bad-faith rules (section 3). Deferred: audit sampling, checkability pricing (T-306) and attestation (section 4).
+- **Since this record (reviewed 2026-12-10):** set aside for the phase-one contracts by ADR-0031 section 8 (D57): no bond is held on chain. SimChain runs section 2a (the two tranches, the reserved counter and the loss order). Backers, audit sampling, checkability pricing and the fee quote route are not built.
 - **Decided after:** an independent research pass (Fable, max effort) that compared adjudicator-only bonds, a flat pro rata pool, per-commitment underwriting and deferral. Its amendments are in section 2.
 - **Date:** 2026-10-30
 - **Raised by:** Rafa, in chat on October 30, 2026, after the Phase 0 adversarial review. No task file yet. It shapes T-306 (fee quotes, Phase 3) and Phase 4 (adjudicator economics) in `docs/plan.md`. Rafa later set open bonding participation as one of the protocol's three core properties (`CLAUDE.md`, Objective), which makes the backer role in section 2 part of the objective rather than an option.

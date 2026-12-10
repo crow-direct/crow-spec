@@ -1,6 +1,7 @@
 # ADR-0005: Permissionless operators, EIP-712 messages, escape hatch
 
 - **Status:** Accepted, 2026-10-30.
+- **Since this record (reviewed 2026-12-10):** amended by ADR-0026 and ADR-0031 section 3 (phase one funds by one ERC-3009 signature), ADR-0023 (the relaying operator recovers gas through its fee), D30 (agents call the HTTP API; the SDK is an internal library) and ADR-0038 (operators and the counterparty check an agent's permission before they relay or sign).
 - **Date:** 2026-10-30
 
 ## Context
