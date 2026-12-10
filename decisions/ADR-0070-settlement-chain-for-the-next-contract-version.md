@@ -34,19 +34,19 @@ This record does not decide which mainnet carries the first real-money deal. ADR
 
 ## The comparison
 
-All four rows of chain facts were gathered on 2026-12-10. Block times and finality were measured the same day by calling each network's public RPC: Ethereum Sepolia 100 blocks in 1,272 s, Base Sepolia 1,000 blocks in 200 s, Tempo's test network 1,000 blocks in 540 s [measured].
+All chain facts were gathered on 2026-12-10, from the research note `chain-research-2026-12-10.md` (kept with the maintainers' session notes), which gives each finding with its source and date. Block times and finality were measured twice that day by calling each network's public RPC: Ethereum Sepolia 100 blocks in 1,272 s; Base Sepolia 1,000 blocks in 200 s, twice; Tempo 1,000 blocks in 535 s and, on its test network, in 540 s [measured].
 
 | | Ethereum Sepolia (today) | Base Sepolia | ZKsync Atlas | Tempo |
 | --- | --- | --- | --- | --- |
-| Block time | About 12 s [measured] | 200 ms since the Denim upgrade [measured; documented, (b)] | Claims 1 s finality by proof [documented, (c)] | About 0.5 s [measured; documented, (d)] |
-| Hard finality | About 16 minutes: the finalized block ran 984 s behind the newest [measured; documented, (a)] | About 18 minutes, on Ethereum: 1,108 s behind [measured; documented, (b)] | On the developer-preview test network, about 36 minutes behind [measured by the research pass; (c)] | At once: the finalized block equals the newest [measured; documented, (d)] |
+| Block time | About 12 s [measured] | 200 ms since the Denim upgrade: Base Sepolia 2026-10-21, Base mainnet 2026-11-05. `block.timestamp` stays in whole seconds, so about five blocks share one [measured; documented, (b)] | Claims 1 s finality by proof [documented, (c)] | About 0.5 s [measured; documented, (d)] |
+| Hard finality | About 16 to 19 minutes: the finalized block ran 984 s and, in the other measurement, 1,128 s behind the newest [measured; documented as about 15 minutes, (a)] | About 17 to 18 minutes, on Ethereum: 1,046 s and 1,108 s behind; the batch reaches Ethereum after about 2 minutes [measured; documented, (b)] | On the developer-preview test network, about 36 minutes behind [measured by the research pass; (c)] | At once: the finalized block equals the newest [measured; documented, (d)] |
 | BLS12-381 precompiles, for the beacon check | Yes: Crow's beacon check runs there today [measured by the research pass; ADR-0034 section 3.3] | Yes [documented, (f)] | No on ZKsync Era [documented, (g)] | Yes [measured by the research pass] |
 | Stablecoin with ERC-3009 | Circle's USDC [documented, (k)] | Circle's native USDC, on the test and the main network [documented, (k)] | USDC on Era; the test network that holds it shuts down on 2026-12-11 [documented, (g)]. Circle USDC on the replacement test network: not confirmed | No. Its TIP-20 tokens have permit only; its USDC is bridged, not issued there by Circle [documented, (l)] |
-| The passkey wallet the approve page uses | Deployed [documented, (i)] | Deployed; passkey signature check built in since 2024 [documented, (f)] | Missing on the preview network, with the entry contract [documented, (c)] | Passkey signatures and paid-for fees are a native transaction type [documented, (j)]; the wallet the approve page uses is on Tempo's main network only [measured by the research pass] |
+| The passkey wallet the approve page uses | Deployed [documented, (i)] | Deployed; passkey signature check built in since 2024 [documented, (f)] | Missing on the preview network, with the entry contract [documented, (c)] | Passkey signatures and paid-for fees are a native transaction type [documented, (j)]; the approve page's wallet factory (Coinbase Smart Wallet 1.1) has code on Tempo's main network only, not on its test network [measured by the research pass]. An official statement that Tempo supports that wallet: not confirmed |
 | Fit with Crow's Solidity and Foundry | Full [documented, (e)] | Full: same bytecode, standard Foundry [documented, (f)] | Poor: Era's virtual machine is being retired [documented, (g)]. A date for that: not confirmed | Good: standard Foundry with one setting. No native coin, and new storage costs far more gas [documented, (h)] |
 | Coinbase's escrow | Crow's own build, deployed for the demo (`contracts/deployments/`) | Coinbase's deployment, listed for Base and Base Sepolia [documented, ADR-0034 section 3.4, read 2026-11-11] | Not checked | Not checked. Permit2 and Multicall3 are predeployed [documented, (o)] |
 | RPC | Many providers [documented, (m)] | Public endpoint "rate limited, and best effort"; use a keyed provider [documented, (n)] | Test networks in transition [documented, (g)] | Ten providers listed [documented, (o)] |
-| Main network | Live; too slow for the goal | Live since 2023. One sequencer, upgrades with no delay [documented, (p)] | No public main network for Atlas: its FAQ says none [documented, (c)] | Live since 2026-03-18. Permissioned validators, frequent upgrades [documented, (q)]. Hard-fork dates and test-network reset policy: not confirmed |
+| Main network | Live; too slow for the goal | Live since 2023-07-13. Stage 1. One sequencer, upgrades with no delay and no exit window. The page reports that Base's state updates to Ethereum stopped for 2 days 5 hours, 2026-12-05 to 2026-12-07 [documented, (p)] | No public main network for Atlas: its FAQ says none [documented, (c)] | Live since 2026-03-18. Permissioned validators, frequent upgrades [documented, (q)]. Hard-fork dates and test-network reset policy: not confirmed |
 
 ## Alternatives considered
 
@@ -69,7 +69,7 @@ ADR-0034 section 9 also compared Arbitrum One and OP Mainnet as the L2 after Eth
 
 ### What Base does not give
 
-- **Hard finality still waits for Ethereum: about 18 minutes** [measured: the finalized block 1,108 s behind the newest]. A deal would show as paid within about a second and become irreversible later [inferred]. Before then, inclusion is one sequencer's statement (ADR-0034 section 9.2). A key released in such a block is public even if the block never reaches Ethereum (ADR-0034 section 9.2).
+- **Hard finality still waits for Ethereum: about 17 to 18 minutes** [measured: the finalized block 1,046 s and 1,108 s behind the newest]. A deal would show as paid within about a second and become irreversible later [inferred]. Before then, inclusion is one sequencer's statement (ADR-0034 section 9.2). A key released in such a block is public even if the block never reaches Ethereum (ADR-0034 section 9.2).
 - **One sequencer.** One company orders every transaction. It cannot move funds or forge a signature. It can leave a step out or stop [documented, (p)].
 
 **What an outage means for a deal.** While the sequencer is down, no step lands: no funding, no delivery, no decision [inferred]. The deal's deadlines are in chain time, and the chain's clock does not follow real time during and after a halt. After Base's halt of 2026-06-25 its block times ran about two hours behind real time [documented and inferred in ADR-0034 section 9.2]. Base's derivation rules also let the sequencer stamp blocks up to 1,800 s ahead of the Ethereum block they follow, so deadlines can pass early; whether the Denim upgrade removed that freedom is not confirmed (ADR-0034 section 9.2). So a party can find a deadline passed, or about to pass, with no chance to send its step in time [inferred].
@@ -80,7 +80,7 @@ ADR-0034 section 9 also compared Arbitrum One and OP Mainnet as the L2 after Eth
 - A deal that wants seconds sets short windows and accepts the sequencer as a party that can delay it. That is the parties' choice (D31); the operator may warn, never refuse (ADR-0034 section 9.4).
 - The sequencer joins the control-point table of `docs/neutrality.md`, with fixtures for a sequencer that refuses a step and a chain clock that runs ahead of and behind real time, and the forced-inclusion path is rehearsed on Base Sepolia, before any deal there (ADR-0034 line MG-34).
 
-Base had two halts in June 2026, of about 116 and 20 minutes, and upgrades with no delay by a 2-of-2 of Coinbase's multisig and a Security Council [documented in ADR-0034 section 9.2, from ETHBEAT, read 2026-11-11]. The research of 2026-12-10 saw `l2beat.com` redirect to `ethbeat.org` with no explanation; the Base risk facts cite that page, (p).
+ETHBEAT also reports that Base's state updates to Ethereum stopped for 2 days 5 hours, from 2026-12-05 to 2026-12-07 [documented, (p), read 2026-12-10]. Whether blocks kept coming in that time was not checked [not confirmed]. Base had two halts in June 2026, of about 116 and 20 minutes, and upgrades with no delay by a 2-of-2 of Coinbase's multisig and a Security Council [documented in ADR-0034 section 9.2, from ETHBEAT, read 2026-11-11]. The research of 2026-12-10 saw `l2beat.com` redirect to `ethbeat.org` with no explanation; the Base risk facts cite that page, (p).
 
 ### What the switch costs
 
@@ -93,7 +93,7 @@ Sizes are this record's estimates: S is days, M is a week or two [guessed].
 | Crow Vault and the approve page (M) | Redeploy the factory and the payment module, and write a new deployments file. The passkey wallet is deployed on Base Sepolia [documented, (f)], so it carries over [inferred]. The test ramp mints Crow's own token, so it keeps that token or changes how it pays out |
 | Docs and agents (S to M) | Every agent pins the chain and the contract it signs for. Update `llms.txt`, the certified set, the reference pages, the heartbeat's addresses and Crow Control. Open deals finish on Sepolia |
 
-Base's data fee was not confirmed by the 2026-12-10 research. ADR-0034 measured about USD 0.006 a deal on Base mainnet with the data fee included, on 2026-11-11.
+On 2026-12-10 Base's gas price was 0.005 to 0.006 gwei, so 500,000 gas costs about USD 0.004 before the data fee [inferred from basescan.org/gastracker, read 2026-12-10]. Base's data fee was not confirmed by the 2026-12-10 research. ADR-0034 measured about USD 0.006 a deal on Base mainnet with the data fee included, on 2026-11-11.
 
 ### The chain adapter: two changes a fast chain needs
 
@@ -114,7 +114,7 @@ Base's public RPC is rate-limited [documented, (n)], so the operators read throu
 ## Which litmus tests it affects, and how
 
 1. **Neutrality (ADR-0001).** It adds one actor, the sequencer, which can delay or reorder a step but cannot move funds or forge a signature. With forced inclusion through Ethereum and windows sized for it, no single party stops a deal from settling by its terms; with windows shorter than about 30 minutes, the sequencer can pick a timeout outcome by delay [inferred]. The sequencer becomes a named control point with fixtures before any deal (MG-34). Permit2 adds an outside contract to the funding path; the next version's review checks what that contract can do [not checked here].
-2. **The hold (ADR-0002).** Custody stays in an escrow with no admin keys on a neutral settlement layer. Finality changes shape: about 18 minutes to hard finality on Ethereum against about 16 minutes on Ethereum Sepolia [measured], with inclusion in about a second as the sequencer's word before it. Permit2 funding keeps the binding's rule that no authorization can be submitted to the token outside a deal (`hold.md` section 11.1).
+2. **The hold (ADR-0002).** Custody stays in an escrow with no admin keys on a neutral settlement layer. Finality changes shape: about 17 to 18 minutes to hard finality on Ethereum against about 16 to 19 minutes on Ethereum Sepolia [measured], with inclusion in about a second as the sequencer's word before it. Permit2 funding keeps the binding's rule that no authorization can be submitted to the token outside a deal (`hold.md` section 11.1).
 3. **Defended judgment (ADR-0006).** Base has the BLS12-381 precompiles, so the beacon check stays on chain [documented, (f)]. The beacon margin is derived again for Base; it does not bind the sequencer, and binds nobody while block times lag real time after a halt (ADR-0034 section 9.2; ADR-0032 residual 3).
 
 ## What Rafa decides
@@ -145,4 +145,4 @@ Each page was opened on 2026-12-10 by the research pass. A date in brackets is t
 - (p) Base risk: https://ethbeat.org/layer2s/projects/base
 - (q) Tempo main network: https://www.theblock.co/news/ecosystems/2026-03-18-tempo-mainnet-goes-live-with-machine-payments-protocol-for-agents-394131 [2026-03-18]
 
-Not confirmed by the research: a date for ZKsync Era leaving its old virtual machine; whether any public Atlas main network exists beyond its FAQ's answer; Circle USDC on ZKsync's replacement test network; Base's data fee; Tempo's hard-fork dates and test-network reset policy.
+Not confirmed by the research: a date and path for ZKsync Era leaving its old virtual machine; whether any public Atlas main network exists (its FAQ says none but looks out of date); Circle USDC and a faucet on ZKsync's replacement test network; EIP-7702 on ZKsync Era and on Ethereum (not re-checked); numeric rate limits for any public RPC; Tempo's official statement on Coinbase Smart Wallet support, its hard-fork dates and its test network's reset policy; Base's data fee; explorer and Sourcify coverage per chain; why `l2beat.com` redirects to `ethbeat.org`, the page the Base and ZKsync risk facts cite.
