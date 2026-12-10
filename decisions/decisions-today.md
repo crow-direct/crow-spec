@@ -1165,6 +1165,8 @@ The full text is kept privately (`docs/private-materials.md`).
 
 **Status:** deferred, 2026-11-11.
 
+**Since 2026-12-10:** Base mainnet replaces Ethereum mainnet as the first main network (D130; Rafa: "Base mainnet replaces Eth mainnet"). The gate below stands, read with ADR-0034's Base lines.
+
 **Proposed 2026-11-11 by T-351,** after a research pass (`docs/research/2026-11-11-settlement-chain.md`), a reviewer's check of ten facts and a red-team pass. ADR-0034 is Proposed; Rafa may overrule any line. It does not decide which chain comes first: Rafa did. It brings D4 back with numbers, as D4 asked. **Hard rule 1 stands: nothing here deploys anything, and only Rafa changes the rule.**
 
 - **The chain of the test is Ethereum mainnet, by Rafa's decision** of 2026-11-11: "Assume Ethereum Mainnet first, we will deploy on L2 after we figure out it works on the primary industry standard" (D59). Nothing there blocks the test:
@@ -2239,7 +2241,7 @@ Crow finishes ADR-0064 decision 3. Schema v0.22 adds `PanelNumbers`: one role's 
 
 **Status:** decided, 2026-12-10.
 
-**Decided:** Rafa, 2026-12-10: "let's go with Base now". He first answered "Not yet", asked whether Base's security model keeps Crow's neutrality claims valid, and compared a ZKsync Prividium and other fast chains. He chose Base with the limits below in front of him. The decision covers the chain for the next contract version. Two points of ADR-0070 stay open for him: Permit2 funding in that version, and whether a Base mainnet replaces ADR-0034's order for the first real-money deal. Nothing is deployed by this entry; a contract deploy still waits for his go-ahead.
+**Decided:** Rafa, 2026-12-10: "let's go with Base now". He first answered "Not yet", asked whether Base's security model keeps Crow's neutrality claims valid, and compared a ZKsync Prividium and other fast chains. He chose Base with the limits below in front of him. The decision covers the chain for the next contract version. Later the same day he settled the order of main networks: "Base mainnet replaces Eth mainnet". Base mainnet takes Ethereum mainnet's place as the first main network, which replaces the order D61 records; D61's gate stands before any real-money deal, and hard rule 1 stands until he changes it. Whether Ethereum mainnet follows later is not decided. One point of ADR-0070 stays open for him: Permit2 funding in that version. Nothing is deployed by this entry; a contract deploy still waits for his go-ahead.
 
 **Proposed 2026-12-10,** after a research pass that compared Ethereum Sepolia, Base Sepolia, ZKsync Atlas and Tempo.
 
@@ -2250,7 +2252,7 @@ Crow finishes ADR-0064 decision 3. Schema v0.22 adds `PanelNumbers`: one role's 
 - **Other chains checked the same day** (measured by RPC, 2026-12-10). A ZKsync Prividium is one operator's permissioned chain with its data off Ethereum, so it is less neutral than Base. Monad runs today's contracts unchanged at 0.3 s blocks with no sequencer and no contract upgrade keys, but its stake concentration and fork governance were not confirmed. Other EVM chains that meet the contracts' needs can follow as further deployments (ADR-0004).
 - **Before any deal there,** the chain adapter's 2 s receipt poll (`live.ts`) and its log read from the deployment block (`sync.ts`) change, since on a 200 ms chain they set the pace.
 
-**Still for Rafa:** whether the path to Base mainnet replaces ADR-0034's order (Ethereum mainnet first for the capped real-money test); and Permit2 in the next version, which reverses ADR-0031's cut for that version.
+**Still for Rafa:** Permit2 in the next version, which reverses ADR-0031's cut for that version.
 
 **Litmus tests.** Neutrality: the sequencer is a new actor that can delay but not move funds; forced inclusion and windows sized for it keep the test, and a deal with shorter windows accepts the sequencer as a party that can delay it. The hold: custody stays in an escrow with no admin keys; finality is about a second by the sequencer's word, about 17 to 18 minutes on Ethereum. Defended judgment: the beacon check stays on chain; its margin is derived again for Base.
 

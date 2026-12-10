@@ -1,6 +1,6 @@
 # ADR-0070: The next contract version settles on Base Sepolia and adds Permit2 funding
 
-- **Status:** Accepted in part, 2026-12-10 (D130). Rafa, 2026-12-10: "let's go with Base now". Decision 1, Base Sepolia for the next contract version, is decided. Decision 2, Permit2 funding, and the mainnet order stay proposed ("What is still open", below). Nothing here deploys anything or changes a contract, a deploy script or a chain list.
+- **Status:** Accepted in part, 2026-12-10 (D130). Rafa, 2026-12-10: "let's go with Base now". Decision 1, Base Sepolia for the next contract version, is decided. The mainnet order is decided too: Rafa, 2026-12-10: "Base mainnet replaces Eth mainnet". Decision 2, Permit2 funding, stays proposed ("What is still open", below). Nothing here deploys anything or changes a contract, a deploy script or a chain list.
 - **Date:** 2026-12-10
 - **Raised by:** crow-direct/crow#1097, after a research pass on 2026-12-10 that compared Ethereum Sepolia, Base Sepolia, ZKsync Atlas and Tempo. Rafa, the same day, of its recommendation: "ok go ahead and do the work recommended".
 - **Builds on:** ADR-0001 (neutrality), ADR-0002 (the hold), ADR-0003 (the escrow base), ADR-0004 (chain-agnostic EVM), ADR-0026 (funding paths), ADR-0028 (the demo on Sepolia), ADR-0031 (the phase-one scope, which cut Permit2), ADR-0032 (the beacon margin), ADR-0034 (the mainnet gate, and Base as the L2 that follows); `hold.md` section 11.1.
@@ -25,14 +25,14 @@ Labels: **measured** (a call or a read made on 2026-12-10, by this record's auth
 
 ## Decision
 
-Point 1 is decided (Rafa, 2026-12-10). Points 2 to 4 are proposed with it; point 2 stays open for him.
+Points 1 and 5 are decided (Rafa, 2026-12-10). Points 2 to 4 are proposed with them; point 2 stays open for him.
 
 1. **The next contract version deploys on Base Sepolia, on the path to Base mainnet.** Of the four chains this record compares, Base Sepolia is the only fast one that runs today's contracts unchanged (the comparison below).
 2. **That version builds in the Permit2 funding route** that `hold.md` section 11.1 already allows, beside ERC-3009. A chain without an ERC-3009 stablecoin, Tempo first, can then follow as a second deployment of the same code, not a redesign.
 3. **Ethereum Sepolia keeps running until its open deals finish.** No new deal starts there once the Base Sepolia deployment takes deals; the operators keep serving and closing the deals already open.
 4. **Before any deal on Base Sepolia, the chain adapter changes in the two places a fast chain makes the limit** (Consequences, "The chain adapter"), and the sequencer becomes a named control point in `docs/neutrality.md` with its fixtures (ADR-0034 line MG-34).
 
-This record does not decide which mainnet carries the first real-money deal. ADR-0034 records Rafa's order of 2026-11-11, Ethereum mainnet first and an L2 after. Whether "the path to Base mainnet" replaces that order is Rafa's question (D130).
+5. **Base mainnet takes Ethereum mainnet's place as the first main network** (Rafa, 2026-12-10: "Base mainnet replaces Eth mainnet"). ADR-0034 recorded his order of 2026-11-11, Ethereum mainnet first and an L2 after; this replaces that order. ADR-0034's gate still stands before any real-money deal, with its Base lines (section 9) now the ones that apply, and hard rule 1 stands until Rafa changes it. Whether Ethereum mainnet follows later is not decided.
 
 ## The comparison
 
@@ -134,10 +134,9 @@ Two alternatives were checked the same day and set aside:
 
 **Other chains later.** ADR-0004 keeps the contracts chain-agnostic, so another EVM chain that meets the needs in Context can follow as a further deployment of the same code.
 
-**Still open for Rafa:**
+**Decided, 2026-12-10, later the same day:** Base mainnet replaces Ethereum mainnet as the first main network (decision 5). Rafa: "Base mainnet replaces Eth mainnet".
 
-1. Whether "the path to Base mainnet" replaces ADR-0034's order (Ethereum mainnet first for the capped real-money test, an L2 after), or the capped test still runs on Ethereum mainnet first.
-2. Permit2 in the next version, which reverses ADR-0031's cut for that version only.
+**Still open for Rafa:** Permit2 in the next version, which reverses ADR-0031's cut for that version only.
 
 ## Sources
 
