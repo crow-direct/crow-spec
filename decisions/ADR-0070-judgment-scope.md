@@ -49,7 +49,7 @@ A buyer can order a robot dataset of any size. The seller encrypts it in pieces,
 ### 5. What is checked and judged
 
 - **Checks on the manifest and its metadata:** the existing JSON checks (for example pinning LeRobot's `codebase_version`, `fps` and `features`), and that the file list and item index match their roots, are sorted and disjoint, and agree with the format's own records.
-- **Format and robot-data checks, as new check kinds** on a sample of items: first LeRobot (Parquet and MP4) and MCAP, then RLDS, Zarr and HDF5; values such as no NaN, joints within limits, timestamps within 1/fps, video frame counts matching step counts, calibration present. These are reviewed parsers in the adjudicator, not code from a party (`hold.md` 9.1); which kinds an adjudicator runs is listed on its record, as check kinds are today.
+- **Format and robot-data checks, as new check kinds** on a sample of items: first LeRobot (Parquet and MP4) and MCAP, then RLDS, Zarr and HDF5; values such as no NaN, joints within limits, timestamps within 1/fps, video frame counts matching step counts, calibration present. These are reviewed parsers in the adjudicator, not code from a party (`hold.md` 9.1); which kinds an adjudicator runs is listed on its record, as check kinds are today. A candidate kind for robot episodes is a formal check against a task target written in the proof language Lean, from a reviewed library the adjudicator pins by hash (research D): the terms carry only the target's hash and numbers, since a party's own Lean file would be code and cannot run.
 - **The panel reads text only:** the metadata, the checked counts and a judged view of each sampled item's text. It earns its fee on text-heavy items; for video it adds little, and Crow does not call video "judged".
 - **What stays the seller's promise:** what a video shows, consent, redaction, provenance and licence rights. The buyer writes the promises it wants into the terms; the law backs them (D26). Crow may offer a template of such fields; the protocol does not define them.
 
@@ -99,6 +99,6 @@ Each item was added during review; each is now handled by an existing rule or th
 
 1. **How item results add up:** count failed items against an agreed limit (recommended), or every batch must pass.
 2. **Whether a seller's own labels can keep items out of the sample:** no, only checked facts may steer it (recommended).
-3. **Vision:** launch with code checks and the seller's promise, and never call video judged (recommended); or add a vision panel first.
+3. **Vision:** launch with code checks and the seller's promise, and never call video judged (recommended); or add a vision panel first. A middle path from research D: physical claims the recorded motion supports (a grasp held, no impossible jumps) can be checked formally against a pinned Lean target without a vision model; claims only the pixels show cannot.
 4. **The first formats:** LeRobot and MCAP, done thoroughly (recommended); or shallow checks on many.
 5. **The sample gap:** accept for now that settlement cannot check the sample (recommended); or change the contract first.

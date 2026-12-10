@@ -127,3 +127,30 @@ Labels: **[sourced]** a primary page says it; **[inferred]** the researcher's re
 2. **Chunk hash and root:** fixed 1 MiB chunks (a power of two the parties may change); SHA-256 binary Merkle tree with RFC 9162 domain separation (matches BEP 52, S3, Filecoin PDP, EVM). BLAKE3 with bao-tree as a terms option. No content-defined chunking.
 3. **Chunked encryption:** AES-256-GCM per chunk with HKDF per-chunk keys and index plus last flag in the nonce; commit to both roots. Fallback: stock Tink streaming, where a sample check reveals the whole key, as adjudicators hold the content key today.
 4. **Sampled verification:** indices from H(deliveryRoot ‖ randomness drawn after signing), such as drand; range-fetch k chunks, check the ciphertext proof, decrypt, check the plaintext proof, judge. Terms set k and the tolerated failure fraction.
+
+## D. Formal task specifications as checks: Lean-as-Policy (accessed 2026-12-10)
+
+Added at Rafa's pointer, 2026-12-10. Sources: the project page https://lean-as-policy.github.io/ (no page date shown; its benchmark tables cite leaderboards of 2026-11-03 and 2026-11-16), the preprint arXiv 2611.36564 (November 2026, from its identifier; not opened), and the code https://github.com/WeichenFan/LEAP (not opened). Labels: **sourced** (the project page says it), **inferred**.
+
+### D1. What it is
+- **LEAP** (Lean as Policy) writes the set of all valid actions for a robot task as a Lean 4 "action family" over a shared library of physical laws, then picks one action and checks it against the same rules before the robot moves [sourced].
+- The rules come in three kinds: **goal** rows taken from the instruction (the mug ends up lifted), **physics** rows from the library (a pinch grip holds the load when 2μN ≥ mg), and **embodiment** rows (joint ranges, rates, static moments). Uncertain quantities, such as an object's mass or position, enter as intervals, and a plan is certified only if it holds for every value in them [sourced].
+- The library (LeapLib) has 26 laws in the harness, 19 Lean files, 112 theorems and 0 declared axioms on Lean 4.19.0. Every law is a decidable check with a soundness theorem; laws carry no numbers, and a row that mixes units is rejected [sourced].
+- Checking uses exact interval arithmetic and, optionally, the Lean kernel. "The check covers only what the family states", and the authors note that a wrong law or a wrong belief still yields a wrong plan: the language makes what was written checked and consistent, not true [sourced].
+
+### D2. What it says about robot data
+- **Recorded episodes become checkable targets by rule.** A recorded episode is turned into a Lean target with no learned model: record fields become bindings, annotated sub-tasks still open become goals, and unrecorded values stay unknown [sourced].
+- **It catches corrupt recordings.** On six AgiBot tasks the targets accepted 66.7% to 100% of unseen episodes of their own task. Of the 58 rejections, 15 were corrupt recordings, such as a recorded wrist rising 20.4 cm between two frames while the camera image did not change [sourced]. So a rejection points at a record to inspect, and a check built this way needs an accept number, not zero tolerance [inferred].
+- **It judges other policies' trajectories before they run.** On three real tabletop tasks it judged 30 of 30 recorded teleoperation trajectories correctly against the task's Lean family; a frontier model given the same input judged 2 of 30 [sourced; self-reported, small sample].
+
+### D3. Where a proof checker would and would not fit Crow's rules
+- **A party's Lean file is code, so it cannot run.** Lean is a full programming language, and elaborating a file can run arbitrary computation. Running a family the seller or buyer wrote would break the rule that no code from the terms or the work is executed (`hold.md` 9.1, `adjudication.md` 5.2) [inferred].
+- **A fixed, reviewed library with data parameters would fit,** the way check kinds fit today. The adjudicator runs its own pinned checker and library, listed by hash like its model registry; the terms name a target from that library and supply only numbers (intervals, tolerances, accept numbers); the record names the library hash. This is a parameterized check kind, not party code [inferred].
+- **Checking a supplied proof is closer to the spec's existing proof systems.** `adjudication.md` 4.2 rule 9 already lets a policy accept named proof systems for the key duties. A proof term for a statement fixed by the pinned library could be kernel-checked within a time and memory budget. Kernel checking is bounded checking, not running the party's program, but it still needs budgets so every host decides alike (D108) [inferred].
+- **Where it does not help:** visual truth that the record does not hold (an unblurred face, whether the video matches the recorded joints), provenance, consent and licence. The check covers only what is recorded and what the target states [inferred].
+
+### D4. What it suggests for the design
+- **It belongs in a robot module, not the core.** The core already has the plug-in point: check kinds an adjudicator lists, pinned by version (`adjudication.md` 4.2 rule 1) [inferred].
+- **It strengthens per-item results:** each episode passes or fails its target, counted against an accept number [inferred].
+- **It adds a middle path on video judgment:** physical claims that the recorded motion supports (the grasp held, the arm stayed in range, no impossible jumps) can be checked formally without a vision model. Claims only the pixels show cannot [inferred].
+- **It is research-stage:** a November 2026 preprint with self-reported benchmarks, baselines taken from leaderboards and not rerun. Treat it as a candidate for the module, to try on real deliveries, not a dependency [inferred].
