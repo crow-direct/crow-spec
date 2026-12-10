@@ -2234,3 +2234,21 @@ Crow finishes ADR-0064 decision 3. Schema v0.22 adds `PanelNumbers`: one role's 
 **Litmus tests.** Neutrality: the listing's numbers are derived and unsigned; the policy hash both parties sign is unchanged. The hold: unchanged. Defended judgment: the signed record states the numbers a decision ran under.
 
 **Overrule by:** marking agg-10 retired before any deal binds it, and dropping `observed.panelNumbers` from the listing.
+
+## D130. The next contract version settles on Base Sepolia and adds Permit2 funding (ADR-0070, crow#1097)
+
+**Status:** needs Rafa, 2026-12-10.
+
+**Proposed 2026-12-10,** after a research pass that compared Ethereum Sepolia, Base Sepolia, ZKsync Atlas and Tempo. ADR-0070 is Proposed. Nothing is deployed and no contract, deploy script or chain list changes until Rafa decides.
+
+- **Why now.** A deal takes about 50 s on Ethereum Sepolia: three transactions, each waiting for a 12 s block (smoke deals ended paid in 41 to 112 s, measured). The next contract version needs a new deployment anyway, so it is the cheapest moment to change chain.
+- **The proposal.** Deploy the next version on Base Sepolia, on the path to Base mainnet: 200 ms blocks (measured 2026-12-10), the beacon's precompiles, Circle's USDC with ERC-3009, and the approve page's passkey wallet, so today's contracts run unchanged. Build in the Permit2 funding route `hold.md` section 11.1 already allows, so Tempo can follow as a second deployment. Keep Ethereum Sepolia running until its open deals finish.
+- **Alternatives.** Stay on Ethereum Sepolia: no switch, but no way to seconds. Tempo: about 0.5 s blocks, final at once, native passkeys, but no ERC-3009 stablecoin, so today's contracts cannot fund a hold there. ZKsync Atlas: no public main network, and Era lacks the beacon's precompiles.
+- **What Base does not give.** Hard finality waits for Ethereum, about 18 minutes (measured). One sequencer: an outage stops every step while the deal's clock does not follow real time, so a deal is protected only with windows long enough for a step forced through Ethereum, about 30 minutes (inferred). The sequencer becomes a named control point in `docs/neutrality.md` with fixtures before any deal.
+- **Before any deal there,** the chain adapter's 2 s receipt poll (`live.ts`) and its log read from the deployment block (`sync.ts`) change, since on a 200 ms chain they set the pace.
+
+**Rafa decides:** Base Sepolia or another chain; whether the path to Base mainnet replaces ADR-0034's order (Ethereum mainnet first for the capped real-money test); and Permit2 in the next version, which reverses ADR-0031's cut for that version.
+
+**Litmus tests.** Neutrality: the sequencer is a new actor that can delay but not move funds; forced inclusion and windows sized for it keep the test. The hold: custody stays in an escrow with no admin keys; finality is about a second by the sequencer's word, about 18 minutes on Ethereum. Defended judgment: the beacon check stays on chain; its margin is derived again for Base.
+
+**Overrule by:** closing ADR-0070 unaccepted; the next version then deploys on Ethereum Sepolia with ERC-3009 funding only.
