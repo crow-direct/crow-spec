@@ -2,6 +2,7 @@
 
 - **Status:** Accepted, 2026-12-05. Rafa approved the merge the same day, taking the recommended answer on all six open points: "Go ahead and merge when ready". Nothing is built yet. The new rules stay marked "(proposed)" in `protocol.md` and `adjudication.md` until a deployment applies `cure`.
 - **Since this record (reviewed 2026-12-10):** ADR-0066 amends decision 11: on a deployment that does not apply `cure`, a defect before `deliverBy` gets a signed cure notice and rejects after it. ADR-0066 also answers open point 5. The cure notice runs in crow-direct/crow; settlement's `cure` outcome is not built.
+- **Proposed amendment (2026-12-10, crow-direct/crow#982):** only the primary cures, in Delivered. Decision 2's "or Escalated" is withdrawn, because an escalation publishes the primary's seed and fixes the appeal adjudicator's round (section "Amendment: only the primary cures" below). The next-version contract on crow's `contracts-next` branch builds the amended rule. It waits for Rafa; `hold.md` 7.2 and 7.3 rule 7 and `adjudication.md` 8.4 follow once he accepts it.
 - **Date:** 2026-12-05
 - **Raised by:** Rafa, 2026-12-05: adjudication is benevolent, innocent until proven guilty. "A bad submission by a seller should be assumed they made a mistake in the submission so as to allow for resubmission up until the deadline agreed in contract." The standard term is the seller's right to cure (UCC §2-508).
 - **Builds on:** ADR-0001 (neutrality), ADR-0006 (defended judgment), ADR-0043 (no one-family decision), ADR-0048 (the grace period), ADR-0054 (seller retry), ADR-0059 (per-deal adjudicator keys), ADR-0061 (`adjudication.md`); D26, D28, D29, D31, D32, D119.
@@ -83,6 +84,19 @@ Labels: **measured** (read in the source on 2026-12-05), **inferred**.
 - **Reference implementation, later, after Rafa reads this record.** The next contract version: a `cure` outcome for the deciding role before `deliverBy`, Delivered or Escalated back to Held, a delivery in Held with the returned attempt, the buyer's accept in Held after a return, no fee for a return. The adjudicator: `cure` in `mapIntakeError` and the check path before `deliverBy`. The formal model and fixtures follow.
 - **The two held adjudicator fixes** (reject when the held key does not open the envelope; reject a ciphertext that fails its hash) match 8.4 on a deployment that does not apply `cure`, such as the phase-one contracts [inferred]. Rafa answered that they ship for phase one (open point 6).
 - **`adjudication.md` Appendix A** records the measured gap: the phase-one contract accepts only `accept`, `reject` and `escalate`, and the adjudicator never decides `cure`.
+
+## Amendment: only the primary cures (proposed, 2026-12-10)
+
+The red team of crow-direct/crow#982 tested decision 2 against the next-version contract and found two attacks on the Escalated case. Both are proven by tests in that contract's suite (`contracts/test/attack/CureEscalated.t.sol`).
+
+1. **A known panel judges the redelivery.** A primary that escalates reveals its seed: the contract checks the seed against the acceptance's commitment and emits it. A cure from Escalated sends the redelivery back to Delivered, the primary's turn, and the primary must judge it with that same seed. So the seller writes its redelivery knowing the panel. This breaks decision 4: "every cure faces the same panel, still unknown to the seller".
+2. **A fresh appeal panel for one attempt.** The appeal adjudicator's round is the first after the escalation's time. Each cycle of escalate, cure, redeliver and escalate moves that time, so the same attempt draws a new appeal panel each time. A seller that can trigger an escalation, for example with bait that a screen flags, can shop for an appeal panel. A redelivery sent straight back to Escalated would not help either: by then the appeal round is published, so the seller would know that panel too.
+
+**Amended rule.** Only the primary may return a delivery for cure, on its own turn in Delivered, before `deliverBy`. In Escalated a defect rejects. The fallback could never cure: its turn starts after `judgeBy`, which is later than `deliverBy`.
+
+**What it costs.** A seller whose envelope for the appeal adjudicator alone is wrong loses the cure if the primary escalates. The seller can check every envelope it seals before delivering (D32), and the primary's turn still cures every defect it finds.
+
+**Open option.** Per-attempt seeds (`hold.md` 7.3 rule 6, OPEN-13) could let an escalated deal return without reusing a published seed. That is a design for a later version, not this one.
 
 ## Open points, answered by Rafa
 
