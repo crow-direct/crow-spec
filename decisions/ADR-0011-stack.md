@@ -1,6 +1,7 @@
 # ADR-0011: Stack
 
 - **Status:** Accepted, 2026-10-30.
+- **Retired, 2026-12-10.** The stack is what the `package.json` files and `contracts/foundry.toml` of crow-direct/crow name. Five rows below no longer match the code: the operator serves HTTP with Node's own server and runs as Cloudflare Workers with Durable Object storage, D30 dropped the MCP wrapper, the judges are called over HTTP with no vendor SDK, and the formal model is TLA+. This text stays as history.
 - **Date:** 2026-10-30
 
 ## Decision

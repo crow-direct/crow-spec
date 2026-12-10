@@ -1,6 +1,7 @@
 # ADR-0055: The procurement agent is a command the organisation runs: a fenced model loop over the buyer tools and its own vault
 
 - **Status:** Accepted, 2026-11-30. Rafa approved roadmap recommendation R16 on 2026-11-26, said "Yes, start all five" on 2026-11-30, and accepted all thirteen open points as recommended the same day: "Accept all". Nothing is built; the build waits for row N233.
+- **Since this record (reviewed 2026-12-10):** built: the runner is `tools/procure/` in crow-direct/crow, and its attack tests are in `tools/procure/procure.test.ts`. The design note is kept privately.
 - **Date:** 2026-11-30
 - **Raised by:** T-642, roadmap row N262 (R16): "A procurement agent an organisation runs from its own model key and its own vault." Its done-when asks first for an architecture note and Rafa's decisions on its open points.
 - **Design:** [`docs/procurement-agent.md`](../procurement-agent.md), the architecture this record decides.

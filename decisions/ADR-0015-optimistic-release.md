@@ -1,6 +1,7 @@
 # ADR-0015: Optional optimistic release
 
 - **Status:** Accepted, 2026-10-30 (D11), with the amendments below. Built in Phase 4; the schema shape lands in v0.5.
+- **Since this record (reviewed 2026-12-10):** the design principle (the parties choose) is in force. The `optimistic` mode is not built: the schemas carry its shape since v0.5, and core, the phase-one contracts and the API refuse it.
 - **Amended after:** an independent research pass (Fable, max effort). It found that the first draft failed the neutrality test: "default works as in guaranteed_on_decision" would refund a buyer who already holds the work, with no bond reserved to compensate the seller.
 - **Date:** 2026-10-30
 - **Raised by:** Rafa, in chat on October 30, 2026: let parties choose optimistic release, under the principle of user choice. No task file yet. Related to ADR-0014 (D10).

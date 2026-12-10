@@ -1,6 +1,7 @@
 # ADR-0016: Phase 1 contract fixes
 
 - **Status:** Accepted, 2026-10-30 (D12). Applied in the follow-up PR that moves the schemas to v0.4.
+- **Since this record (reviewed 2026-12-10):** amended by ADR-0018 and ADR-0029 (section 4), ADR-0031 (for the phase-one contracts: no bond is reserved and no appeal state exists) and ADR-0033 (the terms name a payment address and a payout address). The club membership routes of section 5 are not built.
 - **Date:** 2026-10-30
 - **Raised by:** the Phase 0 readiness review (`docs/reviews/2026-10-30-phase0-readiness.md`), next steps 1 to 3 and the ownership part of step 4. It blocks T-004, T-006, T-007, T-009, T-010 and T-012.
 

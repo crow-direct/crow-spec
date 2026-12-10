@@ -1,6 +1,7 @@
 # ADR-0056: Discovery names the build the World runs
 
 - **Status:** Accepted, 2026-11-30 (T-644, roadmap row N235, recommendation R9; Rafa approved R9 on 2026-11-26).
+- **Retired, 2026-12-10.** Built and unchanged. In crow-direct/crow the rule lives in `apps/demo-cloud/src/worker.ts` and `world.ts`, a test in `apps/demo-cloud/src/limits.test.ts` holds it, and `docs/api.md` states it. This text stays as history.
 - **Date:** 2026-11-30
 - **Builds on:** T-370 (`demo.build.commit`), T-413 and T-422 (`demo.build.deployedAt`), T-629 (the deploy waits for the World).
 - **Amends:** T-422's decision 8, "`demo.build.deployedAt` is per node".

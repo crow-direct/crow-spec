@@ -1,6 +1,7 @@
 # ADR-0051: Crow's adjudicators hold a rubric deal's reject before signing it
 
 - **Status:** Accepted, 2026-11-25 (Rafa: "Yes, build it"), with the research note's recommended answers to its open points: build it now; take the hold from the terms; include the appeal adjudicator's hold; do not hand the buyer the signed reject early. Built by T-619. Rafa can overrule any line.
+- **Retired, 2026-12-10.** The rule runs and lives in code in crow-direct/crow: `packages/judgment/src/hold.ts` and `apps/adjudicator/src/hold.ts` hold it, `apps/adjudicator/src/hold.test.ts` and `hold.redteam.test.ts` pin it, and `site/ref/after-funding.txt` states it for agents. The hold ends when the next contract version ships the grace period (ADR-0048). This text stays as history.
 - **Date:** 2026-11-25
 - **Raised by:** Rafa, 2026-11-25: "So there's no grace period in the contracts as they are built today that can accommodate that?"; then "Yes, check it" and "Yes, build it".
 - **Research:** a research note in the maintainers' private repository (`docs/private-materials.md`): what today's contracts check about a decision's timing, with line references, the rule, the escalation path, neutrality and the costs.

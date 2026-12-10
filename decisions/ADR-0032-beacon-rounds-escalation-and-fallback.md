@@ -1,6 +1,7 @@
 # ADR-0032: The beacon rounds for escalation and fallback
 
 - **Status:** Proposed, 2026-11-11. Rafa answered its one open point on 2026-11-12: the margin of 29 s on Ethereum mainnet and on Sepolia stands (section 4; D63). He may overrule any line.
+- **Since this record (reviewed 2026-12-10):** built (D66): the rules contract, core, the EVM adapter and the adjudicator service carry the margin. D85: the run-of-slots residual (section 6) stays a known limit in phase one, and the next contract version fixes the round by state (alternative I of section 7).
 - **Date:** 2026-11-11
 - **Raised by:** T-348, for package R8 of the contract refinement plan (kept privately, `docs/private-materials.md`). It answers finding X-1 of the drand verifier's review (`docs/reviews/2026-11-11-drand-verifier-review.md`, §10), item 1 of the private hardening task T-225 (the fallback's round), and finding F-2 of the state model (`docs/audit/state-model.md`, section 10).
 - **Builds on:** ADR-0006 (defended judgment), ADR-0018 (the panel seed beacon), ADR-0031 (the phase-one scope); D26, D31, D32, D57.

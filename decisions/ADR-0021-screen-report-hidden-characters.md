@@ -1,6 +1,7 @@
 # ADR-0021: Screen report and hidden-character check
 
 - **Status:** Accepted, 2026-10-30 (D17); amended 2026-10-31 (D25: the appeal decides a flagged case; D27: a flagged appeal accepts only unanimously, else rejects)
+- **Since this record (reviewed 2026-12-10):** amended by ADR-0035 and ADR-0044 (the screen's later versions), ADR-0043 (after a judge fault no decision rests on one model family) and D99 (the hidden-character count reads decoded JSON strings). The version this record names, `agg-3`, is a kept version; a deal is judged under the version it bound (ADR-0036).
 - **Date:** 2026-10-30
 - **Raised by:** the T-008 red team (PR #21, finding 9) and an independent research pass (Fable, max effort). It amends ADR-0006 and changes T-007, T-008 and T-010. The panel-threshold question from the same research is not decided here.
 

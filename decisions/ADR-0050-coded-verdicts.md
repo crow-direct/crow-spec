@@ -2,6 +2,8 @@
 
 - **Default:** pair 3 with `agg-7` (ADR-0052) passed the calibration on 2026-11-30; the flip commit waits for deploy 2 (T-634).
 - **Status:** Accepted in direction, 2026-11-25 (Rafa: "ok fix it", on judges answering in a structured format with a fixed size and privacy control). Order (Rafa: "Cut rule, then T-616"): ADR-0049's `agg-5` is built first; this ADR is built after it merges, as aggregation version `agg-6` and template pair 3. The default moves to `agg-6` only after the live calibration in section 7, through Rafa's deploys.
+- **Superseded in part.** ADR-0058 supersedes two lines of section 3: new records seal check details and prose to the parties, and a record published before that loses its prose at the deal's final state. The rest of section 3 stands.
+- **Since this record (reviewed 2026-12-10):** template pair 3 with `agg-7` (ADR-0052) is the default for new deals since 2026-11-30 (crow-direct/crow pull request 864). `agg-6` stays kept and was never the default.
 - **Built:** T-616, 2026-11-25, on branch `t-616-coded-verdicts`: schema v0.15, template pair 3 and `agg-6`, carried beside the prose versions; the default is unchanged. The build notes at the end record where the build settles a detail this ADR left open.
 - **Date:** 2026-11-25
 - **Raised by:** Rafa, 2026-11-25: judges should "submit code as judgement, not raw text, so the code (like JSON or YAML format) has a fixed character count (e.g. 1000) and privacy controlled". The same day a live deal was refunded although every check and every valid verdict passed the work, and its public judgment record retold the refunded work's design.

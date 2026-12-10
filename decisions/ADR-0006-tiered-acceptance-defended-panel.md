@@ -1,6 +1,7 @@
 # ADR-0006: Tiered acceptance and a defended multi-model panel
 
 - **Status:** Accepted, 2026-10-30. Amended after the Phase 0 adversarial review (`docs/reviews/2026-10-30-phase0-interrogate.md`).
+- **Since this record (reviewed 2026-12-10):** amended by ADR-0064 and ADR-0068 (the parties set how many model families a panel seats and a decision rests on; two is the default), ADR-0031 (phase one has no party appeal; SimChain keeps it), ADR-0035 and ADR-0044 (the screen), ADR-0036 (a deal is judged under the policy it bound), ADR-0043 (no decision on one family after a fault), ADR-0018 (the fallback's and the appeal's seed comes from a beacon), and ADR-0049 and ADR-0050 (what a judge's output may be). The three tiers stand.
 - **Date:** 2026-10-30
 
 ## Decision

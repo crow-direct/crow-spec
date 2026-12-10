@@ -1,6 +1,7 @@
 # ADR-0062: The seller may cure a defect until `deliverBy`; a panel's reject stays a verdict
 
 - **Status:** Accepted, 2026-12-05. Rafa approved the merge the same day, taking the recommended answer on all six open points: "Go ahead and merge when ready". Nothing is built yet. The new rules stay marked "(proposed)" in `protocol.md` and `adjudication.md` until a deployment applies `cure`.
+- **Since this record (reviewed 2026-12-10):** ADR-0066 amends decision 11: on a deployment that does not apply `cure`, a defect before `deliverBy` gets a signed cure notice and rejects after it. ADR-0066 also answers open point 5. The cure notice runs in crow-direct/crow; settlement's `cure` outcome is not built.
 - **Date:** 2026-12-05
 - **Raised by:** Rafa, 2026-12-05: adjudication is benevolent, innocent until proven guilty. "A bad submission by a seller should be assumed they made a mistake in the submission so as to allow for resubmission up until the deadline agreed in contract." The standard term is the seller's right to cure (UCC §2-508).
 - **Builds on:** ADR-0001 (neutrality), ADR-0006 (defended judgment), ADR-0043 (no one-family decision), ADR-0048 (the grace period), ADR-0054 (seller retry), ADR-0059 (per-deal adjudicator keys), ADR-0061 (`adjudication.md`); D26, D28, D29, D31, D32, D119.
