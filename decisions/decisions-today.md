@@ -2235,12 +2235,10 @@ Crow finishes ADR-0064 decision 3. Schema v0.22 adds `PanelNumbers`: one role's 
 
 **Overrule by:** marking agg-10 retired before any deal binds it, and dropping `observed.panelNumbers` from the listing.
 
-## D130. Draft: large deliveries and robot data through a manifest, a staging store and a judgment-scope clause (ADR-0070, crow#1089)
+## D130. Draft: large deliveries and robot data as a signed manifest, checked in full and judged by a sample (ADR-0070, crow#1089)
 
-**Status:** draft for Rafa, 2026-12-10; not adopted, no code. Reviewed by an engineering review, a red team and a council of Gemini 4 Neon and DeepSeek V4 Pro. It replaces the judged-view draft, whose code stays parked in crow draft PR 1103.
+**Status:** draft for Rafa, 2026-12-10; not adopted, no code. Reviewed by an engineering review, a red team and a council of Gemini 4 Neon and DeepSeek V4 Pro, then simplified on Rafa's direction ("overfitting"): where the protocol already has a rule, or the parties can choose, the design adds nothing. It replaces the judged-view draft, whose code stays parked in crow draft PR 1103.
 
-**Why.** Rafa asked that the architecture accommodate robot data standards and very large files. A pilot seller's 2,180,681-byte report could not be delivered [measured]; robot datasets run to tens of TB [sourced]. One judge call reads at most 100,000 characters and a sampled rubric run ends in a refund [measured], so trimming does not scale.
+**Proposed.** A large delivery is a signed manifest of at most 1 MiB, marked by a critical extension, that commits every file by a root over its encrypted chunks. The data lives wherever the terms say; the existing defect, pass-the-turn and default-outcome rules handle a store that fails. Every deciding adjudicator checks every piece itself, as today. Checks test the manifest, formats (LeRobot and MCAP first) and robot data values on a sample of items, and the panel reads that sample's text; one sample per attempt, never redrawn by a cure. Results count failed items against an accept number. What a video shows stays the seller's promise, backed by the law. No signed message, contract or fault rule changes. Interim: re-buys are checks only, under 1 MiB.
 
-**Proposed.** A large delivery is a signed manifest of at most 1 MiB that commits every file by chunk roots and keys; the data sits in a staging store the parties name. The primary adjudicator verifies every chunk once and signs a receipt; checks test formats (LeRobot and MCAP first), structure and robot data values (kinematics, timing, frame sync, calibration); the panel reads a seeded sample of items' text; visual truth stays the seller's signed attestation. An optional judgment-scope clause sets key items, the sample, per-item results and the judged bound priced at signing. No signed struct or contract changes. Interim: re-buys are checks only, no rubric, under 1 MiB.
-
-**Open for Rafa:** nine decisions in ADR-0070, each with the council's recommendation.
+**Open for Rafa:** five decisions in ADR-0070.
