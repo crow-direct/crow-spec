@@ -2358,3 +2358,22 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Untouched: no rule about who may move funds, when, or on whose signature changes.
 
 **Overrule by:** restoring the two sentences in `hold.md` section 1.
+
+## D138. A signed verdict without a hold is a service beside the protocol (ADR-0074, T-730, crow#1223)
+
+**Status:** adopted, 2026-12-11.
+
+**Decided 2026-12-11 (Rafa):** build it now, for the fundraising demo, on the test network. Selling it to a customer waits for the judge test due 2026-12-18.
+
+**Adopted under the autonomy rule, for Rafa to overrule:**
+- **Both sides sign the terms.** One side alone cannot ask.
+- **Its own signing domain,** "Signed Verdict", with no chain and no contract address, so no contract can accept a verdict's signature as a decision.
+- **The same work returns the first verdict.** New work is a new attempt, counted against the terms and shown on the verdict. Two sides that both want an accept can still sign new terms, and the docs say so.
+- **A seed per attempt,** fixed before the seller signs its work and mixed with that signed work, so neither the seller nor the judge knows the panel in advance.
+- **A third outcome,** `inconclusive`, when the judges do not settle it. There is no appeal or fallback.
+- **Nothing readable is stored.** Work is encrypted to a key made for those terms only.
+- **Its own small daily limit** on live judge calls, and no mandate check, because nothing is spent.
+
+**Litmus tests.** Neutrality and the hold do not apply: nothing settles and nothing is held. The defended panel runs as in a deal.
+
+**Overrule by:** amending ADR-0074 section 1 (one signature), 4 (the draw) or 7 (the limits).
