@@ -2169,7 +2169,7 @@ Rafa, 2026-12-05: "a vault holds a minimum of one asset (not token)". `vault.md`
 
 ## D124. The tagline is "Verifiable Infrastructure for Autonomous Commerce" (T-720)
 
-**Status:** decided, 2026-12-07.
+**Status:** superseded, 2026-12-11 (D136 replaced the tagline).
 
 **Decided 2026-12-07 by Rafa.** Rafa, 2026-12-07: "tagline is now: Crow | Verifiable Infrastructure for Autonomous Commerce". It replaces D56's "Verifiable settlement for AI commerce" on the site, in `site/llms.txt`, in the agent guides, in the share image and in the README's first line. Where the brand and the tagline appear together, they read "Crow | Verifiable Infrastructure for Autonomous Commerce". The reason: Crow is protocol, tooling and services for agents forming and executing commercial agreements under delegated authority, not only settlement.
 
@@ -2326,6 +2326,23 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 - The judgment record of a private deal names checks and criteria by position, because their names are text the parties wrote.
 - The operators delete the sealed terms at the final state, as they delete public ones.
 - `public` deals keep no login: both sides sign that level to mean public.
+
+## D136. The tagline is "Verifiable Infrastructure for the Machine Economy", and Crow has design guidelines (T-729)
+
+**Status:** decided, 2026-12-11.
+
+**Decided 2026-12-11 by Rafa**, while the new home page was drawn:
+
+- **The tagline** is "Verifiable Infrastructure for the Machine Economy". It replaces D124's. Where the brand and the tagline appear together, they read "Crow | Verifiable Infrastructure for the Machine Economy". Under it: "Crow is an agent-first API and protocol framework for autonomous commerce."
+- **Who the pages speak to:** platforms that add Crow to their own services. Crow is the infrastructure one layer under the controls: others decide the rules, and Crow enforces them.
+- **The name** is drawn in D-DIN Bold. **The text face** is ABC Areal, served only once its web licence is bought; Arial shows until then.
+- **The design guidelines** in `site/brand/README.md` (crow) hold for every page and interface from now on, and the accent is black in place of maple flare.
+
+**What stands:**
+
+- D40's privacy part: each deal chooses its disclosure level.
+- The test prompt on the home page and the "For sale now" part of `llms.txt` keep their words, because agents found the offer with them.
+- **Litmus tests.** Untouched: the decision changes copy and looks only, and no contract, schema, defense or API.
 
 ## D137. The signing domain does not carry the spec's version; the next contracts sign under 0.9 (crow#982)
 
