@@ -1,7 +1,7 @@
 # ADR-0024: Private deals and the end-to-end encrypted API
 
 - **Status:** Accepted by Rafa, 2026-11-01 (D34), as amended after the research pass.
-- **Since this record (reviewed 2026-12-10):** built in schema v0.8, and deferred on the live service through the pilots (D70). Amended by ADR-0030 (an adjudicator's key travels in its signed registration), ADR-0033 (a per-deal key need not hold funds) and ADR-0057 (the operator mailbox becomes the request inbox).
+- **Since this record (reviewed 2026-12-10):** built in schema v0.8, and deferred on the live service through the pilots (D70); taken up again on 2026-12-11 (D135, the amendment at the end). Amended by ADR-0030 (an adjudicator's key travels in its signed registration), ADR-0033 (a per-deal key need not hold funds) and ADR-0057 (the operator mailbox becomes the request inbox).
 - **Date:** 2026-11-01 (amended the same day after the research pass)
 - **Raised by:** Rafa, 2026-11-01: make "private escrow" true end to end; the operator should not be able to read the deal either (T-207). Rafa, 2026-11-01: identity, discovery and negotiation stay outside the protocol; per-deal keys by default (D35, rails not a record-keeper). Builds on ADR-0020 (D16), ADR-0012, ADR-0017 (D13), ADR-0023's version rule, D26 and D32.
 - **Changes:** schema v0.8; `packages/core`, `packages/sdk`, `apps/operator`, `examples/`, `docs/api.md`, `docs/neutrality.md`; handoff to T-202/T-205 (settlement view, events) and T-207 (acceptance criteria).
@@ -118,3 +118,80 @@ The view is taken for hiding club, policy, level and buyer key, not cost; the co
 ## Research pass (2026-11-01)
 
 A read-only pass over the repo and the web answered the first draft's seven open questions and folded in Rafa's per-deal-key direction and D35. Key sources: EIP-7623 and ERC-6538; ScopeLift's ERC-6538 deployments; L2BEAT pages for Zama confidential tokens, Privacy Pools and Railgun; Matter Labs' Q2 2026 report; Nethermind on ZKsync batch costs; Signal's sealed sender; Semaphore v4 and its audit; IETF BBS draft-12; Venice docs; Cloudflare Durable Objects pricing; ethereum.org gas trends. Gas figures are unmeasured until T-202.
+
+## Amendment, 2026-12-11: how an adjudicator reads a private deal (crow#1205, D135)
+
+Rafa asked on 2026-12-11 that only the buyer and the seller can read an open contract. That reverses D70, which kept private deals deferred through the pilots. He confirmed one exception: the adjudicators the two sides name, and the model providers those use, still read the contract and the work, or they could not judge.
+
+Labels: **measured** (run in crow-direct/crow on 2026-12-11), **inferred**.
+
+### 1. The seller seals the terms at offer to every adjudicator the terms name (replaces §5's time-locked envelopes)
+
+Each body key gets one envelope each for the buyer, the seller, the primary, the fallback and the appeal adjudicator. No envelope is time-locked.
+
+| | A. Seal to all three at offer (chosen) | B. §5: the primary at offer, the others time-locked to the beacon round at `judgeBy` or `appealBy` |
+| --- | --- | --- |
+| **The primary refuses or goes offline** | The fallback opens the envelope it has had since the offer | The fallback opens its envelope once the round is public |
+| **The first decision escalates** | The appeal adjudicator opens its own | No round is fixed by the terms for an escalation, so the escalating adjudicator would have to seal the bodies' keys again, in a signed decision: a schema and domain change |
+| **Who can read a deal it never judges** | The fallback and the appeal adjudicator, if they get the ciphertext | Nobody, before the round |
+| **What has to be built** | Nothing new | drand time-lock encryption in every seller's client, and a check that the sealed envelope is well formed, which nobody can do before the round |
+| **What breaks it** | An adjudicator that colludes with whoever holds the ciphertext | A seller's client that gets the time-lock wrong: the fallback finds out only at its turn, and the deal falls to its default outcome |
+
+A is chosen. The delivery already works this way: the seller seals the work to all three at delivery, and an operator hands the fallback and the appeal adjudicator their envelopes only when their turn comes (ADR-0020 §2). The terms now get the same protection: an operator serves the sealed terms to the primary, and to the other two only once the deal reaches them [measured: `read-auth.test.ts`]. The task asked to weigh the primary and the fallback only; the appeal adjudicator is included because it decides an escalation, and on the phase-one contracts nobody else can.
+
+**The primary declines an offer that leaves one of the three out.** The envelopes' recipients are visible, so it can see that each has one of the right shape. It cannot see whether another adjudicator's envelope opens. Nor are the envelopes signed: an operator could change them as it relays the offer. So the seller's client reads the sealed offer back from each operator and stops when it differs from what it sent. When one does not, that adjudicator signs nothing, its turn passes, and the default outcome returns the money to the buyer. The seller made the envelopes, so the party that gets them wrong is the one that loses (D32).
+
+### 2. Each adjudicator opens the terms at its turn, and checks what it opened
+
+- The primary opens them before it signs `AdjudicatorAcceptance`; the fallback at its takeover; the appeal adjudicator at its escalation. Asked ahead of its turn, an adjudicator answers from the visible terms and opens nothing.
+- It opens both bodies with its registration key, checks each against the hash the commitment binds, and applies the commitment schema to the opened bodies. An operator does that last check for a public offer and cannot do it here. Then the checks, the screen, the prompts and the panel are the ones a public deal gets.
+- It keeps no opened copy. A panel result waiting for its record is stored sealed to the adjudicator's own key.
+- The registration key opens the terms, not a DealKey (ADR-0059), because an adjudicator makes its DealKey only after it has accepted. Section 4 bounds that.
+
+### 3. No text from the terms leaves the adjudicator
+
+- **A refusal is content-free.** A public deal's refusal names the check or the file. Refusals reach public notices and logs, so for a sealed deal they name only the kind of problem.
+- **The judgment record names checks and criteria by position:** `check-1`, `criterion-1`. Their IDs are text the parties wrote, and an operator stores the record. The pipeline runs on the positional names, so the prompts, the verdicts and the reasons carry them too. A party maps them by the order in its own terms. `rubricHash` and `inputHash` are over the renamed rubric. No schema changes.
+- The judges' written reasons were already sealed to the parties (ADR-0058 §2), and at `private` a stranger gets 401 for the record.
+
+### 4. The sealed terms go at the final state (extends ADR-0058 §3 H)
+
+ADR-0058 let ciphertext stay when only the parties' keys open it. Sealed terms also carry envelopes that the adjudicators' registration keys open, and those keys do not rotate. So a sealed deal now gets what a public deal gets: its `commitment.offered` event carries only the two body hashes from the start, and the book drops `privateTerms` at the final state. The deletion record lists it as `terms_body`, with the SHA-256 of the RFC 8785 JSON of `{privateTerms}`. A reference file that sealed terms name is now deleted too: the adjudicators tell the operator which store IDs the terms name, so that the deletion keeps files open deals need. The deletion record does not list such a file, because it is public and the hash is all a stranger needs to read the file if the parties use it again.
+
+### 5. What it does not protect
+
+- **Crow runs its three adjudicators and both operators in one service.** Sealing keeps the terms from strangers, from logs and from what the operators store. It does not keep them from whoever controls that service while the deal is open, because the service holds the registration keys. An adjudicator run by someone else would give that protection.
+- **Deleted rows stay recoverable for 30 days** through Cloudflare's point-in-time recovery (ADR-0059).
+- **Public at every level:** amounts, token, deadlines, outcome, all four party addresses, the adjudicators, the body hashes, and the work's size and SHA-256.
+- **A reference file is stored in the clear.** Its hash is inside the sealed terms, and whoever learns the hash can read it until the deal is final.
+- **The published policy still reads `disclosureMin: "public"`.** Crow's adjudicators accept `private` all the same. The field is inside `policyHash`, which standing offers sign and signer rules pin, so correcting it would break both. It moves with the next policy change.
+
+### 6. Offers nobody takes, and offers a seller replaces
+
+An offer nobody takes expires at `offerExpiresAt`. The operators close it 60 s later on their own and delete its terms, at either level [measured: `apps/demo-cloud/src/untaken-offers.anvil.test.ts`]. An offer the seller has replaced goes the same way, at its own expiry, and stays there until then. Deleting it sooner would be unsafe: the seller's signature on it stays valid, so a buyer that holds the signatures can still fund it straight on the contract, and the adjudicators would then hold a funded deal whose terms were gone. Removing it sooner would take a signed withdrawal that the contract itself honours, a contract change. At `private` a replaced offer shows a stranger nothing, so this is not worth one now.
+
+### 7. The clients choose `private`
+
+The client helpers offer at `private` unless the caller picks another level. A buyer names the level it wants in its quote request; a seller that does not know the field, or offers public terms only, refuses the request before it publishes anything, and the buyer's tool asks again for public terms unless its owner insists on private ones. So a tool from before this change still buys and sells, at `public`. Standing offers stay `public`: anyone may take one (ADR-0040 §7). A buyer that is a contract, such as a vault, cannot sign a ReadToken, so it reads a private contract from the sealed offer in its seller's quote.
+
+### 8. No contract change
+
+A sealed commitment has the same ID, the same signature and the same on-chain view as its plaintext form, since the struct binds only the bodies' hashes. The deployed phase-one contracts settled a private deal on a local chain, with the primary and with the fallback deciding [measured: `apps/demo-cloud/src/private.anvil.test.ts`].
+
+### Red team (2026-12-11)
+
+The red-teamer agent wrote 17 attack tests against the first build. It found no way to move funds outside the terms and no wrong accept [measured].
+
+- **Fixed, High:** one sealed offer whose JSON could not be encoded made an adjudicator throw while it listed reference files, which stopped the deletion of other deals' content (`attack.sealed-terms-poison`).
+- **Fixed, Medium:** a stalled store read put a sealed reference file's hash in a public notice, and the deletion record listed it; the seller adapter told a stranger the sealed check names; a seller that offers public terms only answered a private request with a public offer holding the buyer's scope.
+- **Fixed, Low:** a relaying operator could break the fallback's envelope unseen (§1); Crow's test buyer told a stranger how many checks the sealed terms hold.
+
+### Fixtures
+
+`neutrality.private-deal-primary-offline` (SimChain and local chain), the escalation case and the every-route scan in `examples/private-judged.test.ts`, and the refusals in `apps/adjudicator/src/sealed-terms.test.ts`.
+
+### Litmus tests
+
+- **Neutrality: passes.** No adjudicator depends on another, or on the seller after the offer, to read the terms. An adjudicator that cannot open them passes its turn on the existing deadlines.
+- **The hold: not affected.**
+- **Defended judgment: passes.** The judges get the same input as in a public deal, except that check and criterion names are positional.

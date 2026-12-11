@@ -1,7 +1,7 @@
 # ADR-0020: Privacy model
 
 - **Status:** Accepted, 2026-10-30 (D16)
-- **Since this record (reviewed 2026-12-10):** ADR-0024 builds sections 1, 3 and 7. On the live service private deals stay deferred through the pilots (D70), so every live deal is public. ADR-0058 and ADR-0059 add what Crow's servers keep and how adjudicators hold keys.
+- **Since this record (reviewed 2026-12-10):** ADR-0024 builds sections 1, 3 and 7. On the live service private deals stayed deferred through the pilots (D70) until D135, 2026-12-11, took them up again. ADR-0058 and ADR-0059 add what Crow's servers keep and how adjudicators hold keys.
 - **Date:** 2026-10-30
 - **Raised by:** Rafa: "it should mostly be E2E encrypted with the exception of escalated involvement of adjudicator and bond capital provider of sorts, with option to publish information." Then: "maybe for that we should use current banking patterns and compliance reporting", and "each time new escrow is initiated you can create dummy public IDs that are revealable to sellers / buyer and adjudicator if required, but publicly it's a bunch of encrypted information unless agent decides to publish it." An independent research pass (Fable, max effort) recommended options B and D below, with E as the compliance lens. It amends ADR-0012, ADR-0014, ADR-0017 and ADR-0019, and changes T-006, T-007, T-009 and T-010.
 

@@ -1328,7 +1328,9 @@ On a chain, the operators that relay a deal check a mandate's roles, cap per dea
 
 ## D70. Private deals stay deferred through the pilots (T-207; T-416)
 
-**Status:** decided, 2026-11-14.
+**Status:** superseded, 2026-12-11.
+
+D135 replaces it.
 
 **Decided 2026-11-14 by Rafa:** "private deals stay deferred - yes". T-416 asked the question after it measured what one deal reveals (`docs/privacy-baseline.md`).
 
@@ -2312,3 +2314,16 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality: a single signature moves the price only to the buyer, the party with the competing claim; fees move only as both parties signed; no step any party holds is taken away. The hold: funds leave once, by a rule of `hold.md`, to accounts the terms name. Defended judgment: unchanged; nothing is delivered, so nothing is judged.
 
 **Overrule by:** removing `hold.md` 7.7, the Cancel message, the `Cancelled` event, 7.5 rule 7 and the matching lines of 2, 7.2, 7.4, 7.5 rule 3, 11.1, 12 and 14.
+
+## D135. Private deals are judged, and only the parties and their adjudicators read the contract (ADR-0024 amendment, crow#1205)
+
+**Status:** decided, 2026-12-11.
+
+**Decided 2026-12-11 (Rafa):** an open contract should be readable only by the seller and the buyer. This reverses D70. He confirmed one exception: the adjudicators the two sides name, and the model providers those use, still read the contract and the work.
+
+**Adopted under the autonomy rule, for Rafa to overrule:**
+- The seller seals the terms at offer to all three adjudicators, instead of time-locking the fallback's and the appeal adjudicator's envelopes. The simpler choice lets an adjudicator hold an envelope for a deal it may never judge. An operator hands it over only at that adjudicator's turn, as it already does for the work.
+- The judgment record of a private deal names checks and criteria by position, because their names are text the parties wrote.
+- The operators delete the sealed terms at the final state, as they delete public ones.
+- `public` deals keep no login: both sides sign that level to mean public.
+
