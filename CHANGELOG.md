@@ -2,6 +2,14 @@
 
 The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.2` followed by a four-digit counter, and those of `vault.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## v0.20020, adjudication v0.10010 and appeals-and-bonds v0.10003, 2026-12-11
+
+Only the primary returns a delivery for cure, on its own turn in Delivered, before `deliverBy` (D138, the amendment to ADR-0062). It withdraws the cure from Escalated. No signed message's fields change, and the rules stay proposed until a deployment applies `cure`.
+
+- `hold.md`: section 2, seed rule 12, the step table in 7.2, 7.3 rules 3 and 7, 8.4 and 9.1. Settlement refuses a `cure` from any other role or state, and a defect in Escalated rejects.
+- `adjudication.md`: 8.4 rule 4 says what the appeal adjudicator does with a defect, and criterion C18 names the primary. The cure notice (8.7) does not change: settlement never sees it.
+- `appeals-and-bonds.md`: the "Extends" line names the new versions. `README.md`, `lineage.md` and `standards.md` name v0.20020.
+
 ## v0.20019, adjudication v0.10009 and appeals-and-bonds v0.10002, 2026-12-11
 
 The signing domain no longer carries this document's version (D137). It replaces the rule of one version number for both. No signed message's fields change, and the live deployment's domain version, 0.8, is now what the text allows.

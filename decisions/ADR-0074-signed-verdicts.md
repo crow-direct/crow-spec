@@ -1,6 +1,6 @@
 # ADR-0074: A signed verdict without a hold
 
-- **Status:** Proposed, 2026-12-11 (D138), under the autonomy rule; Rafa may overrule any line. Rafa decided the same day to build it for the demo on the test network: "start building it now, will be part of the demo for the fundraising pitch".
+- **Status:** Proposed, 2026-12-11 (D139), under the autonomy rule; Rafa may overrule any line. Rafa decided the same day to build it for the demo on the test network: "start building it now, will be part of the demo for the fundraising pitch".
 - **Date:** 2026-12-11
 - **Task:** T-730, crow-direct/crow#1223.
 - **Builds on:** ADR-0006 (defended panel), ADR-0024 (private terms), ADR-0050 (coded verdicts), ADR-0058 (the rails keep no plaintext), ADR-0059 (a key per deal), ADR-0064 (parameters, not floors); D26, D28, D31, D32, D35.

@@ -1,7 +1,7 @@
 # The Holdback Protocol: adjudication
 
-- **Version:** v0.10009
-- **Refines:** `hold.md` v0.20019, sections 8.4 to 8.6 and 9.
+- **Version:** v0.10010
+- **Refines:** `hold.md` v0.20020, sections 8.4 to 8.6 and 9.
 - **Status:** Draft. It leaves draft with `hold.md`.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `adjudication-` followed by its version, such as `adjudication-v0.10001`. Implementations pin a tag; they keep no copy.
 
@@ -154,7 +154,7 @@ A policy whose values contradict each other is malformed: fractions that sum to 
    1. it no longer holds the secret of a receiving key it signed for this deal, such as after a lost key or a store outage, and the envelope does not open with the secret of another; or it signed no receiving key (P 8.7); or
    2. its store does not answer for the ciphertext, such as during an outage or past a timeout (proposed: a store that answers that it holds no such ciphertext is a defect, rule 4 item 7); or
    3. it is the appeal adjudicator and cannot open the work with the key released to it, or its store does not return the committed ciphertext (proposed). The first decider already opened or refused the delivery, and an escalating adjudicator may have wrapped that key, so the failure is not the seller's for certain.
-4. **A defect is cured before `deliverBy` and rejects after it (proposed).** A defect is one of these, found by an adjudicator that holds the secret of every receiving key it signed for this deal and whose store has answered for the ciphertext:
+4. **A defect is cured on the primary's turn before `deliverBy`, and rejects otherwise (proposed).** A defect is one of these, found by an adjudicator that holds the secret of every receiving key it signed for this deal and whose store has answered for the ciphertext:
    1. the seller's envelope opens with none of those secrets, such as one sealed to a key the adjudicator never signed (P 8.7);
    2. the fetched ciphertext does not match its committed hash;
    3. the content key does not decrypt the ciphertext;
@@ -167,9 +167,10 @@ A policy whose values contradict each other is malformed: fractions that sum to 
 
    | When | Decision |
    | --- | --- |
-   | Before `deliverBy`, below the cure cap (4.1 rule 4), on a deployment that applies `cure` (P 14) | `cure` (P 7.3 rule 7): the seller MAY deliver again, with the same attempt, until `deliverBy` |
+   | The primary's turn, before `deliverBy`, below the cure cap (4.1 rule 4), on a deployment that applies `cure` (P 14) | `cure` (P 7.3 rule 7): the seller MAY deliver again, with the same attempt, until `deliverBy` |
    | Before `deliverBy`, below the cap, on a deployment that does not apply `cure`, when its turn ends at least its cure margin after `deliverBy` (8.7) | A cure notice (8.7), and no decision: it decides the delivery again after `deliverBy` |
-   | After `deliverBy`, at the cap, or when its turn leaves less than its cure margin after `deliverBy` | `reject` (P 8.4) |
+   | The appeal adjudicator's turn, on a deployment that applies `cure` | `reject` (P 8.4), at any time: only the primary cures (P 7.3 rule 7) |
+   | After `deliverBy`, at the cap, or, on a deployment that does not apply `cure`, when its turn leaves less than its cure margin after `deliverBy` | `reject` (P 8.4) |
 
    - **Why a defect rejects after `deliverBy`.** Otherwise a seller could corrupt its envelopes to skip one adjudicator, or all of them, and reach the turn or the default outcome it prefers.
    - **What a `cure` discloses.** Its record names the defect's class from the list above and, for a failed check, the check's ID (10.4). It MUST NOT disclose the plaintext or the content key.
@@ -277,7 +278,7 @@ An adjudicator conforms to this version when it meets every requirement below. I
 | C15 | Applies the defaults for an undecided panel; the appeal adjudicator never escalates | 9.4 |
 | C16 | Writes every required record field, the parameters the panel ran under among them, hashes it in the binding's canonical encoding, keeps content out of the public part | 10.1 to 10.4 |
 | C17 | Signs no decision that expires after its turn, and has no other act in a deal | 3.6, 11.1 |
-| C18 | Decides `cure`, not `reject`, for a defect before `deliverBy` and within the cap; rejects a defect after; a `cure` expires by `deliverBy`, reveals no seed and names only the defect's class (proposed) | 6.1, 8.4, 11.1 |
+| C18 | As the primary, decides `cure`, not `reject`, for a defect before `deliverBy` and within the cap; rejects a defect after, and in any other role; a `cure` expires by `deliverBy`, reveals no seed and names only the defect's class (proposed) | 6.1, 8.4, 11.1 |
 | C19 | On a deployment that does not apply `cure`, signs a cure notice and no decision for a defect before `deliverBy` when its turn leaves its cure margin; the notice reveals no seed; rejects the defect after `deliverBy` (proposed) | 8.4, 8.7, 11.1 |
 | C20 | Binds each receiving key to its account by its own signature, and signs no two deal keys for one commitment | 8.8 |
 
