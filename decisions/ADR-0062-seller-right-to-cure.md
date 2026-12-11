@@ -2,7 +2,7 @@
 
 - **Status:** Accepted, 2026-12-05. Rafa approved the merge the same day, taking the recommended answer on all six open points: "Go ahead and merge when ready". Nothing is built yet. The new rules stay marked "(proposed)" in `protocol.md` and `adjudication.md` until a deployment applies `cure`.
 - **Since this record (reviewed 2026-12-10):** ADR-0066 amends decision 11: on a deployment that does not apply `cure`, a defect before `deliverBy` gets a signed cure notice and rejects after it. ADR-0066 also answers open point 5. The cure notice runs in crow-direct/crow; settlement's `cure` outcome is not built.
-- **Proposed amendment (2026-12-10, crow-direct/crow#982):** only the primary cures, in Delivered. Decision 2's "or Escalated" is withdrawn, because an escalation publishes the primary's seed and fixes the appeal adjudicator's round (section "Amendment: only the primary cures" below). The next-version contract on crow's `contracts-next` branch builds the amended rule. It waits for Rafa; `hold.md` 7.2 and 7.3 rule 7 and `adjudication.md` 8.4 follow once he accepts it.
+- **Amended, 2026-12-11 (D138, crow-direct/crow#982):** only the primary cures, in Delivered. Rafa accepted the amendment proposed on 2026-12-10. Decision 2's "or Escalated" is withdrawn, because an escalation publishes the primary's seed and fixes the appeal adjudicator's round (section "Amendment: only the primary cures" below). `hold.md` v0.20020 and `adjudication.md` v0.10010 state the amended rule, and the next-version contract builds it.
 - **Date:** 2026-12-05
 - **Raised by:** Rafa, 2026-12-05: adjudication is benevolent, innocent until proven guilty. "A bad submission by a seller should be assumed they made a mistake in the submission so as to allow for resubmission up until the deadline agreed in contract." The standard term is the seller's right to cure (UCC §2-508).
 - **Builds on:** ADR-0001 (neutrality), ADR-0006 (defended judgment), ADR-0043 (no one-family decision), ADR-0048 (the grace period), ADR-0054 (seller retry), ADR-0059 (per-deal adjudicator keys), ADR-0061 (`adjudication.md`); D26, D28, D29, D31, D32, D119.
@@ -20,7 +20,7 @@ Labels: **measured** (read in the source on 2026-12-05), **inferred**.
 ## Decision
 
 1. **A defect is a mistake, not a verdict.** A defect is a fault the adjudicator finds before any judge is called, through the seller's fault: the envelope does not open with the secret the adjudicator holds; the fetched ciphertext fails its hash; the content key does not decrypt it; the plaintext fails its hash; the recomputed buyer's sealed key does not match its hash; or a required deterministic check fails (`adjudication.md` 8.4). A lost key or a ciphertext that cannot be fetched is not a defect. Neither is the seller's fault for certain, and both still pass the turn (8.3).
-2. **Before `deliverBy`, the adjudicator returns the delivery.** The adjudicator whose turn it is signs a decision with the new outcome `cure`, which expires no later than `deliverBy`. Settlement moves the deal from Delivered or Escalated back to Held. The seller MAY deliver again before `deliverBy`.
+2. **Before `deliverBy`, the adjudicator returns the delivery.** The adjudicator whose turn it is signs a decision with the new outcome `cure`, which expires no later than `deliverBy`. Settlement moves the deal from Delivered or Escalated back to Held (amended 2026-12-11: the primary only, from Delivered; see the amendment below). The seller MAY deliver again before `deliverBy`.
 3. **After `deliverBy`, a defect rejects**, as 8.4 says today. A seller that delivers late carries that risk (D32).
 4. **A cure keeps its attempt.** The new delivery carries the returned delivery's `attempt`. It uses none of `maxSubmissions`, so a deal with one attempt still has a right to cure. A `cure` carries no seed and reveals none, so the attempt's panel stays secret and unchanged. Whichever delivery reaches the panel, the same panel judges it, once.
 5. **A panel's reject stays a verdict.** A delivery that reaches the panel and fails there is rejected, and only ADR-0054's path (the grace period, the attempts left, a new seed per attempt) can bring a new delivery.
@@ -40,7 +40,7 @@ Labels: **measured** (read in the source on 2026-12-05), **inferred**.
 | A cure posted at `x`, with `r < x < deliverBy` | Same deadlines `judgeBy` and `fallbackBy`. The adjudicator has at least `judgeBy − deliverBy`, the time the terms give a delivery posted at the last moment | None: no deadline moves past the terms |
 | The seller does not deliver again | Anyone reclaims after `deliverBy`; the buyer gets the price and every unearned fee back | None |
 | A `cure` not applied by `deliverBy` | It expires. The deal is still Delivered, so the adjudicator decides again and the defect rejects; if it is silent, the turn passes as today | None |
-| A `cure` from Escalated | Only possible before `deliverBy`. The escalation ends and the deal is in Held | None |
+| A `cure` from Escalated | Withdrawn by the amendment: a defect in Escalated rejects | None |
 | The fallback's turn | It starts after `judgeBy`, which is later than `deliverBy`, so the fallback can never return a delivery | None |
 | A redelivery after a reject (ADR-0054) | Its windows move later by the time it was posted after `deliverBy` | Fixed: the old wording, "counted from the redelivery instead of `deliverBy`", gave a redelivery before `deliverBy` a shorter window than the terms' |
 | A `cure` applied just before `deliverBy` | The seller may have almost no time left to deliver again | Intended: the seller's risk, since it delivered late (D32) |
@@ -85,7 +85,7 @@ Labels: **measured** (read in the source on 2026-12-05), **inferred**.
 - **The two held adjudicator fixes** (reject when the held key does not open the envelope; reject a ciphertext that fails its hash) match 8.4 on a deployment that does not apply `cure`, such as the phase-one contracts [inferred]. Rafa answered that they ship for phase one (open point 6).
 - **`adjudication.md` Appendix A** records the measured gap: the phase-one contract accepts only `accept`, `reject` and `escalate`, and the adjudicator never decides `cure`.
 
-## Amendment: only the primary cures (proposed, 2026-12-10)
+## Amendment: only the primary cures (proposed 2026-12-10, accepted 2026-12-11)
 
 The red team of crow-direct/crow#982 tested decision 2 against the next-version contract and found two attacks on the Escalated case. Both are proven by tests in that contract's suite (`contracts/test/attack/CureEscalated.t.sol`).
 
