@@ -2358,3 +2358,18 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Untouched: no rule about who may move funds, when, or on whose signature changes.
 
 **Overrule by:** restoring the two sentences in `hold.md` section 1.
+
+## D138. Only the primary returns a delivery for cure, before it escalates (ADR-0062 amendment, crow#982)
+
+**Status:** decided, 2026-12-11.
+
+**Decided 2026-12-11 (Rafa):** "Yes that's fine", on the rule that only the first judge, and not the backup judge, can offer the seller a chance to fix the work.
+
+- **The rule.** The primary may return a delivery for cure on its own turn, in Delivered, before `deliverBy`. In Escalated a defect rejects. The fallback could never cure, since its turn starts after `judgeBy`, which is later than `deliverBy`.
+- **Why.** An escalation publishes the primary's seed and fixes the appeal adjudicator's round. A seller that could deliver again after it would know its panel, or could draw a fresh appeal panel for the same attempt. Both attacks are proven by tests in the next contract's suite.
+- **What it costs.** A seller whose envelope for the appeal adjudicator alone is wrong cannot cure it once the primary escalates. It can check every envelope before it delivers (D32).
+- **Where it stands.** `hold.md` v0.20020 and `adjudication.md` v0.10010 state it. No deployment applies `cure` yet.
+
+**Litmus tests.** Neutrality: no actor gains a power; a cure the primary withholds leaves the deal to the same timeouts. The hold: unchanged; a Held deal still ends by the reclaim after `deliverBy`. Defended judgment: stronger; one panel per attempt, unknown to the seller, with no exception.
+
+**Overrule by:** restoring "or Escalated" in `hold.md` 7.2 and 7.3 rule 7, with a seed per attempt so no published seed is reused.

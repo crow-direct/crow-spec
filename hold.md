@@ -1,6 +1,6 @@
 # The Holdback Protocol: the seed
 
-- **Version:** v0.20019
+- **Version:** v0.20020
 - **Status:** Draft, until section 1's rule for leaving draft is met.
 - **Canonical copy:** this document, `hold.md`, in https://github.com/crow-direct/crow-spec, at the tag named by its version. Up to v0.20015 it was named `protocol.md`. Implementations pin a tag; they keep no copy.
 
@@ -37,7 +37,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 - **Relay:** anyone who submits a signed message for someone else, such as an operator node.
 - **Default outcome:** what anyone may trigger when no decision comes in time: the price to the buyer or to the seller, as the terms name.
 - **Defect (proposed):** a fault an adjudicator finds in a delivery before any judge is called: one of the three facts of 8.4 not established through the seller's fault, or a failed required deterministic check.
-- **Cure (proposed):** a delivery that replaces one an adjudicator returned for a defect (7.3 rule 7).
+- **Cure (proposed):** a delivery that replaces one the primary returned for a defect (7.3 rule 7).
 - **Cancel (proposed):** the seller's own step that ends a deal before any delivery and refunds the price, and every fee not paid at a cancel, to the buyer (7.7).
 
 ## 3. The parties
@@ -68,7 +68,7 @@ These are the non-negotiable rules. Each section after this one says how a deal 
 9. **Money is exact.** Amounts are integers in base units; rates are integers. No floating point in money or in anything signed.
 10. **No one is required.** Any single party, relay, adjudicator or model provider can refuse or vanish, and the deal still settles by its terms (section 10).
 11. **A failed judgment can be revisited, as the terms say.** The terms set a grace period during which a reject holds the price, so the buyer can still accept or both can settle. The terms also set how many delivery attempts the seller has. Settlement MUST honour a retry whenever the terms allow one, and the terms MAY allow none. A grace period of 0 and one attempt are allowed values.
-12. **A defect before `deliverBy` is a mistake, not a verdict (proposed).** When an adjudicator finds a defect before `deliverBy`, it returns the delivery, and the seller MAY cure it until `deliverBy`. A cure uses no attempt and draws no new panel. After `deliverBy` a defect rejects. A panel's reject is always a verdict. The terms MAY cap the number of returns, 0 included.
+12. **A defect before `deliverBy` is a mistake, not a verdict (proposed).** When the primary finds a defect on its turn before `deliverBy`, it returns the delivery, and the seller MAY cure it until `deliverBy`. A cure uses no attempt and draws no new panel. After `deliverBy`, or once the primary has escalated, a defect rejects. A panel's reject is always a verdict. The terms MAY cap the number of returns, 0 included.
 
 ## 5. Primitives a platform provides
 
@@ -145,7 +145,7 @@ A platform that lacks one of these cannot host a conforming deployment.
 | Cancel (proposed) | Seller | Held, before `deliverBy`, no delivery posted (7.7) | Refunded |
 | Accept | Buyer | Delivered, before any decision; or Held after a return (proposed) | Released, with the key |
 | Decide | The adjudicator whose turn it is (7.3) | Before its deadline | Released, Rejected or Escalated |
-| Return for cure (proposed) | The adjudicator whose turn it is (7.3 rule 7) | Delivered or Escalated, before `deliverBy` | Held |
+| Return for cure (proposed) | The primary, on its turn (7.3 rule 7) | Delivered, before `deliverBy` | Held |
 | Reclaim | No one; a timeout | Held, after `deliverBy` | Refunded |
 | Fallback takeover | No one; a timeout | Delivered, after `judgeBy`, a fallback named | The fallback's turn |
 | Default outcome | No one; a timeout | Delivered after `judgeBy` with no fallback named or no adjudicator at all; after `fallbackBy`; or after an escalation's window | As the terms name: Refunded or Released |
@@ -171,12 +171,13 @@ A deal whose rubric a panel may judge MUST name a verifier program that also pro
 
 1. The primary decides before `judgeBy`. When a panel may judge the deal, it MUST commit to its panel seed when it accepts the deal, and reveal it in its decision.
 2. The fallback decides after the takeover, before `fallbackBy`. When a panel may judge, its seed MUST come from a public beacon round fixed by `judgeBy` plus the deployment's beacon margin (rule 8).
-3. The primary or the fallback MAY escalate. The appeal adjudicator then decides `accept` or `reject`, or `cure` under rule 7, within `appealDecideWindow`, seeded, when a panel may judge, by the beacon round after the escalation (rule 8), and MUST NOT escalate again.
+3. The primary or the fallback MAY escalate. The appeal adjudicator then decides `accept` or `reject` within `appealDecideWindow`, seeded, when a panel may judge, by the beacon round after the escalation (rule 8), and MUST NOT escalate again.
 4. Settlement MUST check, through the verifier program, the seed where one is required, and that the decision's policy and registry hashes equal the terms'.
 5. Every delivery is judged by the same adjudicators in the same order. Its windows count from the later of `deliverBy` and the time it was posted: a delivery posted before `deliverBy`, a cure among them, keeps `judgeBy` and `fallbackBy`; a redelivery after `deliverBy` moves both later by the time it was posted after `deliverBy` (proposed).
 6. When a panel may judge, every attempt MUST have its own seed for each role, fixed before its delivery lands. The primary commits to all of them in its acceptance, for example as a hash chain whose k-th preimage is attempt k's seed, so revealing one reveals nothing about the next. A cure keeps its attempt's seed (proposed).
-7. **Return for cure (proposed).** Before `deliverBy`, an adjudicator that finds a defect on its turn decides `cure` and MUST NOT decide `reject`, unless the cure cap (7.1 rule 8) is reached or the deployment does not apply `cure` (section 14).
+7. **Return for cure (proposed).** Before `deliverBy`, a primary that finds a defect on its turn decides `cure` and MUST NOT decide `reject`, unless the cure cap (7.1 rule 8) is reached or the deployment does not apply `cure` (section 14).
    - A `cure` MUST expire no later than `deliverBy`. It carries no key and no seed: no panel was drawn, so the attempt's seed stays secret.
+   - **Only the primary cures, in Delivered.** Settlement MUST refuse a `cure` from any other role or in any other state. In Escalated a defect rejects: the escalation revealed the primary's seed and fixed the appeal adjudicator's round, so a seller that could deliver again would know its panel or draw a new one (ADR-0062, amendment). The fallback never could: its turn starts after `judgeBy`, which is later than `deliverBy`.
    - Settlement returns the deal to Held. The seller MAY deliver again before `deliverBy`, with the same `attempt`; that delivery is judged as the attempt's delivery.
    - The judgment record names the defect's class and never discloses the plaintext or the content key.
    - After `deliverBy`, a defect rejects (8.4, 9.1).
@@ -239,7 +240,7 @@ A seller that will not deliver may end the deal at once, on its own, by giving u
 1. The seller MUST encrypt the work under a fresh content key and deliver the ciphertext's location and content hash, the plaintext's content hash, and the content key sealed to each adjudicator the terms name, under that adjudicator's receiving key (rule 7).
 2. **The encryption MUST be authenticated encryption secure by current industry standard**, and every key sealed to a recipient MUST use a sealing scheme secure by the same standard. The binding names both. Each delivery MUST record the cipher it used, and each sealed key MUST record its scheme, so a later binding can move to stronger ones without changing this document.
 3. **The key sealed to the buyer MUST be a deterministic function** of the content key, the commitment ID and the buyer's encryption key, so that anyone who holds the content key can recompute it. The signed delivery MUST carry the hash of that sealed key. When the deal has no adjudicator, or its default outcome pays the seller, the delivery MUST also carry the sealed key itself, so settlement can release it without an adjudicator.
-4. **Before it accepts, a deciding adjudicator MUST establish three facts:** the content key decrypts the ciphertext; the plaintext matches its committed hash; and the buyer's sealed key, recomputed from that same content key, matches the delivery's commitment. It MAY establish them by opening the work itself, or by verifying a proof that shows them without the plaintext, such as a zero-knowledge proof of correct encryption, when its bound policy accepts that proof system. If any fact is not established, the key check fails like a failed required check: the decision is `reject`, or `cure` before `deliverBy` (7.3 rule 7; proposed). This binds an adjudicator that decides. One that cannot try the facts through no fault of the seller, such as one that lost the secret of its receiving key, decides nothing, and its turn passes (section 10).
+4. **Before it accepts, a deciding adjudicator MUST establish three facts:** the content key decrypts the ciphertext; the plaintext matches its committed hash; and the buyer's sealed key, recomputed from that same content key, matches the delivery's commitment. It MAY establish them by opening the work itself, or by verifying a proof that shows them without the plaintext, such as a zero-knowledge proof of correct encryption, when its bound policy accepts that proof system. If any fact is not established, the key check fails like a failed required check: the decision is `reject`, or the primary's `cure` before `deliverBy` (7.3 rule 7; proposed). This binds an adjudicator that decides. One that cannot try the facts through no fault of the seller, such as one that lost the secret of its receiving key, decides nothing, and its turn passes (section 10).
 5. **Settlement MUST release to the buyer only the sealed key the delivery committed.** A step that pays the price to the seller MUST carry that key, and settlement MUST refuse the step if it carries any other. An `accept` releases the key in the same step as the payment. Any other decision MUST NOT carry a key.
 6. When the buyer accepts, or both parties waive (7.6), the buyer's own signature stands for the key. When a default outcome pays the seller, the terms the buyer signed stand for it; no one checks the key. The buyer SHOULD open the work first. The signed decision, the delivery's commitments and the judgment record are its evidence.
 7. **Receiving keys.** An adjudicator's receiving key is bound to its account by its own signature: a deal key for one commitment (section 13), or a key it signs for all its deals.
@@ -253,7 +254,7 @@ A seller that will not deliver may end the deal at once, on its own, by giving u
 
 This section applies when the terms name adjudicators.
 
-1. **Checks first.** Declarative deterministic checks MUST run before any model. A failed required check rejects, or returns the delivery for cure before `deliverBy` (7.3 rule 7; proposed). An adjudicator MUST NOT run code from the terms or the work.
+1. **Checks first.** Declarative deterministic checks MUST run before any model. A failed required check rejects, or on the primary's turn before `deliverBy` returns the delivery for cure (7.3 rule 7; proposed). An adjudicator MUST NOT run code from the terms or the work.
 2. **A defended panel.** What the checks cannot decide goes to a panel of pinned model IDs from the registry the terms bound. The judging policy the terms bind sets how many model families the panel seats and how many families' verdicts a decision must rest on; where it is silent, each is two. A decision MUST NOT rest on verdicts from fewer families than the policy sets. When a panel judged, the judgment record MUST state both numbers and the voting thresholds the decision ran under.
 3. **No steering.** The panel MUST be a deterministic shuffle from the seed (7.3), and MUST NOT be drawn again because of its verdict.
 4. **Untrusted content.** Delivered content MUST NOT reach a judge's system or instruction position. Judges MUST have no tools, network or secrets. A judge's output MUST match its policy's output schema, or the judge abstains.
