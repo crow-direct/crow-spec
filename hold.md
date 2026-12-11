@@ -1,6 +1,6 @@
 # The Holdback Protocol: the seed
 
-- **Version:** v0.20018
+- **Version:** v0.20019
 - **Status:** Draft, until section 1's rule for leaving draft is met.
 - **Canonical copy:** this document, `hold.md`, in https://github.com/crow-direct/crow-spec, at the tag named by its version. Up to v0.20015 it was named `protocol.md`. Implementations pin a tag; they keep no copy.
 
@@ -17,7 +17,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 - **Precedence.** This document is the one protocol definition. Bindings, schemas, settlement programs, APIs and websites derive from it. A part that contradicts it is a defect in that part. Where this document states no shape, an implementation chooses one that keeps every rule here.
 - **Refining documents.** A document MAY refine sections of this one, such as `adjudication.md` in this repository for sections 8.4 to 8.6 and 9. It names the sections it refines and the version of this document it was checked against, and keeps every rule here. Where it seems to contradict this document, this document holds and the refining document has a defect. This document reads nothing from a refining document.
 - **VM-agnostic.** Sections 2 to 10, 12 and 13 hold for any virtual machine. Platform-specific choices, such as a signature scheme, a hash function or an integer width, belong to a binding (section 11). A binding MUST define every primitive in section 5 and MUST keep every rule in this document.
-- **Version.** This document's version is `v0.2` followed by a four-digit counter. Every published change adds one to the counter. The `v0.2` part moves only by the editor's decision, and MUST move whenever a signed message's fields change. A binding's signing domain MUST carry that part as its protocol version: the domain version for `v0.2` is `0.2`. The counter does not enter the domain, so a counter change never invalidates a signature.
+- **Version.** This document's version is `v0.2` followed by a four-digit counter. Every published change adds one to the counter. The `v0.2` part moves only by the editor's decision, and MUST move whenever a signed message's fields change. This version does not enter a signing domain, so a change to this document never invalidates a signature. Each deployment states the protocol version its domain carries (section 14), which changes as section 5.3 requires.
 - **Proposed.** A rule marked "(proposed)" is not yet settled in this version and may change.
 - **Leaving draft.** This document leaves draft status only when two implementations written independently of each other, for the same binding, pass that binding's test vectors and complete one deal with each other at every conformance level they claim (section 12).
 
@@ -342,7 +342,7 @@ These are the signed messages, by field, independent of any platform. Types: **a
 
 | Field | Type |
 | --- | --- |
-| `protocolVersion` | text, the domain version (section 1) |
+| `protocolVersion` | text, the domain version the deployment publishes (section 14) |
 | `buyer`, `seller` | account, the signing accounts |
 | `buyerPayment`, `sellerPayout` | account |
 | `deliverableHash`, `acceptanceHash` | hash, body hashes |

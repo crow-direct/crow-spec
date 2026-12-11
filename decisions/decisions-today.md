@@ -2327,3 +2327,17 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 - The operators delete the sealed terms at the final state, as they delete public ones.
 - `public` deals keep no login: both sides sign that level to mean public.
 
+## D137. The signing domain does not carry the spec's version; the next contracts sign under 0.9 (crow#982)
+
+**Status:** decided, 2026-12-11.
+
+**Decided 2026-12-11 (Rafa):** `hold.md` should not fix a domain version, and the next contracts sign under EIP-712 domain 0.9.
+
+- **The fault.** `hold.md` section 1 set the domain version at 0.2, the document's own version. Section 14 already said each deployment publishes the protocol version its domain carries. The live contracts sign under 0.8, so the text contradicted both its own section 14 and the deployment.
+- **The rule now.** The document's version never enters a signing domain. A deployment states its own protocol version, which changes whenever a signed structure changes (section 5.3).
+- **Why 0.9.** The next contracts add a signed field, `timing.rejectGraceSec` (ADR-0048), so the version after 0.8 is the next one. It claims no match with the fields `hold.md` lists and the contracts do not sign yet.
+- **What it reverses.** The changelog recorded "one version number" for the document and the domain. Two implementations with different signed fields would both have called themselves 0.2.
+
+**Litmus tests.** Untouched: no rule about who may move funds, when, or on whose signature changes.
+
+**Overrule by:** restoring the two sentences in `hold.md` section 1.
