@@ -2,6 +2,14 @@
 
 The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.2` followed by a four-digit counter, and those of `vault.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## v0.20019, adjudication v0.10009 and appeals-and-bonds v0.10002, 2026-12-11
+
+The signing domain no longer carries this document's version (D137). It replaces the rule of one version number for both. No signed message's fields change, and the live deployment's domain version, 0.8, is now what the text allows.
+
+- `hold.md`: section 1 says the document's version does not enter a signing domain, and each deployment states its own protocol version (section 14), which changes as section 5.3 requires. Section 13's `protocolVersion` points to section 14.
+- `CONTRIBUTING.md`: the version rule says the same.
+- `adjudication.md` and `appeals-and-bonds.md`: the "Refines" and "Extends" lines name the new versions. `README.md`, `lineage.md` and `standards.md` name v0.20019.
+
 ## appeals-and-bonds v0.10001 and adjudication v0.10008, 2026-12-10
 
 A new reserved module holds the design of party appeals and adjudicator bonds (ADR-0072, D133). No rule of `hold.md` changes, no signed message's fields change, and the domain version stays `0.2`.
