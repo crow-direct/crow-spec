@@ -23,7 +23,7 @@ Four signed messages, in this order. Each later one names the earlier ones by th
 | Message | Signed by | What it fixes |
 | --- | --- | --- |
 | `VerdictTerms` | the buyer and the seller | the work, the checks, what the judges score, the adjudicator, its policy and registry, the number of attempts, the last moment to send work, both sides' encryption keys |
-| `VerdictAcceptance` | the adjudicator | a commitment to its panel seeds, and a fresh encryption key for this work only |
+| `VerdictAcceptance` | the adjudicator | a commitment to its panel seeds, how many judges and model families each panel seats, and a fresh encryption key for this work only |
 | `VerdictWork` | the seller | the SHA-256 and format of one piece of work, and the acceptance it answers |
 | `Verdict` | the adjudicator | the outcome, the attempt and how many are allowed, the seed it used, and the hash of the judgment record |
 
@@ -99,3 +99,12 @@ Terms with the same address on two sides are refused, because they contradict th
 
 - Whether one side may ask alone, a price, and appeals: out of scope in crow#1223.
 - Selling it to a customer waits for the test of how often the judges are right, due 2026-12-18 (Rafa).
+
+## Red team (2026-12-11)
+
+A red-teamer agent wrote 30 tests against the first build. All of it was fixed before the code was proposed [measured: the `*.redteam.test.ts` files beside the code in crow-direct/crow].
+
+- **High:** a repost of the same work that arrived as a panel finished could run a second panel and replace the first verdict. A verdict is now stored under the same lock that a post takes.
+- **Medium:** one client could use the whole day's judge calls; each client now has a smaller limit across both nodes. The work key could outlive `workBy` on an idle service; the service now wakes to erase it. The check trusted hashes shown beside false text; it now checks the file's form first. More work could be judged at once than the service allows; a place is now taken at once.
+- **Low:** the adjudicator could drop a judge from its record unseen. The acceptance now fixes the panel size, which is why the table above names it. Five smaller faults are fixed in the code.
+- **Held:** no message stands in for another, and no other party's delivery or work can be submitted.
