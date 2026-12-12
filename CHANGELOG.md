@@ -2,6 +2,13 @@
 
 The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.4` followed by a four-digit counter (`v0.2` up to v0.20020, `v0.3` for v0.30001), and those of `vault.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## v0.40002, adjudication v0.10013 and appeals-and-bonds v0.10006, 2026-12-12
+
+After a return for cure, the buyer may accept the returned delivery only until `deliverBy` (D142, an amendment to ADR-0062). No signed message's fields change.
+
+- `hold.md`: the step table and the rule after it in 7.2 set the deadline and say why. 7.2 also says a return for cure ends no earlier signature. 7.6 rule 2 no longer asks for a second signature of the seller over late work: its signature on the settlement names that delivery. It also says when late work is taken after a return, and that the seller's tool names the risk. 8.5 refuses an empty key.
+- `adjudication.md` and `appeals-and-bonds.md`: only the lines that name the new versions. `README.md`, `lineage.md` and `standards.md` name v0.40002.
+
 ## v0.40001, adjudication v0.10012 and appeals-and-bonds v0.10005, 2026-12-12
 
 A release needs the work to pass and the key the seller committed (D91, ADR-0046). The terms gain a signed field, `release`, so the first part of the version moves from `v0.3` to `v0.4` and the counter starts again, by Rafa's decision of 2026-12-12 ("Yes move to v0.4"). The document's version enters no signing domain: the next contracts carry the field in domain 0.9, and they are not deployed yet.

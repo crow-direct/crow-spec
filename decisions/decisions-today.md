@@ -2436,3 +2436,22 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality: unchanged; the escalation still lands and the deal still ends by its terms. The hold: unchanged. Defended judgment: a known limit stays, against one actor that orders the blocks and works with a party.
 
 **Overrule by:** building the second fix in a later contract version, with ADR-0032's alternative I as the starting point.
+
+## D142. The buyer accepts returned work only until `deliverBy` (ADR-0062 amended, crow#982)
+
+**Status:** decided, 2026-12-12.
+
+**Decided 2026-12-12 (Rafa):** "Yes", on whether settlement should refuse the buyer's accept of returned work once `deliverBy` has passed. It amends his answer of 2026-12-05, that a buyer may accept a returned delivery on its own in Held: it still may, until `deliverBy`.
+
+- **The fault it closes.** After a return, the accept and the reclaim were both open from `deliverBy`. An accept shows the buyer's key to everyone when it is sent. A buyer could send one, read the key, and land the reclaim first: it kept the work and got the whole hold back, and the seller got nothing. A red team proved it on the next contracts on 2026-12-12 [measured]. Without a return the two steps never overlap.
+- **What it costs.** A buyer that wants the returned work after `deliverBy` needs the seller's signature too, on a settlement (7.6).
+- **What stays.** An accept sent just before `deliverBy` that lands late still shows the key. So does a settlement with the key in Held from `deliverBy`. The seller signs that one, and its tools warn it first.
+
+**Two points settled with it,** by the coordinator's recommendation, which Rafa did not object to:
+
+- **A return for cure ends no earlier signature,** unlike a reject (D140). The buyer signed for that very delivery, by its hash, and the message has its own expiry. Ending it would need one more signed field.
+- **Late work needs no second signature of the seller.** `hold.md` 7.6 asked settlement to check one over the delivery. The seller already signs the settlement that names the delivery's hash.
+
+**Litmus tests.** Neutrality: no actor gains a power, and every deal still ends by its timeouts. The hold: stronger; no step lets the buyer take both the work and the refund by itself once the reclaim is open. Defended judgment: unchanged.
+
+**Overrule by:** restoring "at any time" in `hold.md` 7.2, with a way to keep the key out of the accept's calldata.
