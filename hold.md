@@ -1,6 +1,6 @@
 # The Holdback Protocol: the seed
 
-- **Version:** v0.20020
+- **Version:** v0.30001
 - **Status:** Draft, until section 1's rule for leaving draft is met.
 - **Canonical copy:** this document, `hold.md`, in https://github.com/crow-direct/crow-spec, at the tag named by its version. Up to v0.20015 it was named `protocol.md`. Implementations pin a tag; they keep no copy.
 
@@ -17,7 +17,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 - **Precedence.** This document is the one protocol definition. Bindings, schemas, settlement programs, APIs and websites derive from it. A part that contradicts it is a defect in that part. Where this document states no shape, an implementation chooses one that keeps every rule here.
 - **Refining documents.** A document MAY refine sections of this one, such as `adjudication.md` in this repository for sections 8.4 to 8.6 and 9. It names the sections it refines and the version of this document it was checked against, and keeps every rule here. Where it seems to contradict this document, this document holds and the refining document has a defect. This document reads nothing from a refining document.
 - **VM-agnostic.** Sections 2 to 10, 12 and 13 hold for any virtual machine. Platform-specific choices, such as a signature scheme, a hash function or an integer width, belong to a binding (section 11). A binding MUST define every primitive in section 5 and MUST keep every rule in this document.
-- **Version.** This document's version is `v0.2` followed by a four-digit counter. Every published change adds one to the counter. The `v0.2` part moves only by the editor's decision, and MUST move whenever a signed message's fields change. This version does not enter a signing domain, so a change to this document never invalidates a signature. Each deployment states the protocol version its domain carries (section 14), which changes as section 5.3 requires.
+- **Version.** This document's version is `v0.3` followed by a four-digit counter. Every published change adds one to the counter. The `v0.3` part moves only by the editor's decision, and MUST move whenever a signed message's fields change. This version does not enter a signing domain, so a change to this document never invalidates a signature. Each deployment states the protocol version its domain carries (section 14), which changes as section 5.3 requires.
 - **Proposed.** A rule marked "(proposed)" is not yet settled in this version and may change.
 - **Leaving draft.** This document leaves draft status only when two implementations written independently of each other, for the same binding, pass that binding's test vectors and complete one deal with each other at every conformance level they claim (section 12).
 
@@ -159,6 +159,8 @@ After a reject:
 | Redeliver (proposed) | Seller | Rejected, an attempt left, before the grace period ends | Delivered, judged as a first delivery (7.3) |
 | Refund | No one; a timeout | Rejected, when the grace period ends | Refunded |
 
+**A reject ends what was signed before it.** An accept and a settlement each say whether they apply after a reject (`afterReject`, section 13). Settlement MUST take one with `afterReject` only in Rejected, and one without it only in the other states where the step is allowed. So a message signed while the work was being judged never overrides the reject, and the parties sign a new one during the grace period if they still want it. Nor does a message signed for one delivery work on the next: once a delivery is posted both messages name its hash, and that hash covers the `attempt`, so it changes even when the seller sends the same bytes again.
+
 With a grace period of 0, a reject refunds at once. `Released`, `Refunded`, `Settled` and `Varied` are final when written.
 
 An accept names the latest posted delivery; in Held after a return, that is the returned one (proposed). A deal returned for cure and not delivered again ends by the reclaim after `deliverBy`.
@@ -215,7 +217,7 @@ At any point before the deal is final, the buyer and the seller may together spl
 
 The buyer and the seller may change a deal at any point before it is final, together and only together.
 
-1. **Waiver.** Both sign a settlement that pays the price as they agree between the buyer's payment account and the seller's payout account, and says whether the buyer receives the work's key. It is allowed in Held, Delivered, FallbackJudging, Escalated and Rejected. The adjudicator's fee returns to the buyer unless an adjudicator has already earned it.
+1. **Waiver.** Both sign a settlement that pays the price as they agree between the buyer's payment account and the seller's payout account, and says whether the buyer receives the work's key. It is allowed in Held, Delivered, FallbackJudging, Escalated and Rejected, with `afterReject` in Rejected only (7.2). The adjudicator's fee returns to the buyer unless an adjudicator has already earned it.
 2. **Late work.** In Held, a waiver MAY name a delivery the seller signed but did not post, such as one that came after `deliverBy`. The step carries that delivery and the seller's signature over it; settlement MUST check both, and the key it may release is the one that delivery committed (section 8). Once `deliverBy` has passed, anyone may also trigger the reclaim, and the first step applied wins, so a buyer who wants late work signs promptly. A step that loses the race still reveals the buyer's sealed key on a public platform, so a party SHOULD submit a waiver that releases the key through a private relay where the platform offers one.
 3. **Variation.** In Held, before any delivery, both sign a variation that names the deal and new terms between the same buyer and seller, with the same buyer payment account and token. Settlement closes the old deal as `Varied` and opens the new one with the hold carried over inside custody. If the new hold is larger, the buyer's payment account funds only the difference; if it is smaller, the difference returns to that account. The new terms need the primary adjudicator's acceptance if they name one. The old terms pay no fee.
 4. **Replacement.** Both sign new terms, and in one atomic step the old hold is released to the buyer by a settlement both sign and the new hold is funded from it. Either both steps happen or neither does. The new terms have a new commitment ID, and need the primary adjudicator's acceptance if they name one. A binding that cannot make the two steps atomic MUST NOT offer a replacement; the parties then waive and sign new terms.
@@ -373,11 +375,11 @@ These are the signed messages, by field, independent of any platform. Types: **a
 
 **Decision** (signed by the adjudicator whose turn it is): `commitmentId` (hash), `attempt` (count), `deliveryHash` (hash), `adjudicator` (account), `role` (`primary`, `fallback` or `appeal`), `outcome` (`accept`, `reject`, `escalate`, or `cure`, proposed), `seed` (bytes), `policyHash`, `registryHash` (hash), `judgmentRecordHash` (hash), `buyerKey` (bytes, on `accept` only), `escalationKeys` (list as in `adjudicatorKeys`, on `escalate` only), `beacon` ({ `round`: count; `value`: bytes; `proof`: bytes }, for the fallback and the appeal adjudicator), `nonce` (bytes), `expiresAt` (time).
 
-**Accept** (signed by the buyer, before any decision or after a reject): `commitmentId` (hash), `buyer` (account), `attempt` (count), `deliveryHash` (hash), `nonce` (bytes), `expiresAt` (time).
+**Accept** (signed by the buyer, before any decision or after a reject): `commitmentId` (hash), `buyer` (account), `attempt` (count), `deliveryHash` (hash), `afterReject` (yes or no), `nonce` (bytes), `expiresAt` (time).
 
 **Cancel** (signed by the seller, before any delivery; proposed): `commitmentId` (hash), `seller` (account), `reasonCode` (bytes, at most 32, optional), `nonce` (bytes), `expiresAt` (time). See 7.7.
 
-**Settlement** (the waiver; buyer and seller sign the same fields): `commitmentId` (hash), `deliveryHash` (hash: the posted delivery's, a late delivery's in Held (7.6), or empty before any delivery), `payouts` (list of { `account`; `amount` }, summing to the price), `releaseKey` (yes or no), `nonce` (bytes), `expiresAt` (time).
+**Settlement** (the waiver; buyer and seller sign the same fields): `commitmentId` (hash), `deliveryHash` (hash: the posted delivery's, a late delivery's in Held (7.6), or empty before any delivery), `payouts` (list of { `account`; `amount` }, summing to the price), `releaseKey` (yes or no), `afterReject` (yes or no), `nonce` (bytes), `expiresAt` (time).
 
 **Variation** (buyer and seller sign the same fields): `commitmentId` (hash, the deal varied), `nextCommitmentId` (hash, the new terms' commitment ID), `nonce` (bytes), `expiresAt` (time). The step also carries the new terms with the seller's signature, the buyer's agreement, the primary's acceptance if one is named, and a funding authorization when the new hold is larger.
 

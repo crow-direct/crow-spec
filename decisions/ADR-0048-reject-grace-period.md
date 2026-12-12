@@ -1,6 +1,7 @@
 # ADR-0048: A reject returns the price after a grace period the terms set
 
 - **Status:** Accepted, 2026-11-25 (Rafa: "Yes, adopt it"), with the research note's defaults for the open points; built with the next contract version (D85), not on its own. Rafa can overrule any default below.
+- **Amended, 2026-12-12 (D140, crow-direct/crow#982):** a reject ends every accept and settlement signed before it. Both messages gain a signed `afterReject` (section "Amendment: a reject ends earlier signatures" below). Sections 3 and 4 took the messages as they were.
 - **Date:** 2026-11-25
 - **Raised by:** Rafa, 2026-11-25: "if the judges fail due to logic complexity buyer and seller should be able to agree to settle so there's needs to be a window between judge decision and buyer accepting the outcome anyways." A design partner's deal was refunded that day although every check and every valid verdict passed the work.
 - **Research:** a research note in the maintainers' private repository (`docs/private-materials.md`): what each stage allows today, with line references; seven options against the litmus tests; the changes layer by layer.
@@ -146,3 +147,22 @@ With `rejectGraceSec` 0 the contract takes today's path: capture, void, `Refunde
 3. **Section 7, the buyer's accept in `FallbackJudging` and `Escalated`:** keep it or strike it.
 4. **What Crow's own kits write for a deal with a rubric: decided (Rafa, 2026-11-25: "Default for rubric deals").** Crow's setup tools and templates write `rejectGraceSec: 86400` (one day) into every deal whose terms carry a rubric, so buyer and seller have a day to settle, or the buyer to accept, after a reject caused by the panel. Deals decided by checks alone get 0, so their release is never delayed for nothing. It is a default the parties can change, not a protocol minimum (D31): the protocol's value for silent terms stays 0, and the contract accepts any value the encoding can represent.
 5. **A buyer's early close of the period,** by a signed message that takes the refund at once: left out here to keep the surface small. Reopen it if buyers ask.
+
+## Amendment: a reject ends earlier signatures (2026-12-12, D140)
+
+Rafa decided it on 2026-12-12: "Yes, cancel them". An external model's review of the next contracts raised it, and a test on the contract reproduced it.
+
+**The problem.** Sections 3 and 4 took the messages as they were, and nothing in them says which side of a reject they are for. While the work is judged, the parties may discuss a split, and the seller may hold one the buyer signed. With no grace period a reject closes the deal, so that split dies. With one, the seller could wait for the reject and then submit it. On a price of 26 tUSD, a half split signed before the reject paid the seller 13 [measured]; without a grace period the buyer gets all 26 back. The buyer's accept had the same flaw. An adjudicator that saw an accept coming could also reject first and keep its fee, and the accept still paid the seller.
+
+**The rule.** The accept and the settlement carry a signed `afterReject`. Settlement takes a message with true only in `Rejected`, and one with false only in the other states where the step is allowed. During the grace period the parties sign again, knowing the reject and that the fee is spent.
+
+**After a redelivery** (ADR-0054, not built), the deal is in Delivered again and takes messages with false. One signed for the first delivery does not work on the second, and one signed after the first reject does not work after the second: both messages name the posted delivery's hash, and the hash covers the attempt, even when the seller sends the same bytes again.
+
+**Alternatives.**
+
+- **Short expiry times, with no new field.** The parties can do this today, and the operators' prepared messages last an hour. Judging often takes less, and no expiry stops a reject placed just ahead in the same block.
+- **A field for the fee only.** It leaves the price exposed.
+
+**What it costs.** One more signed field in two messages, and a second signature when the parties had agreed before the reject. The next contracts already sign under 0.9, and no deployment uses it yet, so no other version moves.
+
+**Litmus tests.** Neutrality: no one gains a power, and an adjudicator that rejects ahead of an accept no longer sees that accept land as well. The hold: every path still ends at a timeout. Defended judgment: stronger; a settlement signed before the judgment cannot override a reject.
