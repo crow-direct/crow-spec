@@ -2,6 +2,13 @@
 
 The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.2` followed by a four-digit counter, and those of `vault.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## v0.20021, adjudication v0.10011 and appeals-and-bonds v0.10004, 2026-12-12
+
+A reject ends every accept and settlement signed before it (D140, an amendment to ADR-0048). Two signed messages gain a field, `afterReject`, so a deployment that adopts it publishes a new domain version; the next contracts carry it in 0.9, which is not deployed yet.
+
+- `hold.md`: 7.2 states the rule, 7.6 rule 1 names the field for a waiver, and section 13 adds `afterReject` to Accept and Settlement.
+- `adjudication.md` and `appeals-and-bonds.md`: only the lines that name the new versions. `README.md`, `lineage.md` and `standards.md` name v0.20021.
+
 ## v0.20020, adjudication v0.10010 and appeals-and-bonds v0.10003, 2026-12-11
 
 Only the primary returns a delivery for cure, on its own turn in Delivered, before `deliverBy` (D138, the amendment to ADR-0062). It withdraws the cure from Escalated. No signed message's fields change, and the rules stay proposed until a deployment applies `cure`.

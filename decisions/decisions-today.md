@@ -2392,3 +2392,17 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality and the hold do not apply: nothing settles and nothing is held. The defended panel runs as in a deal.
 
 **Overrule by:** amending ADR-0074 section 1 (one signature), 4 (the draw) or 7 (the limits).
+
+## D140. A reject ends every accept and settlement signed before it (ADR-0048 amendment, crow#982)
+
+**Status:** decided, 2026-12-12.
+
+**Decided 2026-12-12 (Rafa):** "Yes, cancel them", on whether a reject should cancel settlements and accepts signed before it.
+
+- **The rule.** The buyer's accept and the settlement both parties sign carry a signed `afterReject`. Settlement takes one with true only while a reject holds the price, and one with false only before any reject.
+- **Why.** With a grace period, a seller could hold a split the buyer signed during judging, wait for a reject, and take its share of a price due back to the buyer: 13 of 26 tUSD in the test [measured]. An adjudicator could also land a reject just ahead of an accept, keep its fee, and the accept still paid the seller.
+- **What it costs.** After a reject the parties sign again. The next contracts carry the field in domain 0.9, which no deployment uses yet.
+
+**Litmus tests.** Neutrality: no actor gains a power. The hold: unchanged; every path ends at a timeout. Defended judgment: a settlement signed before the judgment no longer overrides it.
+
+**Overrule by:** removing `afterReject` before 0.9 is deployed, or in the signing version after it.
