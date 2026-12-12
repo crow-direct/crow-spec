@@ -1,6 +1,15 @@
 # Changelog
 
-The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.3` followed by a four-digit counter (`v0.2` up to v0.20020), and those of `vault.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
+The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.4` followed by a four-digit counter (`v0.2` up to v0.20020, `v0.3` for v0.30001), and those of `vault.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
+
+## v0.40001, adjudication v0.10012 and appeals-and-bonds v0.10005, 2026-12-12
+
+A release needs the work to pass and the key the seller committed (D91, ADR-0046). The terms gain a signed field, `release`, so the first part of the version moves from `v0.3` to `v0.4` and the counter starts again, by Rafa's decision of 2026-12-12 ("Yes move to v0.4"). The document's version enters no signing domain: the next contracts carry the field in domain 0.9, and they are not deployed yet.
+
+- `hold.md`: new rule 8.8 states the two release rules, the one case for `on_decision`, and what each step releases. Seed rules 5 and 6, 7.1 rule 1 and 8.3 to 8.6 point to it. Section 13 adds `release` to the terms, says when `buyerSealedKeyHash` is empty, and says settlement never reads `proofs`.
+- `adjudication.md`: 8.1, 8.4 and 8.5 follow 8.8, and the record of a reject for a defect names the defect's class.
+- `appeals-and-bonds.md`: only the lines that name the new versions. `README.md`, `lineage.md` and `standards.md` name v0.40001, and `CONTRIBUTING.md` the new first part.
+- `decisions/`: D91 and ADR-0046 are decided. D141 defers the second fix of D85.
 
 ## v0.30001, adjudication v0.10011 and appeals-and-bonds v0.10004, 2026-12-12
 

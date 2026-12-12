@@ -1,7 +1,7 @@
 # The Holdback Protocol: appeals and bonds
 
-- **Version:** v0.10004
-- **Extends:** `hold.md` v0.30001, sections 7 and 9, and `adjudication.md` v0.10011, section 13.
+- **Version:** v0.10005
+- **Extends:** `hold.md` v0.40001, sections 7 and 9, and `adjudication.md` v0.10012, section 13.
 - **Status:** Draft, reserved. No version of `hold.md` or `adjudication.md` runs this module, and no deployment applies it. Every rule here is the design a later version starts from; section 11 lists the points that are open.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `appeals-and-bonds-` followed by its version, such as `appeals-and-bonds-v0.10001`.
 
