@@ -1621,7 +1621,7 @@ The build is not started; it opens as its own task on Rafa's word.
 
 ## D85. Two findings of the fix review stay known limits in phase one, and the next contract version fixes both (T-553)
 
-**Status:** decided, 2026-11-19.
+**Status:** decided, 2026-11-19. Amended by D141 on 2026-12-12: the second fix, for the escalation's round, is not in the next contract version.
 
 **Why now.** The outside fix review of the phase-one contracts (T-553) left two findings open. The reviewers asked Crow to choose how each one closes. Both are rated Informational, and each harm stays within one deal.
 
@@ -1745,9 +1745,21 @@ The build is not started; it opens as its own task on Rafa's word.
 
 ## D91. A release needs the work to pass and the key the seller committed (ADR-0046)
 
-**Status:** needs Rafa, 2026-11-25.
+**Status:** decided, 2026-12-12.
 
-**Proposed** by the session for roadmap row N226, the two-part release (plan task P-20), after a research pass (`docs/research/2026-11-25-two-part-release.md`). A decision Rafa can overrule. Design only: no code, schema or contract changed with it.
+**Decided 2026-12-12 (Rafa):** "Yes", to adding the two-part release to contract version 0.9, before the switch to Base. The open points below take the record's recommendations, which Rafa can overrule.
+
+**As built, where it differs from the proposal:**
+
+- **One hash field in place of a list entry.** The delivery commits the buyer's sealed key in `buyerSealedKeyHash`, the field `hold.md` section 13 already had, and not in `proofs[0].publicInputs[0]`. `proofs` stays an optional list that is signed as one hash and that the contract never reads. This closes open points 5 and 6 of ADR-0046: one name for the key commitment, and no list that can make an accept too large.
+- **A committed key binds under either rule.** `on_decision` is only for a standing delivery, which is made before its buyer is known and commits no key. Under `on_decision_and_key`, a delivery that commits no key fails the key check and never falls back to the older rule.
+- **A key mismatch fails like a required check.** On the primary's turn before `deliverBy` it returns for cure (D138). After that, or in any other role, it rejects.
+- **One step, not two, and no note hash** of the amendments row in this version.
+- **After a reject for a failed key, paying buys a key that does not open the work.** The record names that reason, and the buyer's tools say so before it signs.
+- **This version carries D85's first fix and not its second** (D141).
+- **The document's version.** The terms gain a signed field, so `hold.md` moves from `v0.3` to `v0.4`, at v0.40001 (Rafa, 2026-12-12: "Yes move to v0.4"). The signing domain stays 0.9.
+
+**Proposed 2026-11-25** by the session for roadmap row N226, the two-part release (plan task P-20), after a research pass (`docs/research/2026-11-25-two-part-release.md`). A decision Rafa can overrule. Design only: no code, schema or contract changed with it.
 
 **Why now.** Rafa, 2026-11-23: payment is released only if the work passes the agreed checks and the key works. Today an accept pays for any key that is not empty, and an early accept or a waiver releases an envelope nobody checked (measured, research note section 1). Phase one has no party appeal, so nothing in the protocol returns that money. The next contract version is already due for D85's two fixes.
 
@@ -1762,7 +1774,7 @@ The build is not started; it opens as its own task on Rafa's word.
 - **A buyer's own signature still stands for both parts.** Nothing checks the key for a buyer that accepts early or signs a waiver. A proof the buyer can run itself joins the same list later, with no contract change.
 - **One contract version carries this rule and D85's two fixes.** The amendments row adds no contract change for its waiver and its replacement, and its in-place amendment stays out.
 
-**Open for Rafa:**
+**Open when proposed, and closed above:**
 
 1. One step, as proposed, or two (accept first, then the key within a window), which also closes the key-in-calldata limit at the cost of a stage and a second transaction.
 2. On a key mismatch, reject as proposed, or escalate so that a second adjudicator recomputes.
@@ -2407,3 +2419,20 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality: no actor gains a power. The hold: unchanged; every path ends at a timeout. Defended judgment: a settlement signed before the judgment no longer overrides it.
 
 **Overrule by:** removing `afterReject` before 0.9 is deployed, or in the signing version after it.
+
+## D141. The escalation's round stays as it is in the next contract version (D85 amended)
+
+**Status:** decided, 2026-12-12.
+
+**Decided 2026-12-12 (Rafa):** "Drop the fix against fixing judges lottery, not needed yet in this current stage of product maturity."
+
+- **What is deferred.** D85 put two fixes in the next contract version. The first is built: a reject or an escalation that carries the seller's delivery is refused. The second, an escalation whose round does not depend on the block it lands in, is not. It is deferred for the product's stage, and not judged wrong.
+- **The limit that stays.** Whoever orders blocks, working with a party, can get several known draws of the appeal panel for one deal. On Ethereum that takes a run of block slots in a row: n slots give n − 2 known draws (the BR-6 residual, OS-4).
+- **Why Base changes its weight.** On Base one sequencer orders every block, so no run of slots is needed. Delaying an escalation gains it nothing: the round comes out 30 to 32 s after the block that carries the escalation, so each block it can choose is a blind draw. Rewriting its own last blocks, before they reach Ethereum, would gain it known draws: about 36 with 138 s to rewrite. The second fix would cut that to one, and not to none [inferred from the contract's rules and the batch times measured on 2026-12-12; nothing was tried].
+- **What bounds it.** Test money only. The harm is one deal's panel, chosen among known draws, and the record shows which round was used.
+- **The adjudicator's guards are deferred too:** to hold an escalation while chain time lags real time by more than the margin, and to wait until the escalation's block is on Ethereum. They are an issue for before real money.
+- **What brings it back:** real money, or a chain whose block producers take turns.
+
+**Litmus tests.** Neutrality: unchanged; the escalation still lands and the deal still ends by its terms. The hold: unchanged. Defended judgment: a known limit stays, against one actor that orders the blocks and works with a party.
+
+**Overrule by:** building the second fix in a later contract version, with ADR-0032's alternative I as the starting point.

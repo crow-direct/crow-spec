@@ -1,7 +1,7 @@
 # The Holdback Protocol: adjudication
 
-- **Version:** v0.10011
-- **Refines:** `hold.md` v0.30001, sections 8.4 to 8.6 and 9.
+- **Version:** v0.10012
+- **Refines:** `hold.md` v0.40001, sections 8.4 to 8.6 and 9.
 - **Status:** Draft. It leaves draft with `hold.md`.
 - **Canonical copy:** this document, in https://github.com/crow-direct/crow-spec, at the tag `adjudication-` followed by its version, such as `adjudication-v0.10001`. Implementations pin a tag; they keep no copy.
 
@@ -148,7 +148,7 @@ A policy whose values contradict each other is malformed: fractions that sum to 
 
 ## 8. The key duties
 
-1. **Three facts before any accept.** A deciding adjudicator MUST establish that the content key decrypts the ciphertext, that the plaintext matches its committed hash, and that the buyer's sealed key recomputed from that content key matches the delivery's `buyerSealedKeyHash` (P 8.4). It establishes them by opening the work, or by verifying a proof in a system its policy accepts (4.2 rule 9). The record says which.
+1. **Three facts before any accept.** A deciding adjudicator MUST establish that the content key decrypts the ciphertext, that the plaintext matches its committed hash, and that the buyer's sealed key recomputed from that content key matches the delivery's `buyerSealedKeyHash` (P 8.4). Where the delivery commits no key and the terms' release rule allows that (P 8.8), the first two facts are enough. It establishes them by opening the work, or by verifying a proof in a system its policy accepts (4.2 rule 9). The record says which.
 2. **A failed fact is a defect.** If any fact is not established, the delivery has a defect and rule 4 decides (P 8.4), except in the cases of rule 3.
 3. **Its own fault, or nobody's, passes the turn.** The adjudicator MUST sign nothing, and let its turn pass (section 11), only when:
    1. it no longer holds the secret of a receiving key it signed for this deal, such as after a lost key or a store outage, and the envelope does not open with the secret of another; or it signed no receiving key (P 8.7); or
@@ -159,7 +159,7 @@ A policy whose values contradict each other is malformed: fractions that sum to 
    2. the fetched ciphertext does not match its committed hash;
    3. the content key does not decrypt the ciphertext;
    4. the plaintext does not match its committed hash;
-   5. the buyer's sealed key, recomputed from the content key, does not match `buyerSealedKeyHash`;
+   5. the buyer's sealed key, recomputed from the content key, does not match `buyerSealedKeyHash`; or the delivery commits no key and the terms name `on_decision_and_key` (P 8.8); or the delivery carries a sealed key for the buyer other than the one it commits;
    6. a required deterministic check fails (5.3);
    7. the adjudicator's store answers that it holds no ciphertext under the location the delivery names.
 
@@ -174,11 +174,12 @@ A policy whose values contradict each other is malformed: fractions that sum to 
 
    - **Why a defect rejects after `deliverBy`.** Otherwise a seller could corrupt its envelopes to skip one adjudicator, or all of them, and reach the turn or the default outcome it prefers.
    - **What a `cure` discloses.** Its record names the defect's class from the list above and, for a failed check, the check's ID (10.4). It MUST NOT disclose the plaintext or the content key.
+   - **What a `reject` for a defect says.** Its record names the same class. For item 5 that tells a buyer who could still pay during the grace period that the committed key does not open the work (P 8.6).
    - **Promptly.** An adjudicator SHOULD decide a delivery that has a defect as soon as it finds the defect, so the seller has time to cure. A seller that delivers close to `deliverBy` carries the risk that its defect rejects.
    - **A panel's reject is a verdict.** A `cure` is only for a defect. A delivery that reaches the panel and is rejected there is not returned.
 
 5. **The content key stays private.** The adjudicator uses the content key and the plaintext only to judge. It MUST NOT disclose either, except:
-   1. an `accept` carries the buyer's sealed key the delivery committed, and no other (P 8.5);
+   1. an `accept` carries the buyer's sealed key the delivery committed, and no other (P 8.5); where the delivery commits none and the terms allow that, it carries the sealed key the adjudicator makes by P 8.3 (P 8.8);
    2. an `escalate` carries the content key sealed to the appeal adjudicator's receiving key (P 8.7; P 13, `escalationKeys`);
    3. the judges receive the plaintext through the providers the policy declares (4.2 rule 10).
 6. **Erase at the end.** An adjudicator SHOULD erase the plaintext, the content key and any secret key it made for the deal once the deal is final.
@@ -322,7 +323,7 @@ This appendix is not part of the rules. It records what the reference adjudicato
 | 4.2 rule 6 | The policy names no output schema; the template pair and the aggregation version imply it (ADR-0050 section 4) | Measured |
 | 8.4, after `deliverBy` | When it holds the matching key and the envelope still does not open, `mapIntakeError` maps `key_unwrap_failed` to `adjudicator_unavailable` and signs nothing. A fetched ciphertext that fails its hash maps to `invalid_state` and is retried (`service.ts`, `mapIntakeError`; `unreadable-delivery.test.ts`, the test of a store that returns other bytes). Both should reject after `deliverBy`. Pending crow branch `t-981-cure-notice`, which rejects both, and a missing envelope and a missing ciphertext, after `deliverBy` | Measured |
 | 8.4, before `deliverBy`; 8.7 | No cure. The phase-one contract accepts only `accept`, `reject` and `escalate` (`contracts/src/HoldbackTypes.sol`, `isValidOutcome`) and takes one delivery, in Held only (`_acceptDelivery`). Pending crow branch `t-981-cure-notice`: a cure notice (8.7) for the defects of 8.4 items 1 to 4 and 7, with a cure margin of 60 seconds unless configured, not yet stated with its policy. A failed required check still rejects at any time, and the acceptance format has no cure cap | Measured |
-| 8.1, third fact | At an accept the adjudicator seals the content key to the buyer afresh with a random ephemeral key (`service.ts` line 1048; `packages/core/src/crypto/envelope.ts`, `wrapKey`), and no code reads a `buyerSealedKeyHash` | Measured |
+| 8.1, third fact | At an accept the adjudicator seals the content key to the buyer afresh with a random ephemeral key (`service.ts` line 1048; `packages/core/src/crypto/envelope.ts`, `wrapKey`), and no code reads a `buyerSealedKeyHash`. The next contract version builds this fact (crow-direct/crow#982) | Measured |
 | 9.2 at the appeal | Under D27a, a dispute rule this version reserves (13.2) and Crow runs as a default, a flagged case at the appeal after an escalation rejects unless every seat passes; a timeout there can sign a reject that rests on one family's verdicts, or none (ADR-0043 section 4) | Inferred |
 | 10.1 items 4, 6 | The record carries `plaintextHashVerified` and no result for the other two facts, and no screen version (`spec/schemas/judgment.schema.json`) | Measured |
 | 4.2 rule 4, 9.2 | The decision family minimum is not a policy field. Aggregation fixes it at 2 in code (`packages/judgment/src/aggregate.ts` lines 6 and 7; the frozen copies in `kept/agg-3.ts` and `kept/agg-4.ts`), so a policy cannot set another value | Measured |

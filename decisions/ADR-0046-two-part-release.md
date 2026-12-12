@@ -1,6 +1,6 @@
 # ADR-0046: A release needs the work to pass and the key the seller committed
 
-- **Status:** Proposed, 2026-11-25 (D91). A decision Rafa can overrule. Design only: no code, schema or contract changes with this record.
+- **Status:** Decided, 2026-12-12 (D91). Rafa: "Yes", to adding it to contract version 0.9 before the switch to Base. Proposed 2026-11-25. Where "As decided" below differs from a later section, "As decided" holds.
 - **Date:** 2026-11-25
 - **Raised by:** roadmap row N226, the two-part release (plan task P-20). Rafa, 2026-11-23: payment is released only if the work passes the agreed checks and the key works.
 - **Research:** [`docs/research/2026-11-25-two-part-release.md`](../research/2026-11-25-two-part-release.md): today's three paying paths, prior art with sources, the options, a measured run of the derived seal, and the changes layer by layer.
@@ -11,6 +11,22 @@
 Labels: **measured** (read from the repository at `031bb08c`, or run, with the source), **reported** (another record's measurement), **recalled**, **inferred**, **guessed**. The research note carries the sources.
 
 Four words recur. The **content key** encrypts the work. The **sealed key** is the content key encrypted to the buyer's encryption key: today's key envelope. A **decider** is the adjudicator whose turn it is to decide. A **free look** is a buyer reading the work before it pays.
+
+## As decided, 2026-12-12
+
+The open points take this record's recommendations, which Rafa can overrule. The build follows `hold.md` v0.40001, sections 8 and 13, where this record's shape differs from it.
+
+1. **The key commitment is one field,** `buyerSealedKeyHash`, on the signed delivery: the EIP-712 struct hash of the buyer's `EncryptedKey`, or zero for a delivery that commits no key. `hold.md` section 13 already named it. It replaces `proofs[0].publicInputs[0]`, here and in every section below, and the scheme label takes the place of the entry's `verifier`.
+2. **`proofs` is an optional list of byte strings,** signed as one hash. The contract takes that hash and never the list, so its length cannot make an accept too large to land. The schema allows 4 items at most. A later proof kind that a buyer runs itself goes there, with no contract change.
+3. **`on_decision` is for a standing delivery only,** which is made before its buyer is known and so commits no key. The take of a standing offer sets the rule from the offer: with a file, `on_decision`; without one, `on_decision_and_key`. The tools write `on_decision_and_key` everywhere else, and say plainly when terms name the other.
+4. **A committed key binds under either rule.** Every release under a delivery that commits a key must match it. The key check of section 4 runs whenever the delivery commits a key, and not only under `on_decision_and_key`. An accept therefore always carries the posted delivery, whose hash the contract compares with the stored one.
+5. **No commitment, no fallback.** Under `on_decision_and_key` a delivery that commits no key fails the key check, and the contract releases nothing for it. Under `on_decision`, an early accept or a settlement with the key is refused when the delivery commits none: there is no key to release.
+6. **A mismatch fails like a required check** (open point 2). On the primary's turn before `deliverBy`, it returns the delivery for cure (ADR-0062, D138). After that, or in any other role, it rejects. Section 6 was written before cure existed.
+7. **One step** (open point 1), and **no note hash** of the amendments row (open point 3).
+8. **The outside review of the derived seal** (open point 4) is done: on 2026-11-25 a second model family read the construction in ten points (s09) and found no break. The one point that asked for a change was the two names for "commitment", closed by item 1, and by the salt, which is the delivery's `commitmentId`. It read the design and not our code, so the check before deployment reads the code that implements it.
+9. **The decider estimates the accept's gas before it signs** (open point 6).
+10. **After a reject for a failed key check,** an early accept or a settlement in the grace period (ADR-0048) still pays for the committed key, the one that failed. The contract cannot know why the decider rejected. The record names the reason, and the buyer's tools say so before it signs.
+11. **D85's second fix is not in this version** (D141), so summary item 8 and section 8 hold for the first fix only.
 
 ## Summary
 
@@ -188,7 +204,9 @@ At intake, before any check or judge runs, a decider:
 - **The hold.** No stage, deadline or timeout changes, and nothing new is stored. Funds move on the same signatures and timeouts as today, with one more condition on a key-bearing call. Neither party can take the hold alone.
 - **Defended judgment.** The key check is one more deterministic check that runs before the panel. Nothing from the delivery runs, and the verifier is pinned built-in code. The panel, its seed and its families are unchanged.
 
-## Open points for Rafa
+## Open points when proposed
+
+All six are closed in "As decided".
 
 1. **One step or two.** Recommended: one step, as above. The alternative adds a stage and a second transaction, and also closes the key-in-calldata limit.
 2. **A key mismatch.** Recommended: reject, like any failed required check. The alternative escalates, so that a second adjudicator recomputes before a final reject.
