@@ -27,6 +27,7 @@ The open points take this record's recommendations, which Rafa can overrule. The
 9. **No gas estimate in the decider** (open point 6). It was to guard against a delivery made too large for the accept to land. The contract takes the delivery as fixed-size hashes, and the decider makes the key itself, so nothing the seller chooses changes the accept's size.
 10. **After a reject for a failed key check,** an early accept or a settlement in the grace period (ADR-0048) still pays for the committed key, the one that failed. The contract cannot know why the decider rejected. The record names the reason, and the buyer's tools say so before it signs.
 11. **D85's second fix is not in this version** (D141), so summary item 8 and section 8 hold for the first fix only.
+12. **No `proofKinds` field yet** (section 9), and no fixture for an adjudicator that lacks one. No proof kind exists, and every adjudicator on this version runs the key check: the contract refuses an accept that skips it. The field comes with the first proof kind.
 
 ## Summary
 
