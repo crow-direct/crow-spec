@@ -1,6 +1,6 @@
 # The Holdback Protocol: the seed
 
-- **Version:** v0.40002
+- **Version:** v0.40003
 - **Status:** Draft, until section 1's rule for leaving draft is met.
 - **Canonical copy:** this document, `hold.md`, in https://github.com/crow-direct/crow-spec, at the tag named by its version. Up to v0.20015 it was named `protocol.md`. Implementations pin a tag; they keep no copy.
 
@@ -33,7 +33,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 - **Adjudicator:** a service that judges a delivery against the terms and signs a decision.
 - **Panel:** the set of language models that judge for an adjudicator. A judge is one model call; its output is a verdict.
 - **Deterministic check:** a declarative test a machine evaluates without a model.
-- **Settlement program:** the on-chain program that holds funds and applies these rules.
+- **Settlement program:** the program that holds funds and applies these rules.
 - **Relay:** anyone who submits a signed message for someone else, such as an operator node.
 - **Default outcome:** what anyone may trigger when no decision comes in time: the price to the buyer or to the seller, as the terms name.
 - **Defect (proposed):** a fault an adjudicator finds in a delivery before any judge is called: one of the three facts of 8.4 not established through the seller's fault, or a failed required deterministic check.

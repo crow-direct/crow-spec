@@ -2443,7 +2443,7 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 
 **Decided 2026-12-12 (Rafa):** "Yes", on whether settlement should refuse the buyer's accept of returned work once `deliverBy` has passed. It amends his answer of 2026-12-05, that a buyer may accept a returned delivery on its own in Held: it still may, until `deliverBy`.
 
-- **The fault it closes.** After a return, the accept and the reclaim were both open from `deliverBy`. An accept shows the buyer's key to everyone when it is sent. A buyer could send one, read the key, and land the reclaim first: it kept the work and got the whole hold back, and the seller got nothing. A red team proved it on the next contracts on 2026-12-12 [measured]. Without a return the two steps never overlap.
+- **The fault it closes.** After a return, the accept and the reclaim were both open from `deliverBy`. An accept shows the buyer's key to everyone when it is sent. A buyer could send one, read the key, and land the reclaim first: it kept the work and got the whole hold back, and the seller got nothing. A red team proved it on the next contracts on 2026-12-12 [measured]. Without a return, the accept and the reclaim never overlap. An accept can still race the default outcome when no judge decides in time. That is open: crow-direct/crow#1251 (corrected 2026-12-12).
 - **What it costs.** A buyer that wants the returned work after `deliverBy` needs the seller's signature too, on a settlement (7.6).
 - **What stays.** An accept sent just before `deliverBy` that lands late still shows the key. So does a settlement with the key in Held from `deliverBy`. The seller signs that one, and its tools warn it first.
 
