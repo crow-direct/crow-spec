@@ -1,6 +1,6 @@
 # The Holdback Protocol: the seed
 
-- **Version:** v0.20021
+- **Version:** v0.30001
 - **Status:** Draft, until section 1's rule for leaving draft is met.
 - **Canonical copy:** this document, `hold.md`, in https://github.com/crow-direct/crow-spec, at the tag named by its version. Up to v0.20015 it was named `protocol.md`. Implementations pin a tag; they keep no copy.
 
@@ -17,7 +17,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 - **Precedence.** This document is the one protocol definition. Bindings, schemas, settlement programs, APIs and websites derive from it. A part that contradicts it is a defect in that part. Where this document states no shape, an implementation chooses one that keeps every rule here.
 - **Refining documents.** A document MAY refine sections of this one, such as `adjudication.md` in this repository for sections 8.4 to 8.6 and 9. It names the sections it refines and the version of this document it was checked against, and keeps every rule here. Where it seems to contradict this document, this document holds and the refining document has a defect. This document reads nothing from a refining document.
 - **VM-agnostic.** Sections 2 to 10, 12 and 13 hold for any virtual machine. Platform-specific choices, such as a signature scheme, a hash function or an integer width, belong to a binding (section 11). A binding MUST define every primitive in section 5 and MUST keep every rule in this document.
-- **Version.** This document's version is `v0.2` followed by a four-digit counter. Every published change adds one to the counter. The `v0.2` part moves only by the editor's decision, and MUST move whenever a signed message's fields change. This version does not enter a signing domain, so a change to this document never invalidates a signature. Each deployment states the protocol version its domain carries (section 14), which changes as section 5.3 requires.
+- **Version.** This document's version is `v0.3` followed by a four-digit counter. Every published change adds one to the counter. The `v0.3` part moves only by the editor's decision, and MUST move whenever a signed message's fields change. This version does not enter a signing domain, so a change to this document never invalidates a signature. Each deployment states the protocol version its domain carries (section 14), which changes as section 5.3 requires.
 - **Proposed.** A rule marked "(proposed)" is not yet settled in this version and may change.
 - **Leaving draft.** This document leaves draft status only when two implementations written independently of each other, for the same binding, pass that binding's test vectors and complete one deal with each other at every conformance level they claim (section 12).
 
@@ -159,7 +159,7 @@ After a reject:
 | Redeliver (proposed) | Seller | Rejected, an attempt left, before the grace period ends | Delivered, judged as a first delivery (7.3) |
 | Refund | No one; a timeout | Rejected, when the grace period ends | Refunded |
 
-**A reject ends what was signed before it.** An accept and a settlement each say whether they apply after a reject (`afterReject`, section 13). Settlement MUST take one with `afterReject` only in Rejected, and one without it only before any reject. So a message signed while the work was being judged never overrides the reject, and the parties sign a new one during the grace period if they still want it.
+**A reject ends what was signed before it.** An accept and a settlement each say whether they apply after a reject (`afterReject`, section 13). Settlement MUST take one with `afterReject` only in Rejected, and one without it only in the other states where the step is allowed. So a message signed while the work was being judged never overrides the reject, and the parties sign a new one during the grace period if they still want it. Nor does a message signed for one delivery work on the next: once a delivery is posted both messages name its hash, and that hash covers the `attempt`, so it changes even when the seller sends the same bytes again.
 
 With a grace period of 0, a reject refunds at once. `Released`, `Refunded`, `Settled` and `Varied` are final when written.
 

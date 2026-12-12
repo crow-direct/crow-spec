@@ -1,12 +1,12 @@
 # The Holdback protocol
 
-Version: v0.20021. Status: draft, started 2026-11-30.
+Version: v0.30001. Status: draft, started 2026-11-30.
 
 This repository holds three canonical documents, each named by what it covers. Two define the Holdback protocol; the third defines the separate Vault protocol.
 
 | Document | Covers | Version and tags | Precedence |
 | --- | --- | --- | --- |
-| [`hold.md`](hold.md) | The hold: terms both parties sign, a hold no one controls alone, and a verdict from adjudicators the parties chose. Named `protocol.md` up to v0.20015. | `v0.2nnnn` | The one protocol definition. It stands alone and takes precedence over every other part. |
+| [`hold.md`](hold.md) | The hold: terms both parties sign, a hold no one controls alone, and a verdict from adjudicators the parties chose. Named `protocol.md` up to v0.20015. | `v0.3nnnn` | The one protocol definition. It stands alone and takes precedence over every other part. |
 | [`adjudication.md`](adjudication.md) | What any adjudicator the parties name must do to interoperate (ADR-0061). | `adjudication-v0.1nnnn` | Normative. It refines `hold.md` sections 8.4 to 8.6 and 9 and keeps every rule there; where the two seem to disagree, `hold.md` holds. |
 | [`vault.md`](vault.md) | A second, separate protocol: spending policies for agents, scoped to commerce controls and approvals; Crow Vault runs on it (ADR-0060). | `vault-v0.1nnnn` | It stands alone and takes precedence over every implementation of it. It does not depend on `hold.md`, and `hold.md` does not depend on it. |
 

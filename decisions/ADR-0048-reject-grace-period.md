@@ -154,7 +154,9 @@ Rafa decided it on 2026-12-12: "Yes, cancel them". An external model's review of
 
 **The problem.** Sections 3 and 4 took the messages as they were, and nothing in them says which side of a reject they are for. While the work is judged, the parties may discuss a split, and the seller may hold one the buyer signed. With no grace period a reject closes the deal, so that split dies. With one, the seller could wait for the reject and then submit it. On a price of 26 tUSD, a half split signed before the reject paid the seller 13 [measured]; without a grace period the buyer gets all 26 back. The buyer's accept had the same flaw. An adjudicator that saw an accept coming could also reject first and keep its fee, and the accept still paid the seller.
 
-**The rule.** The accept and the settlement carry a signed `afterReject`. Settlement takes a message with true only in `Rejected`, and one with false only before any reject. During the grace period the parties sign again, knowing the reject and that the fee is spent.
+**The rule.** The accept and the settlement carry a signed `afterReject`. Settlement takes a message with true only in `Rejected`, and one with false only in the other states where the step is allowed. During the grace period the parties sign again, knowing the reject and that the fee is spent.
+
+**After a redelivery** (ADR-0054, not built), the deal is in Delivered again and takes messages with false. One signed for the first delivery does not work on the second, and one signed after the first reject does not work after the second: both messages name the posted delivery's hash, and the hash covers the attempt, even when the seller sends the same bytes again.
 
 **Alternatives.**
 

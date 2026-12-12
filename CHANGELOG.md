@@ -1,13 +1,13 @@
 # Changelog
 
-The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.2` followed by a four-digit counter, and those of `vault.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
+The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.3` followed by a four-digit counter (`v0.2` up to v0.20020), and those of `vault.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
-## v0.20021, adjudication v0.10011 and appeals-and-bonds v0.10004, 2026-12-12
+## v0.30001, adjudication v0.10011 and appeals-and-bonds v0.10004, 2026-12-12
 
-A reject ends every accept and settlement signed before it (D140, an amendment to ADR-0048). Two signed messages gain a field, `afterReject`, so a deployment that adopts it publishes a new domain version; the next contracts carry it in 0.9, which is not deployed yet.
+A reject ends every accept and settlement signed before it (D140, an amendment to ADR-0048). Two signed messages gain a field, `afterReject`. A signed message's fields changed, so the first part of the version moves from `v0.2` to `v0.3` and the counter starts again, by Rafa's decision of 2026-12-12 ("Yes, v0.3"). The document's version enters no signing domain: the next contracts carry the field in domain 0.9, as planned, and they are not deployed yet.
 
-- `hold.md`: 7.2 states the rule, 7.6 rule 1 names the field for a waiver, and section 13 adds `afterReject` to Accept and Settlement.
-- `adjudication.md` and `appeals-and-bonds.md`: only the lines that name the new versions. `README.md`, `lineage.md` and `standards.md` name v0.20021.
+- `hold.md`: section 1 names the new first part, 7.2 states the rule by the deal's state, 7.6 rule 1 names the field for a waiver, and section 13 adds `afterReject` to Accept and Settlement.
+- `adjudication.md` and `appeals-and-bonds.md`: only the lines that name the new versions. `README.md`, `lineage.md` and `standards.md` name v0.30001, and `CONTRIBUTING.md` the new first part.
 
 ## v0.20020, adjudication v0.10010 and appeals-and-bonds v0.10003, 2026-12-11
 

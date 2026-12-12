@@ -2399,9 +2399,10 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 
 **Decided 2026-12-12 (Rafa):** "Yes, cancel them", on whether a reject should cancel settlements and accepts signed before it.
 
-- **The rule.** The buyer's accept and the settlement both parties sign carry a signed `afterReject`. Settlement takes one with true only while a reject holds the price, and one with false only before any reject.
+- **The rule.** The buyer's accept and the settlement both parties sign carry a signed `afterReject`. Settlement takes one with true only in Rejected, and one with false only in the other states where the step is allowed. A message never carries over to a later attempt, because it names the delivery's hash, which covers the attempt.
 - **Why.** With a grace period, a seller could hold a split the buyer signed during judging, wait for a reject, and take its share of a price due back to the buyer: 13 of 26 tUSD in the test [measured]. An adjudicator could also land a reject just ahead of an accept, keep its fee, and the accept still paid the seller.
 - **What it costs.** After a reject the parties sign again. The next contracts carry the field in domain 0.9, which no deployment uses yet.
+- **The document's version.** A signed message's fields changed, so `hold.md` moves from `v0.2` to `v0.3`, at v0.30001 (Rafa, 2026-12-12: "Yes, v0.3"). The signing domain of the next contracts stays 0.9.
 
 **Litmus tests.** Neutrality: no actor gains a power. The hold: unchanged; every path ends at a timeout. Defended judgment: a settlement signed before the judgment no longer overrides it.
 
