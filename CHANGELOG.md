@@ -2,6 +2,14 @@
 
 The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.4` followed by a four-digit counter (`v0.2` up to v0.20020, `v0.3` for v0.30001), and those of `vault.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## v0.40003, adjudication v0.10014 and appeals-and-bonds v0.10007, 2026-12-12
+
+Wording only. No rule and no signed message changes.
+
+- `hold.md`: the definition of the settlement program no longer says it is on chain. Where it runs is a binding's choice (section 11).
+- `decisions/decisions-today.md`, D142: an accept can still race the default outcome (crow-direct/crow#1251).
+- `adjudication.md` and `appeals-and-bonds.md`: only the lines that name the new versions. `README.md`, `lineage.md` and `standards.md` name v0.40003.
+
 ## v0.40002, adjudication v0.10013 and appeals-and-bonds v0.10006, 2026-12-12
 
 After a return for cure, the buyer may accept the returned delivery only until `deliverBy` (D142, an amendment to ADR-0062). No signed message's fields change.
