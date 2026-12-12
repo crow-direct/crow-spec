@@ -24,7 +24,7 @@ The open points take this record's recommendations, which Rafa can overrule. The
 6. **A mismatch fails like a required check** (open point 2). On the primary's turn before `deliverBy`, it returns the delivery for cure (ADR-0062, D138). After that, or in any other role, it rejects. Section 6 was written before cure existed.
 7. **One step** (open point 1), and **no note hash** of the amendments row (open point 3).
 8. **The outside review of the derived seal** (open point 4) is done: on 2026-11-25 a second model family read the construction in ten points (s09) and found no break. The one point that asked for a change was the two names for "commitment", closed by item 1, and by the salt, which is the delivery's `commitmentId`. It read the design and not our code, so the check before deployment reads the code that implements it.
-9. **The decider estimates the accept's gas before it signs** (open point 6).
+9. **No gas estimate in the decider** (open point 6). It was to guard against a delivery made too large for the accept to land. The contract takes the delivery as fixed-size hashes, and the decider makes the key itself, so nothing the seller chooses changes the accept's size.
 10. **After a reject for a failed key check,** an early accept or a settlement in the grace period (ADR-0048) still pays for the committed key, the one that failed. The contract cannot know why the decider rejected. The record names the reason, and the buyer's tools say so before it signs.
 11. **D85's second fix is not in this version** (D141), so summary item 8 and section 8 hold for the first fix only.
 
