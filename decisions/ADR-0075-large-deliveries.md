@@ -19,7 +19,9 @@ One delivery with a few dozen files needs no sample and no judges. So the first 
 
 - **A check kind, `files_present`.** The delivery stays one signed JSON document of at most 1 MiB, and a place in it holds the list: the data key, the hash of each piece, and each file's path, size and SHA-256. No signed message and no contract changes, so it works on the contracts that run today.
 - **The adjudicator fetches every piece** from the stores the terms name and accepts only when every file is present and whole. Section 5's store rules apply. The seller cannot add stores in this version.
-- **Terms with this check have no rubric,** because judges would see the data key.
+- **Terms with this check have no rubric and no optional check,** because judges could see the data key.
+- **Fetching runs outside judging.** Each deal with files has a loop of its own, so it cannot delay another deal. A primary takes files only from sellers its host names, a few open deals from each, and no more bytes than fit its window. It declines the rest before funding. Opening it to any seller needs a limit across all sellers, which is later work.
+- **A refund for a missing piece** needs two looks after `deliverBy`, 60 s apart when the turn allows it.
 
 | Left for later | What the parties do meanwhile |
 | --- | --- |
