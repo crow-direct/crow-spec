@@ -36,7 +36,7 @@ The seller makes the folders, so the terms fix their shape. They state:
 4. the largest total size, number of files and table;
 5. the sample size `n` and the accept number `c`.
 
-Code checks 1 to 4, the sizes before any piece is fetched, and a breach is a defect. Fewer than `n` items is a defect unless the terms say otherwise. Terms with `c` not below `n` contradict themselves, and the adjudicator declines them. Without 1 and 2 a seller could hide every bad file in one folder, or deliver two items where 1,000 were meant.
+Code checks the paths, sizes and counts of 1 to 4; only the total and table sizes can be checked before the pieces are fetched. A breach is a defect. Fewer than `n` items is a defect unless the terms say otherwise. Terms with `c` not below `n` contradict themselves, and the adjudicator declines them. Without 1 and 2 a seller could hide every bad file in one folder, or deliver two items where 1,000 were meant. A minimum alone does not stop a seller from adding many good items to thin out the bad ones; an exact number or a maximum does.
 
 ### 3. What the buyer can check before it pays
 
@@ -58,7 +58,7 @@ So a tool warns the buyer before it signs terms where the seller runs the only s
 
 It does not reveal file names, file sizes, or how many files or items there are.
 
-**Who sees it:** whoever can read the deal's terms. In a public deal the sheet is in clear, and anyone can read the delivery's ciphertext [measured: crow `docs/privacy-baseline.md`]. Anyone can then copy the encrypted pieces, and keep them in case a key leaks later. In a private deal (D135) there is one sheet, encrypted once under a sheet key. The object carries that key sealed to the buyer and to each named adjudicator. The buyer's sealed copy follows P 8.3's deterministic rule, so the adjudicator recomputes it, and a mismatch is a defect. The buyer and the adjudicator therefore read the same sheet. A location that works as a password, such as a presigned link, belongs only in a sealed sheet.
+**Who sees it:** whoever can read the deal's terms. In a public deal the sheet is in clear, and anyone can read the delivery's ciphertext [measured: crow `docs/privacy-baseline.md`]. Anyone can then copy the encrypted pieces, and keep them in case a key leaks later. In a private deal (D135) there is one sheet, encrypted once under a fresh sheet key of its own. The object carries that key sealed to the buyer and to each named adjudicator. The buyer's sealed copy follows P 8.3's deterministic rule, so the adjudicator recomputes it, and a mismatch is a defect. The buyer and the adjudicator therefore read the same sheet. A location that works as a password, such as a presigned link, belongs only in a sealed sheet. A standing offer cannot use a sealed sheet, because its buyer is not known yet.
 
 ### 4. The order of work
 
@@ -75,12 +75,11 @@ A defect the primary finds before `deliverBy` goes back to the seller to fix, as
 
 Today an adjudicator reads from a store it chose (A 8.3, ADR-0066). Here the parties choose, and one of them may run it. So these rules replace A 8.3 and A 8.4 for pieces:
 
-- **Any matching copy will do.** A piece is known by its hash, so where it comes from does not matter. The seller may always add places beyond those the terms name. An honest seller can therefore protect itself from a store the buyer runs, and the buyer from a store the seller runs.
-- **A defect** is a piece for which every listed place answers, and none supplies it.
-- **Silence passes the turn,** when a piece is missing and any listed place does not answer in time.
-- **Fetching is guarded.** The adjudicator follows no redirect and fetches no private network address.
-- **A fallback fetches early.** It may fetch the encrypted pieces from the moment of delivery. If it does so before its public seed appears, a store cannot wait for the draw and then choose whether to answer.
-- **What remains.** A party that runs the only store can stop any decision. Today's contracts then refund the buyer. Tools warn the seller before it signs terms where the buyer runs the only store, and warn the buyer where a default would pay the seller.
+- **Any matching copy will do.** A piece is known by its hash, so where it comes from does not matter. The seller may add places beyond those the terms name, up to a number the adjudicator states, and so protect itself from a store the buyer runs. The buyer's protection is the store it agrees to in the terms.
+- **Silence passes the turn** only when no place supplies the piece and a place *the terms name* does not answer in time. A silent place that the seller added counts as a place without the piece. Otherwise a seller could hold back a piece, list a dead address, and skip every adjudicator.
+- **Any other missing piece is a defect.**
+- **Fetching is guarded.** The adjudicator follows no redirect, fetches no private network address, and stops after a total time it states.
+- **What remains.** A party that runs the only store can stop any decision, or force a reject after `deliverBy` by answering that it holds nothing. A seller's store can also wait for the fallback's public seed and go quiet on a bad draw. Today's contracts then refund the buyer in every case, so this wins the seller no payment. Tools warn the seller before it signs terms where the buyer runs the only store, and warn the buyer where a default would pay the seller.
 
 ### 6. The sample
 
@@ -89,14 +88,14 @@ Today an adjudicator reads from a store it chose (A 8.3, ADR-0066). Here the par
 - **The fallback** uses its beacon seed, public only after `judgeBy`, when no delivery can change.
 - **The appeal adjudicator judges the same items** as the adjudicator that escalated, whose decision revealed the seed. It seats its own panel from its own seed.
 - **A deal that samples names a verifier that checks seeds.**
-- **A stronger choice the terms may make.** The primary mixes its seed with the first public random value after `deliverBy`. A leaked seed is then worthless, and the seller can still fix faults up to the deadline. The decision waits for `deliverBy`. Anyone can recompute the draw, but settlement does not check the public part.
+- **A stronger choice the terms may make.** The primary mixes its seed with a public random value: the first one after the later of `deliverBy` and the time of the delivery, plus the deployment's beacon margin (P 7.3 rule 8). A seed leaked before then does not show the sample, and the seller can still fix faults up to the deadline. The decision waits for that value. If it never comes, the turn passes. Anyone can recompute the draw, but settlement does not check the public part.
 
 ### 7. One rule keeps the sample unknown
 
 **Until its decision, an adjudicator does nothing the seller can observe that depends on the sample.** In particular:
 
 1. **It computes the sample only after step 3 passes.** Until then every piece is handled alike. If it knew the sample while fetching, its speed could show which pieces it kept.
-2. **It never fetches only the sampled items.** It keeps all the encrypted pieces until it decides, or fetches all of them again.
+2. **It fetches once.** It keeps all the encrypted pieces until it decides. A second fetch, even of everything, could show by its speed which pieces matter.
 3. **A sampled item that fails is a result, never a defect.** It is counted and is not returned for a fix.
 
 ### 8. Counting
@@ -157,7 +156,7 @@ The test: 1,000 items, 150 of them bad, 50 sampled, accept at 2 bad or fewer. An
 
 - **An adjudicator that works with the seller.** It can tell the seller the seed, and the seller then makes only the sampled items good. The record looks clean, and the buyer's evidence is the bad items it finds outside the sample, not proof of the leak. It can also pass its turn after a bad draw, so the fallback draws again. The parties chose it. The stronger choice in section 6 stops the leak, not the passed turn.
 - **A buyer that could not copy.** If the only store closes to the buyer, an accept leaves it a key to nothing (section 3).
-- **Time and cost.** Each deciding adjudicator reads everything. One terabyte takes about 2.2 hours at 1 Gbit/s [computed], and as much disk if it keeps the pieces. Judging 50 items with three seats takes 150 model calls, where a delivery today takes 3 [computed]. The adjudicator prices this, and the parties set the windows.
+- **Time and cost.** Each deciding adjudicator reads everything. One terabyte takes about 2.2 hours at 1 Gbit/s [computed], and as much disk, since it keeps the pieces until it decides. Judging 50 items with three seats takes 150 model calls, where a delivery today takes 3 [computed]. The adjudicator prices this, and the parties set the windows.
 - **A very long sheet.** Crow's live services store 1 MiB for a delivery, about 15,000 piece hashes written as hexadecimal JSON [computed]. That is about 1 TB at 64 MiB a piece. Larger pieces or several deals go further.
 - **Standing offers.** Buyers of one prepared dataset receive the same data key. A buyer that leaks it leaks the dataset, as it could by sharing the files.
 - **Truth.** The design proves the files are whole, as listed and as the checks and judges found them. It does not prove they are true.
@@ -175,7 +174,7 @@ The test: 1,000 items, 150 of them bad, 50 sampled, accept at 2 bad or fewer. An
 
 ## Review
 
-One red-team reviewer read the first version on 2026-12-16 with the threat model and the litmus tests, and without the earlier drafts. It confirmed the figures above and could not redraw the sample when the adjudicator computes it only after step 3. Its findings:
+One red-team reviewer read the first version on 2026-12-16 with the threat model and the litmus tests, and without the earlier drafts. It recomputed the exact figures above and could not redraw the sample when the adjudicator computes it only after step 3. Its findings:
 
 | Finding | Answer |
 | --- | --- |
@@ -191,3 +190,16 @@ One red-team reviewer read the first version on 2026-12-16 with the threat model
 | Medium: the buyer's early check and what the sheet reveals were overstated | Corrected: section 3 |
 | Medium: use a fresh data key for every fix | Declined: one missing file would mean uploading everything again. The leak, which pieces changed, is stated |
 | Low: four wording and arithmetic points | Fixed |
+
+The same reviewer then read the answers and attacked the new text. It closed the two-sheets finding and five of the medium ones, and raised these:
+
+| Finding | Answer |
+| --- | --- |
+| High: a dead address added by the seller turned a defect into a passed turn | Fixed: section 5, only a place the terms name can pass a turn by silence |
+| Medium: the stronger choice used a value that a late delivery could already know | Fixed: section 6, the later of two times plus the margin |
+| Medium: fetching everything a second time can also show the sample | Removed: section 7, rule 2 |
+| Medium: a minimum number of items does not stop thinning | Stated: section 2 |
+| Medium: an early fetch by the fallback does not hold | Removed. The limit is stated in section 5 |
+| Low: seven smaller points | Fixed |
+
+Nobody has reviewed the text since these last edits.

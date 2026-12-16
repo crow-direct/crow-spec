@@ -2482,7 +2482,7 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 - **The buyer's early check is now true.** Fingerprints and locations of the encrypted pieces are readable by whoever can read the terms. They reveal the total size, the place and the time, and which pieces are reused.
 - **The sample can no longer be redrawn.** It comes from the adjudicator's committed seed, which stays secret until the decision, and nothing the seller can observe depends on it. An adjudicator that leaks its seed still defeats it, so the terms may ask for a public random value after `deliverBy` as well.
 - **The terms fix the shape of an item and the number of items,** so a seller cannot hide bad files in one item.
-- **Review.** One fresh red-team pass: five high findings, all answered in the record.
+- **Review.** One fresh red-team reviewer, two passes: six high findings, all answered in the record.
 - **No build.** It waits for a deal that needs it. The first drone deal does not.
 
 **Litmus tests.** Neutrality: the store is a new actor; if it goes quiet, the deal ends by its timeouts. The hold: unchanged. Defended judgment: no sample is drawn again because of its result.
