@@ -1,7 +1,7 @@
 # ADR-0024: Private deals and the end-to-end encrypted API
 
 - **Status:** Accepted by Rafa, 2026-11-01 (D34), as amended after the research pass.
-- **Since this record (reviewed 2026-12-10):** built in schema v0.8, and deferred on the live service through the pilots (D70); taken up again on 2026-12-11 (D135, the first amendment at the end). Amended on 2026-12-16 so that a contract can read its own private deal (the second amendment; schema v0.28). Amended by ADR-0030 (an adjudicator's key travels in its signed registration), ADR-0033 (a per-deal key need not hold funds) and ADR-0057 (the operator mailbox becomes the request inbox).
+- **Since this record (reviewed 2026-12-10):** built in schema v0.8, and deferred on the live service through the pilots (D70); taken up again on 2026-12-11 (D135, the first amendment at the end). Amended on 2026-12-16 so that a contract can read its own private deal (the second amendment; schema v0.29). Amended by ADR-0030 (an adjudicator's key travels in its signed registration), ADR-0033 (a per-deal key need not hold funds) and ADR-0057 (the operator mailbox becomes the request inbox).
 - **Date:** 2026-11-01 (amended the same day after the research pass)
 - **Raised by:** Rafa, 2026-11-01: make "private escrow" true end to end; the operator should not be able to read the deal either (T-207). Rafa, 2026-11-01: identity, discovery and negotiation stay outside the protocol; per-deal keys by default (D35, rails not a record-keeper). Builds on ADR-0020 (D16), ADR-0012, ADR-0017 (D13), ADR-0023's version rule, D26 and D32.
 - **Changes:** schema v0.8; `packages/core`, `packages/sdk`, `apps/operator`, `examples/`, `docs/api.md`, `docs/neutrality.md`; handoff to T-202/T-205 (settlement view, events) and T-207 (acceptance criteria).
@@ -172,7 +172,7 @@ An offer nobody takes expires at `offerExpiresAt`. The operators close it 60 s l
 
 ### 7. The clients choose `private`
 
-The client helpers offer at `private` unless the caller picks another level. A buyer names the level it wants in its quote request; a seller that does not know the field, or offers public terms only, refuses the request before it publishes anything, and the buyer's tool asks again for public terms unless its owner insists on private ones. So a tool from before this change still buys and sells, at `public`. Standing offers stay `public`: anyone may take one (ADR-0040 §7). A buyer that is a contract, such as a vault, cannot sign a ReadToken, so it reads a private contract from the sealed offer in its seller's quote. (Since schema v0.28 it can sign one: see the amendment of 2026-12-16.)
+The client helpers offer at `private` unless the caller picks another level. A buyer names the level it wants in its quote request; a seller that does not know the field, or offers public terms only, refuses the request before it publishes anything, and the buyer's tool asks again for public terms unless its owner insists on private ones. So a tool from before this change still buys and sells, at `public`. Standing offers stay `public`: anyone may take one (ADR-0040 §7). A buyer that is a contract, such as a vault, cannot sign a ReadToken, so it reads a private contract from the sealed offer in its seller's quote. (Since schema v0.29 it can sign one: see the amendment of 2026-12-16.)
 
 ### 8. No contract change
 
@@ -200,7 +200,7 @@ The red-teamer agent wrote 17 attack tests against the first build. It found no 
 
 - **Status:** Proposed in the pull request that builds it, for `contracts-next`. Rafa can overrule it, as any ADR here.
 - **Raised by:** the owner's approval page (D143). When the judges reject work in a private deal, the page must tell the vault's owner why. The vault is the buyer, and it could not ask: a `ReadToken` took a 65-byte key signature only.
-- **Changes:** schema v0.28; `apps/operator/src/read-auth.ts` and `server.ts`; `docs/api.md`. No contract, no signed struct and no commitment ID changes.
+- **Changes:** schema v0.29; `apps/operator/src/read-auth.ts` and `server.ts`; `docs/api.md`. No contract, no signed struct and no commitment ID changes.
 
 ### Decision
 
