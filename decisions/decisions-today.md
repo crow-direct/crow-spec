@@ -2475,14 +2475,14 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 
 **Status:** decided, 2026-12-16.
 
-**Decided 2026-12-16 (Rafa):** "wait until final", on when Crow should delete a settled deal's readable content on Base. It amends his rule of 2026-12-03, that the rails keep nothing readable once a deal is settled. On a chain with a sequencer, "settled" now means settled and past changing.
+**Decided 2026-12-16 (Rafa):** "wait until final", on when Crow should delete a settled deal's readable content on Base; and "Wait 25 minutes", the same day, to the question "On Base, when should Crow delete a paid deal's content?". It amends his rule of 2026-12-03, that the rails keep nothing readable once a deal is settled. On a chain with a sequencer, "settled" now means settled and past changing.
 
 - **Why.** Base's one sequencer can take back its last one to two minutes of blocks. A release taken back after the deletion left Crow with nothing to work from, and the buyer would be refunded for work already approved.
-- **How long.** Until the contract shows the deal finished at the newest block that Ethereum has made final: about 25 minutes on Base.
-- **What the operators do meanwhile.** They keep the signed calls. When a step is taken back, they send the same signed message again. They never judge the work a second time.
-- **What it costs.** Readable content stays on Crow's servers about 25 minutes longer, after a deal in which they already held it. When no node can say what is final, it stays longer, and the log says so.
+- **How long.** Until the contract shows the deal finished at the newest block that Ethereum has made final: about 25 minutes on Base. The chain's own finality ends the wait, not a fixed clock. Refunds and agreed splits wait the same way.
+- **What the operators do meanwhile.** They keep the signed calls. When a step is taken back, they send the same signed message again. If that cannot land, the deal goes back to the stage the contract holds, with its content, and goes on from there. Once the deal settles again, the wait starts over.
+- **What it costs.** Readable content stays on Crow's servers about 25 minutes longer, after a deal in which they already held it. When no node can say what is final, or Ethereum stops making blocks final, it stays longer, and the log says so.
 - **Where it does not apply.** Ethereum Sepolia deletes at once, as before. So does an offer that expired unfunded.
 
-**Litmus tests.** Neutrality: stronger; a rewrite by the sequencer no longer undoes an approved payment while its deadline stands. The hold: unchanged. Defended judgment: unchanged; no panel runs twice.
+**Litmus tests.** Neutrality: stronger; a rewrite by the sequencer no longer undoes an approved payment while its deadline stands. The hold: unchanged. Defended judgment: the same signed decision is sent again, so no panel is re-rolled. The fallback judges only when the primary's decision is off the chain and past its deadline.
 
 **Overrule by:** making `settledForGood` in crow's `packages/settlement/evm/evm-settlement.ts` answer yes at once.

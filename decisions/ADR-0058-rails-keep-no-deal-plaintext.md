@@ -140,16 +140,16 @@ The red-teamer agent ran 9 attack tests against the first build (`apps/demo-clou
 
 ## Amendment, 2026-12-16: the deletion waits for finality on a chain with a sequencer (D144)
 
-Rafa, 2026-12-16: "wait until final".
+Rafa, 2026-12-16: "wait until final"; and, to "On Base, when should Crow delete a paid deal's content?", "Wait 25 minutes".
 
 Section 1 says a deal is settled at its `finalAt`, and that on a chain a decision is final as soon as it lands. On Base that is one sequencer's word until a batch reaches Ethereum, and the sequencer can take back its last one to two minutes of blocks until then.
 
 - **The rule.** On such a chain the rails delete once the contract's stage, read at the newest block Ethereum has made final, is Released, Refunded or Settled. `finalAt` in the state view does not change. The limit is the chain's own finality and never a timer.
-- **No answer is not a yes.** When no node can serve that read, the content stays and the operator logs it.
-- **Until then** the operator keeps the deal's signed calls, and sends the same call again when a step is missing from the chain. The calls go with the content.
+- **No answer is not a yes.** When no node can serve that read, the content stays and the operator logs it. The same holds while Ethereum makes no block final; the operator then logs it every hour.
+- **Until then** the operator keeps the deal's signed calls, and sends the same call again when a step is missing from the chain. If the step cannot land, the deal goes back to the stage the contract holds, with its content, and the wait starts over once it settles again. The calls go with the content.
 - **Unchanged:** what is deleted, the signed deletion record, Ethereum Sepolia, SimChain, and an offer that expired unfunded.
 
-Built in crow-direct/crow#1306, on top of crow-direct/crow#1305.
+Built in crow-direct/crow#1305.
 
 ## Litmus tests
 
