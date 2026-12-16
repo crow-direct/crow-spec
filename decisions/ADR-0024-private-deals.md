@@ -1,7 +1,7 @@
 # ADR-0024: Private deals and the end-to-end encrypted API
 
 - **Status:** Accepted by Rafa, 2026-11-01 (D34), as amended after the research pass.
-- **Since this record (reviewed 2026-12-10):** built in schema v0.8, and deferred on the live service through the pilots (D70); taken up again on 2026-12-11 (D135, the amendment at the end). Amended by ADR-0030 (an adjudicator's key travels in its signed registration), ADR-0033 (a per-deal key need not hold funds) and ADR-0057 (the operator mailbox becomes the request inbox).
+- **Since this record (reviewed 2026-12-10):** built in schema v0.8, and deferred on the live service through the pilots (D70); taken up again on 2026-12-11 (D135, the first amendment at the end). Amended on 2026-12-16 so that a contract can read its own private deal (the second amendment; schema v0.28). Amended by ADR-0030 (an adjudicator's key travels in its signed registration), ADR-0033 (a per-deal key need not hold funds) and ADR-0057 (the operator mailbox becomes the request inbox).
 - **Date:** 2026-11-01 (amended the same day after the research pass)
 - **Raised by:** Rafa, 2026-11-01: make "private escrow" true end to end; the operator should not be able to read the deal either (T-207). Rafa, 2026-11-01: identity, discovery and negotiation stay outside the protocol; per-deal keys by default (D35, rails not a record-keeper). Builds on ADR-0020 (D16), ADR-0012, ADR-0017 (D13), ADR-0023's version rule, D26 and D32.
 - **Changes:** schema v0.8; `packages/core`, `packages/sdk`, `apps/operator`, `examples/`, `docs/api.md`, `docs/neutrality.md`; handoff to T-202/T-205 (settlement view, events) and T-207 (acceptance criteria).
@@ -172,7 +172,7 @@ An offer nobody takes expires at `offerExpiresAt`. The operators close it 60 s l
 
 ### 7. The clients choose `private`
 
-The client helpers offer at `private` unless the caller picks another level. A buyer names the level it wants in its quote request; a seller that does not know the field, or offers public terms only, refuses the request before it publishes anything, and the buyer's tool asks again for public terms unless its owner insists on private ones. So a tool from before this change still buys and sells, at `public`. Standing offers stay `public`: anyone may take one (ADR-0040 §7). A buyer that is a contract, such as a vault, cannot sign a ReadToken, so it reads a private contract from the sealed offer in its seller's quote.
+The client helpers offer at `private` unless the caller picks another level. A buyer names the level it wants in its quote request; a seller that does not know the field, or offers public terms only, refuses the request before it publishes anything, and the buyer's tool asks again for public terms unless its owner insists on private ones. So a tool from before this change still buys and sells, at `public`. Standing offers stay `public`: anyone may take one (ADR-0040 §7). A buyer that is a contract, such as a vault, cannot sign a ReadToken, so it reads a private contract from the sealed offer in its seller's quote. (Since schema v0.28 it can sign one: see the amendment of 2026-12-16.)
 
 ### 8. No contract change
 
@@ -195,3 +195,44 @@ The red-teamer agent wrote 17 attack tests against the first build. It found no 
 - **Neutrality: passes.** No adjudicator depends on another, or on the seller after the offer, to read the terms. An adjudicator that cannot open them passes its turn on the existing deadlines.
 - **The hold: not affected.**
 - **Defended judgment: passes.** The judges get the same input as in a public deal, except that check and criterion names are positional.
+
+## Amendment (2026-12-16): a contract reads its own private deal (crow#1273)
+
+- **Status:** Proposed in the pull request that builds it, for `contracts-next`. Rafa can overrule it, as any ADR here.
+- **Raised by:** the owner's approval page (D143). When the judges reject work in a private deal, the page must tell the vault's owner why. The vault is the buyer, and it could not ask: a `ReadToken` took a 65-byte key signature only.
+- **Changes:** schema v0.28; `apps/operator/src/read-auth.ts` and `server.ts`; `docs/api.md`. No contract, no signed struct and no commitment ID changes.
+
+### Decision
+
+1. **A buyer or a seller that is a contract may sign a `ReadToken`.** `viewer` is the contract's address, and `signature` is what its ERC-1271 `isValidSignature` takes. The operator checks it as it checks that party's other signatures (ADR-0040 §5). An adjudicator still signs with its key.
+2. **The order of the checks:** the deal, the operator, the expiry, whether the viewer is a party or an involved adjudicator, the key signature, and only then the contract. So a stranger's contract is never asked. The buyer's and the seller's addresses are public at every level, so the order tells a stranger nothing new.
+3. **The contract is asked on every read, and no answer is kept.** When a vault's agent is paused or replaced, or its budget is closed, the vault says no, and the agent loses the record on its next read. What it read before, it keeps.
+4. **Limits.** A signature is at most 2,048 bytes. One client gets 60 contract reads a minute. An operator runs at most 16 at once, 6 for one deal and 2 for one client. Past a limit the answer is 429 `rate_limited`. Discovery publishes the first as `limits.contractReads`. These numbers are the operator's, not the protocol's.
+5. **A chain that does not answer within 5 s opens nothing.** The read fails, and the party asks again or asks the other operator.
+6. **List reads and the request inbox take a key's signature only.** They name no deal, so there is no party to check before the contract is asked, and anyone could spend the operator's chain calls.
+
+### What it does not protect
+
+- **A contract that accepts anyone's signature shows its deal to anyone,** the counterparty's half included: the order, the events and the record. A seller that deals with a contract buyer trusts that contract to keep the deal private, as it trusts a key buyer to keep its key.
+- **An operator's own view of the chain decides.** One that reads an old block may accept an agent that has just been stopped, until it catches up.
+
+- **A vault reads only while it has the deal open.** It answers from its funding until `close`, which anyone may call once the deal has ended. So the buyer's tool saves the record first. Changing that is a change to the vault, not to this protocol.
+- **Three or more clients together can delay one contract's reads at one operator,** by keeping that deal's 6 places full with junk signatures. No money moves, and the other operator counts separately.
+
+### Red team (2026-12-16)
+
+The red-teamer agent found no way to read another party's deal [measured on a local chain and SimChain]. Its two Medium and two of its three Low findings were about availability: places shared by everyone, a silent node that held a place for 49 s, and a busy answer that used up the caller's minute. All are fixed in the operator, except that a closed vault deal cannot be read, which is stated above. The third Low is the old-block limit above. One check costs about 4 chain reads and 100 KB, and no gas.
+
+End to end: on a local fork of Base Sepolia, a real vault read the judges' reason for a rejected private deal from both operators, and the owner's page showed it [measured].
+
+### Alternatives
+
+- **Let the agent's key read for the vault.** Rejected: the operator would have to learn which key speaks for which vault, which is the vault's own rule and differs for every contract.
+- **Keep the answer for a few seconds.** Rejected: it saves little, and a stopped agent would keep access for that long.
+- **Lift the size limit to the 16,384 bytes of a relayed signature.** Rejected: a read costs the sender nothing, and the header would no longer fit common servers' limits.
+
+### Litmus tests
+
+- **Neutrality: passes.** Either operator answers on its own, and a refusal by one does not stop the other. Nothing about settlement depends on a read.
+- **The hold: not affected.** A `ReadToken` changes no state.
+- **Defended judgment: not affected.**
