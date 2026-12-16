@@ -2471,6 +2471,38 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 
 **Overrule by:** letting the agent, or a grant above it, sign either of the two in the Vault's payment module.
 
+## D144. Large deliveries get a short generic design, and robot data becomes a module on top (ADR-0075, crow#1089)
+
+**Status:** decided, 2026-12-16, for the split and the build. Rafa may overrule any line of the design.
+
+**Decided 2026-12-16 (Rafa):** "We're gonna need it for the drone-robot-partner-deal so it needs to get built." He then agreed to build the drone version first.
+
+**Direction (Rafa, 2026-12-10):** "robot-specific contracting should be designed as a type of module on top of Crow, not embedded in Crow itself. So Crow should be a generic foundation, and the robot module should be a buyer-seller module resource / standards / pattern language that they can use".
+
+- **The generic half** is ADR-0075: a signed list, every piece checked by the adjudicator that decides, code checks on every item, judges on a random sample, and a count against an agreed number.
+- **The robot half** is `modules/robot-data.md`. No protocol rule refers to it.
+- **The buyer's early check is now true.** Fingerprints and locations of the encrypted pieces are readable by whoever can read the terms. They reveal the total size, the place and the time, and which pieces are reused.
+- **The sample can no longer be redrawn.** It comes from the adjudicator's committed seed, which stays secret until the decision, and nothing the seller can observe depends on it. An adjudicator that leaks its seed still defeats it, so the terms may ask for a public random value after `deliverBy` as well.
+- **The terms fix the shape of an item and the number of items,** so a seller cannot hide bad files in one item.
+- **Review.** One fresh red-team reviewer, two passes: six high findings, all answered in the record.
+- **The first version** is one check, `files_present`: the adjudicator fetches every file a signed delivery lists and accepts only when all are present and whole (crow-direct/crow#1285). It needs no contract change. The sample, and the buyer's copy before payment, come later.
+
+**Litmus tests.** Neutrality: the store is a new actor; if it goes quiet, the deal ends by its timeouts. The hold: unchanged. Defended judgment: no sample is drawn again because of its result.
+
+**Overrule by:** removing the check kind; no deal uses it yet. The entry replaces the draft D130 in crow-direct/crow-spec#29, whose numbers were taken. D131 and ADR-0071 stay unused.
+
+## D145. Judged work keeps its 100,000-character limit, and longer work fails before it is judged (ADR-0076, crow#1102)
+
+**Status:** proposed, 2026-12-16. Waits for Rafa.
+
+- **The fault.** Judged text over the limit always ends in a refund, whatever its quality, after the seller has delivered.
+- **The proposal.** Terms that use judges carry a length check, so the seller hears at once and can fix it where the contracts allow a fix. If a second real case comes, build the agreed shorter version next.
+- **Not chosen:** judging in parts, which multiplies calls and wrong refusals.
+
+**Litmus tests.** Neutrality and the hold: unchanged. Defended judgment: no verdict rests on part of the work.
+
+**Overrule by:** picking another option in ADR-0076.
+
 ## D146. A settled deal's readable content stays until its block is final (ADR-0058 amended, crow#1304)
 
 **Status:** decided, 2026-12-16.
@@ -2479,10 +2511,11 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 
 - **Why.** Base's one sequencer can take back its last one to two minutes of blocks. A release taken back after the deletion left Crow with nothing to work from, and the buyer would be refunded for work already approved.
 - **How long.** Until the contract shows the deal finished at the newest block that Ethereum has made final: about 25 minutes on Base. The chain's own finality ends the wait, not a fixed clock. Refunds and agreed splits wait the same way. So does an offer that expired unfunded, until the final block is past `offerExpiresAt`: before that, a rewrite could bring its funding back and leave a funded deal with no terms. A block counts as final only when every node set agrees and it is at least 10 minutes old.
-- **What the operators do meanwhile.** They keep each deal's record from before its funding, the signed calls and the deliveries. When the chain no longer shows what they read, they rebuild the record from the chain's logs. A step that moved takes its new time. A step that is missing is sent again with the same signature. If it cannot land, the deal goes back to the stage the contract holds, with its content, and goes on from there; a funding taken back leaves the deal unfunded. The event log keeps the events of the steps taken back, and new ones follow. Once the deal settles again, the wait starts over.
+- **What the operators do meanwhile.** They keep each deal's record from before its funding, the signed calls and the deliveries. When the chain no longer shows what they read, they rebuild the record from the chain's logs. A step that moved takes its new time. A step that is missing is sent again with the same signature, within seconds, also when nothing else is going on. The deal goes back to the stage the contract holds only after that step was sent or refused and a minute has passed. It keeps its content and goes on from there; a funding taken back leaves the deal unfunded. The event log keeps the events of the steps taken back, and new ones follow. Once the deal settles again, the wait starts over.
+- **A panel that judged before its escalation moved.** The appeal panel's seed comes from the escalation's block, so a moved escalation names another seed. The appeal adjudicator signs nothing under the new seed and calls no judge again (`adjudication.md` 6.2 and 6.4). The deal then ends by its timeout, with the default outcome. Signing the old verdict under the new seed would name a panel that never sat; judging again would let the sequencer draw a panel twice. Crow's decision, not Rafa's words; it follows from rules already in force.
 - **What it costs.** Readable content stays on Crow's servers about 25 minutes longer, after a deal in which they already held it. When no node can say what is final, or Ethereum stops making blocks final, it stays longer, and the log says so.
 - **Where it does not apply.** Ethereum Sepolia deletes at once, as before.
 
-**Litmus tests.** Neutrality: stronger; a rewrite by the sequencer no longer undoes an approved payment while its deadline stands. The hold: unchanged. Defended judgment: the same signed decision is sent again, so no panel is re-rolled. The fallback judges only when the primary's decision is off the chain and past its deadline.
+**Litmus tests.** Neutrality: stronger; a rewrite by the sequencer no longer undoes an approved payment while its deadline stands. The hold: unchanged. Defended judgment: the same signed decision is sent again, so no panel is re-rolled. The fallback judges only when the primary's decision is off the chain and past its deadline. An escalation that moves after its panel judged ends by the timeout, not by a second panel.
 
 **Overrule by:** making `settledForGood` in crow's `packages/settlement/evm/evm-settlement.ts` answer yes at once.
