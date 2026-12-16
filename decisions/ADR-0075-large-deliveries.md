@@ -1,10 +1,10 @@
 # ADR-0075: A large delivery is a signed list, checked in full and judged by a sample
 
-- **Status:** Proposed, 2026-12-16 (D144). Design only. Nothing is built, and nothing is built until a deal needs it and Rafa says so.
+- **Status:** Proposed, 2026-12-16 (D144). Rafa decided the same day to build it for the next partner deal, starting with the smaller first version below. The rest stays a design.
 - **Task:** crow-direct/crow#1089. It replaces the draft in crow-direct/crow-spec#29 and the code parked in crow-direct/crow#1103.
 - **Asked by:** Rafa, 2026-12-10: "Crow should be a generic foundation". Rules for one field of work live in a module on top ([`modules/`](../modules/)). This record names no field.
 - **Builds on:** ADR-0001, ADR-0002, ADR-0006, ADR-0040, ADR-0058, ADR-0062, ADR-0067; D26, D28, D31, D32, D35, D132.
-- **Changes today:** no rule in `hold.md` or `adjudication.md`, no signed message and no contract. "What moves when it is built" lists the later edits. Under D132 these rules then move into the schema, the code and its tests, and this record shrinks to its reasons.
+- **Changes in the spec today:** no rule in `hold.md` or `adjudication.md`, no signed message and no contract. "What moves when it is built" lists the later edits. Under D132 these rules then move into the schema, the code and its tests, and this record shrinks to its reasons.
 - **Research:** [`ADR-0075-research.md`](ADR-0075-research.md): sampling, chunked storage, encryption.
 
 Labels: **measured** (read or run on 2026-12-16), **inferred**. "P 8.4" means `hold.md` section 8, rule 4; "A 8.4" means `adjudication.md` section 8, rule 4.
@@ -12,6 +12,20 @@ Labels: **measured** (read or run on 2026-12-16), **inferred**. "P 8.4" means `h
 ## Summary
 
 Today a delivery is one text file of at most 1 MiB. Under this design the seller encrypts files of any kind and size, stores them where the deal says, and delivers a small signed list of them. The adjudicator that decides fetches everything and proves it is whole. Code checks every file. Judges read a random sample of the items, and the deal accepts when no more than an agreed number fail. The sample comes from the adjudicator's committed seed, which stays secret until it decides. So the seller can fix a mistake without learning which items will be judged.
+
+## The first version (crow-direct/crow#1285)
+
+One delivery with a few dozen files needs no sample and no judges. So the first version builds only this:
+
+- **A check kind, `files_present`.** The delivery stays one signed JSON document of at most 1 MiB, and a place in it holds the list: the data key, the hash of each piece, and each file's path, size and SHA-256. No signed message and no contract changes, so it works on the contracts that run today.
+- **The adjudicator fetches every piece** from the stores the terms name and accepts only when every file is present and whole. Section 5's store rules apply. The seller cannot add stores in this version.
+- **Terms with this check have no rubric,** because judges would see the data key.
+
+| Left for later | What the parties do meanwhile |
+| --- | --- |
+| The pick-up sheet, so the buyer can copy the pieces before payment (section 3) | Name a store the seller cannot delete from |
+| Items, the sample and counting (sections 2, 6, 7, 8) | Code checks every file |
+| Adding places to fetch from (section 5) | Name up to four stores in the terms |
 
 ## Decision
 

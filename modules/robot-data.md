@@ -58,7 +58,7 @@ Copy one, then change the numbers.
 
 | | A. One run, as text | B. One run, with its raw files | C. A set of runs |
 | --- | --- | --- | --- |
-| Works | **Today** | Needs ADR-0075 and one format profile | Needs ADR-0075, a profile and the sample |
+| Works | **Today** | When `files_present` is live (crow-direct/crow#1285). Format checks come with the profile | Needs the rest of ADR-0075 and a profile |
 | Delivered | One JSON file under 1 MiB, with fingerprints of the raw files | The same JSON, plus the raw files | One item per run |
 | Decided by | Code | Code | Code on every run. Judges on sampled text, such as instructions and labels, if you want them |
 | Bad runs allowed | None | None | A check's own limit, such as 1 in 100 runs. For judged items, the sample size and accept number |
@@ -99,19 +99,21 @@ Each pattern gives the problem, what to do, and what is left.
 
 ## 7. Worked example: one drone flight
 
-The order: "Fly this route, photograph these points, and deliver the record." The first drone deal runs today on terms A and patterns 1, 2, 3, 5 and 10. **It needs nothing from ADR-0075 and nothing marked "new" above.**
+The order: "Fly this route, photograph these points, and deliver the record." The first drone deal uses terms B and patterns 1, 2, 3, 6 and 10 (Rafa, 2026-12-16). It needs the first version of ADR-0075: the `files_present` check.
 
-With ADR-0075 and a ULog profile (terms B), the same flight would go like this. The seller encrypts three kinds of file: the track as JSON, the raw log, and the photos. The flight is one item, and no sample or judge is needed, because code can check every file. The buyer copies the encrypted files while the adjudicator reads them. The adjudicator accepts, and the released key opens the buyer's copy.
+The seller signs one JSON record that holds the track and the list of files. It encrypts the raw log and the photos and uploads them to the store the terms name. The adjudicator fetches every file and runs the checks. No sample and no judge is needed, because code can check every file. When it accepts, the buyer gets the key, downloads the files and opens them.
 
-| Part | Proven today | What the design would add | Still the seller's word |
+| Part | Proven without the files | What the files add | Still the seller's word |
 | --- | --- | --- | --- |
 | **The track:** about 600 rows for 10 minutes at one row a second | The lab's key signed it, with the order's number in it. It passes the points in order, inside the height and area limits, with no long gap in time | It matches the raw log within a tolerance | That a drone flew. A simulator writes the same track |
 | **The raw log** | Only that the lab signed a fingerprint. Nobody on Crow's side has seen the file, and it may not exist | The file exists, is whole, has that fingerprint, opens as a flight log, and opens for the buyer with the key it paid for | That the log came from the aircraft. The autopilot's log can be encrypted but not signed, and the key is the lab's software key |
 | **The photos** | The agreed number of entries, each with a fingerprint, a time and a position | Each photo exists, is whole and opens as an image. The times and positions in the files lie on the track. No two are the same file | What each photo shows, including the card with the order's number, until the buyer looks |
 
-**If one photo is missing.** Today the deal still pays, and the buyer finds out later. With the design, the adjudicator returns the delivery before the deadline on contracts that allow a fix, the seller uploads the photo, and no new flight is needed. On contracts that do not, the buyer is refunded.
+That each file exists and is whole comes with `files_present`. That a photo opens as an image, that the log opens as a log, and that both match the track need the format checks (crow-direct/crow#1287), which wait for the seller's answers on its camera and log.
 
-**What the first deal should record for this design:** the size and format of each file, how closely the drone held its points, whether the buyer fetched the files and how long that took, and anything the lab could not supply.
+**If one photo is missing.** Without the files check, the deal still pays and the buyer finds out later. With it, the adjudicator says so before the deadline, the seller uploads the photo, and no new flight is needed. This works on today's contracts, because the signed list does not change. If the photo never comes, the buyer is refunded.
+
+**What the first deal should record:** the size and format of each file, how closely the drone held its points, how long the adjudicator and the buyer took to fetch the files, and anything the lab could not supply.
 
 ## 8. Left open
 

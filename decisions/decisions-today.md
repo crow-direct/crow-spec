@@ -2473,7 +2473,9 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 
 ## D144. Large deliveries get a short generic design, and robot data becomes a module on top (ADR-0075, crow#1089)
 
-**Status:** proposed, 2026-12-16. Waits for Rafa.
+**Status:** decided, 2026-12-16, for the split and the build. Rafa may overrule any line of the design.
+
+**Decided 2026-12-16 (Rafa):** "We're gonna need it for the drone-robot-partner-deal so it needs to get built." He then agreed to build the drone version first.
 
 **Direction (Rafa, 2026-12-10):** "robot-specific contracting should be designed as a type of module on top of Crow, not embedded in Crow itself. So Crow should be a generic foundation, and the robot module should be a buyer-seller module resource / standards / pattern language that they can use".
 
@@ -2483,11 +2485,11 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 - **The sample can no longer be redrawn.** It comes from the adjudicator's committed seed, which stays secret until the decision, and nothing the seller can observe depends on it. An adjudicator that leaks its seed still defeats it, so the terms may ask for a public random value after `deliverBy` as well.
 - **The terms fix the shape of an item and the number of items,** so a seller cannot hide bad files in one item.
 - **Review.** One fresh red-team reviewer, two passes: six high findings, all answered in the record.
-- **No build.** It waits for a deal that needs it. The first drone deal does not.
+- **The first version** is one check, `files_present`: the adjudicator fetches every file a signed delivery lists and accepts only when all are present and whole (crow-direct/crow#1285). It needs no contract change. The sample, and the buyer's copy before payment, come later.
 
 **Litmus tests.** Neutrality: the store is a new actor; if it goes quiet, the deal ends by its timeouts. The hold: unchanged. Defended judgment: no sample is drawn again because of its result.
 
-**Overrule by:** closing the pull request; nothing depends on it. The entry replaces the draft D130 in crow-direct/crow-spec#29, whose numbers were taken. D131 and ADR-0071 stay unused.
+**Overrule by:** removing the check kind; no deal uses it yet. The entry replaces the draft D130 in crow-direct/crow-spec#29, whose numbers were taken. D131 and ADR-0071 stay unused.
 
 ## D145. Judged work keeps its 100,000-character limit, and longer work fails before it is judged (ADR-0076, crow#1102)
 
