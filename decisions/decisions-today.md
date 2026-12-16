@@ -2455,3 +2455,18 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality: no actor gains a power, and every deal still ends by its timeouts. The hold: stronger; no step lets the buyer take both the work and the refund by itself once the reclaim is open. Defended judgment: unchanged.
 
 **Overrule by:** restoring "at any time" in `hold.md` 7.2, with a way to keep the key out of the accept's calldata.
+
+## D143. A vault's owner may pay for rejected work and agree a split, and its agent may accept early (crow#1148, crow#1167, crow#1273)
+
+**Status:** decided, 2026-12-16.
+
+**Decided 2026-12-16 (Rafa):** "'Agents can accept delivered work early' Yes of course. Allow owners to pay for rejected work and agree to split the money." It answers two questions from the Vault's move to 0.9. It carries on his answer of 2026-11-19, that a vault's owner may act on a funded deal.
+
+- **The agent's early accept stays.** Before a reject, an agent that buys for a vault may accept delivered work, which pays the seller, within the limits its owner set.
+- **Two powers belong to the owner alone:** to pay for rejected work in its grace period, and to agree a settlement that pays the seller. The owner is the principal at the top of the vault's tree. An agent's signature counts for a settlement only when the whole price returns to the vault, and never for an accept after a reject. A grant above the agent's does not count either: an agent that may delegate could buy through a second key and sign from above.
+- **An owner with a passkey gets both,** from the approval page. With an ordinary key it has them already.
+- **What it does not stop.** An agent and a seller that work together can still use an early accept before any decision. The grant's limits and its seller list bound that loss.
+
+**Litmus tests.** Neutrality: unchanged; every deal still ends by its terms and its timeouts, whoever refuses to sign. The hold: unchanged; money goes only to the deal's two addresses and never above what it holds. Defended judgment: a reject stands unless the vault's owner, not its agent, chooses to pay.
+
+**Overrule by:** letting the agent, or a grant above it, sign either of the two in the Vault's payment module.
