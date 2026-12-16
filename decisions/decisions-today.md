@@ -2470,3 +2470,19 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality: unchanged; every deal still ends by its terms and its timeouts, whoever refuses to sign. The hold: unchanged; money goes only to the deal's two addresses and never above what it holds. Defended judgment: a reject stands unless the vault's owner, not its agent, chooses to pay.
 
 **Overrule by:** letting the agent, or a grant above it, sign either of the two in the Vault's payment module.
+
+## D144. A settled deal's readable content stays until its block is final (ADR-0058 amended, crow#1304)
+
+**Status:** decided, 2026-12-16.
+
+**Decided 2026-12-16 (Rafa):** "wait until final", on when Crow should delete a settled deal's readable content on Base. It amends his rule of 2026-12-03, that the rails keep nothing readable once a deal is settled. On a chain with a sequencer, "settled" now means settled and past changing.
+
+- **Why.** Base's one sequencer can take back its last one to two minutes of blocks. A release taken back after the deletion left Crow with nothing to work from, and the buyer would be refunded for work already approved.
+- **How long.** Until the contract shows the deal finished at the newest block that Ethereum has made final: about 25 minutes on Base.
+- **What the operators do meanwhile.** They keep the signed calls. When a step is taken back, they send the same signed message again. They never judge the work a second time.
+- **What it costs.** Readable content stays on Crow's servers about 25 minutes longer, after a deal in which they already held it. When no node can say what is final, it stays longer, and the log says so.
+- **Where it does not apply.** Ethereum Sepolia deletes at once, as before. So does an offer that expired unfunded.
+
+**Litmus tests.** Neutrality: stronger; a rewrite by the sequencer no longer undoes an approved payment while its deadline stands. The hold: unchanged. Defended judgment: unchanged; no panel runs twice.
+
+**Overrule by:** making `settledForGood` in crow's `packages/settlement/evm/evm-settlement.ts` answer yes at once.
