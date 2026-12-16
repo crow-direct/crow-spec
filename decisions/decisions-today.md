@@ -2470,3 +2470,33 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality: unchanged; every deal still ends by its terms and its timeouts, whoever refuses to sign. The hold: unchanged; money goes only to the deal's two addresses and never above what it holds. Defended judgment: a reject stands unless the vault's owner, not its agent, chooses to pay.
 
 **Overrule by:** letting the agent, or a grant above it, sign either of the two in the Vault's payment module.
+
+## D144. Large deliveries get a short generic design, and robot data becomes a module on top (ADR-0075, crow#1089)
+
+**Status:** proposed, 2026-12-16. Waits for Rafa.
+
+**Direction (Rafa, 2026-12-10):** "robot-specific contracting should be designed as a type of module on top of Crow, not embedded in Crow itself. So Crow should be a generic foundation, and the robot module should be a buyer-seller module resource / standards / pattern language that they can use".
+
+- **The generic half** is ADR-0075: a signed list, every piece checked by the adjudicator that decides, code checks on every item, judges on a random sample, and a count against an agreed number.
+- **The robot half** is `modules/robot-data.md`. No protocol rule refers to it.
+- **The buyer's early check is now true.** Fingerprints and locations of the encrypted pieces are readable by whoever can read the terms. They reveal the total size, the place and the time, and which pieces are reused.
+- **The sample can no longer be redrawn.** It comes from the adjudicator's committed seed, which stays secret until the decision, and nothing the seller can observe depends on it. An adjudicator that leaks its seed still defeats it, so the terms may ask for a public random value after `deliverBy` as well.
+- **The terms fix the shape of an item and the number of items,** so a seller cannot hide bad files in one item.
+- **Review.** One fresh red-team pass: five high findings, all answered in the record.
+- **No build.** It waits for a deal that needs it. The first drone deal does not.
+
+**Litmus tests.** Neutrality: the store is a new actor; if it goes quiet, the deal ends by its timeouts. The hold: unchanged. Defended judgment: no sample is drawn again because of its result.
+
+**Overrule by:** closing the pull request; nothing depends on it. The entry replaces the draft D130 in crow-direct/crow-spec#29, whose numbers were taken. D131 and ADR-0071 stay unused.
+
+## D145. Judged work keeps its 100,000-character limit, and longer work fails before it is judged (ADR-0076, crow#1102)
+
+**Status:** proposed, 2026-12-16. Waits for Rafa.
+
+- **The fault.** Judged text over the limit always ends in a refund, whatever its quality, after the seller has delivered.
+- **The proposal.** Terms that use judges carry a length check, so the seller hears at once and can fix it where the contracts allow a fix. If a second real case comes, build the agreed shorter version next.
+- **Not chosen:** judging in parts, which multiplies calls and wrong refusals.
+
+**Litmus tests.** Neutrality and the hold: unchanged. Defended judgment: no verdict rests on part of the work.
+
+**Overrule by:** picking another option in ADR-0076.

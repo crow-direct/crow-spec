@@ -19,6 +19,8 @@ Two informative companions go with `hold.md`:
 - [`lineage.md`](lineage.md): the protocol as a continuation of escrow's history, at machine speed, for agreements between machines;
 - [`standards.md`](standards.md): the external standards the protocol, its EVM binding and the reference implementation use.
 
+[`modules/`](modules/) holds optional guides for buyers and sellers in one field of work. They are not part of the protocol, and no rule refers to them.
+
 It also holds [`decisions/`](decisions/): the decision records (ADRs, `ADR-nnnn-*.md`) and the decision log (`decisions-today.md`, entries D1 onward) for the protocol and its reference implementation. They moved here from the reference implementation's repository on 2026-12-04, byte for byte from its commit `58de63ac`. Links inside them point to paths in that repository as they stood then; task files, research and reviews they cite are kept privately. A record that cites `protocol.md` at a version up to v0.20015 means the file of that name at that tag.
 
 A record's `Status` line is the day it was decided and stays as written. A line under it says where the record stands now (D132):
