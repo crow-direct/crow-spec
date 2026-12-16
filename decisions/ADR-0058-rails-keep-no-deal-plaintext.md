@@ -144,10 +144,11 @@ Rafa, 2026-12-16: "wait until final"; and, to "On Base, when should Crow delete 
 
 Section 1 says a deal is settled at its `finalAt`, and that on a chain a decision is final as soon as it lands. On Base that is one sequencer's word until a batch reaches Ethereum, and the sequencer can take back its last one to two minutes of blocks until then.
 
-- **The rule.** On such a chain the rails delete once the contract's stage, read at the newest block Ethereum has made final, is Released, Refunded or Settled. `finalAt` in the state view does not change. The limit is the chain's own finality and never a timer.
+- **The rule.** On such a chain the rails delete once the contract's stage, read at the newest block Ethereum has made final, is Released, Refunded or Settled. `finalAt` in the state view does not change. The limit is the chain's own finality and never a timer. A block counts as final only when every node set agrees and it is at least 10 minutes old, so one node's word ends no wait.
 - **No answer is not a yes.** When no node can serve that read, the content stays and the operator logs it. The same holds while Ethereum makes no block final; the operator then logs it every hour.
-- **Until then** the operator keeps the deal's signed calls, and sends the same call again when a step is missing from the chain. If the step cannot land, the deal goes back to the stage the contract holds, with its content, and the wait starts over once it settles again. The calls go with the content.
-- **Unchanged:** what is deleted, the signed deletion record, Ethereum Sepolia, SimChain, and an offer that expired unfunded.
+- **An offer that expired unfunded** waits until the final block is past `offerExpiresAt` and the contract holds nothing there. Before that, a rewrite could bring its funding back.
+- **Until then** the operator keeps the deal's record from before its funding, its signed calls and its deliveries. When the chain differs from what it read, it rebuilds the record from the chain's logs, with the times of the new blocks. It sends the same call again when a step is missing from the chain. If the step cannot land, the deal goes back to the stage the contract holds, with its content, and the wait starts over once it settles again. The calls go with the content.
+- **Unchanged:** what is deleted, the signed deletion record, Ethereum Sepolia and SimChain.
 
 Built in crow-direct/crow#1305.
 
