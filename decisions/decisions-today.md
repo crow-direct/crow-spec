@@ -2471,7 +2471,7 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 
 **Overrule by:** letting the agent, or a grant above it, sign either of the two in the Vault's payment module.
 
-## D144. A settled deal's readable content stays until its block is final (ADR-0058 amended, crow#1304)
+## D146. A settled deal's readable content stays until its block is final (ADR-0058 amended, crow#1304)
 
 **Status:** decided, 2026-12-16.
 

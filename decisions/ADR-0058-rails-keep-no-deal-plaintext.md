@@ -2,7 +2,7 @@
 
 - **Status:** Proposed, 2026-12-03 (T-667, roadmap row N278). Amended 2026-12-03 for the three residuals (T-669). Rafa set the rule on 2026-12-03 ("Nothing unencrypted"; "once deal is settled"; "the buyer and seller should be able to keep the information indefinitely") and said "Yes, start building".
 - **Since this record (reviewed 2026-12-10):** adopted (D114; the amendment, D117) and built in crow-direct/crow. Per-deal adjudicator keys, left out here, are ADR-0059. Since 2026-12-11 sealed terms are deleted at the final state like public ones (ADR-0024 amendment §4).
-- **Amended 2026-12-16 (D144):** on a chain with a sequencer the deletion waits until the deal's last block is final. See the amendment of that date.
+- **Amended 2026-12-16 (D146):** on a chain with a sequencer the deletion waits until the deal's last block is final. See the amendment of that date.
 - **Date:** 2026-12-03
 - **Research:** the investigation in crow-private `security/2026-12-03-deal-data-retention.md` at 76c52e4, which maps every holder with file and line; and a research pass by a Fable max-effort agent on 2026-12-03, given `CLAUDE.md`, ADR-0001, ADR-0020, ADR-0024, ADR-0031, ADR-0049, ADR-0050, ADR-0053, ADR-0057, `docs/neutrality.md`, the investigation and five questions, not a conclusion.
 - **Builds on:** ADR-0001 (neutrality), ADR-0020 (privacy model), ADR-0024 (sealed terms, the part cipher), ADR-0031 (phase one: no appeals or bonds on a chain), ADR-0050 (coded verdicts carry no judge-written string), D26 (the law is the backstop), D32 (parties carry responsibility), D35 (rails, not a record-keeper).
@@ -138,7 +138,7 @@ The red-teamer agent ran 9 attack tests against the first build (`apps/demo-clou
 - `neutrality.behind-final-deletes` (`apps/demo-cloud/src/timeouts.anvil.test.ts`): a delivery sent straight to the contract leaves the book behind; the operators' fallback and default refund the buyer on the contract; the deletion runs on the contract's stage with `finalSource: "contract_stage"`, and the view keeps `finalAt: null`.
 - `packages/settlement/evm/timeouts.test.ts`: a behind book is not pruned before its contract stage is final, and its `finalSeenAt` survives a restart.
 
-## Amendment, 2026-12-16: the deletion waits for finality on a chain with a sequencer (D144)
+## Amendment, 2026-12-16: the deletion waits for finality on a chain with a sequencer (D146)
 
 Rafa, 2026-12-16: "wait until final"; and, to "On Base, when should Crow delete a paid deal's content?", "Wait 25 minutes".
 
