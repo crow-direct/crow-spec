@@ -2,6 +2,14 @@
 
 The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.4` followed by a four-digit counter (`v0.2` up to v0.20020, `v0.3` for v0.30001), and those of `vault.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
 
+## v0.40004, adjudication v0.10015 and appeals-and-bonds v0.10008, 2026-12-17
+
+The seller's cancel can overtake a step that carries a delivery nobody posted (ADR-0073, amendment of 2026-12-17). The cancel stays "(proposed)". No signed message's fields change.
+
+- `hold.md`: 7.7 rule 5 no longer says that no decision or accept can be due while a cancel is allowed. It states the race, who can cause it and what each side loses, and requires whoever relays a decision or an accept on an unposted delivery to post it first.
+- `decisions/ADR-0073-seller-cancel.md`: an amendment on how the 0.9 contracts apply the cancel, with the race measured by tests and by TLC.
+- `adjudication.md` and `appeals-and-bonds.md`: only the lines that name the new versions. `README.md`, `lineage.md` and `standards.md` name v0.40004.
+
 ## v0.40003, adjudication v0.10014 and appeals-and-bonds v0.10007, 2026-12-12
 
 Wording only. No rule and no signed message changes.
