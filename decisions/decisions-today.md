@@ -2519,3 +2519,18 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality: stronger; a rewrite by the sequencer no longer undoes an approved payment while its deadline stands. The hold: unchanged. Defended judgment: the same signed decision is sent again, so no panel is re-rolled. The fallback judges only when the primary's decision is off the chain and past its deadline. An escalation that moves after its panel judged ends by the timeout, not by a second panel.
 
 **Overrule by:** making `settledForGood` in crow's `packages/settlement/evm/evm-settlement.ts` answer yes at once.
+
+## D148. A judge that lost a key halts and alerts; a restore never brings back a reject, a second decision or deleted terms (crow#1336, crow#1367)
+
+**Status:** decided, 2026-12-17.
+
+**Decided 2026-12-17 (Rafa, release directive):** "Lost judge keys must halt affected judgments and alert before deadlines. Prevent false rejections, duplicate decisions and reappearance of deleted terms."
+
+- **Lost keys.** A judge that cannot open a delivery signs a reject only when it can show the seller's fault: it holds a key for the deal that it published before the seller sealed the delivery. Otherwise it signs nothing, the deal's notice and discovery say so, and a person is alerted before the next deadline. The deal can still end by its own timeouts; no record blames the seller.
+- **Duplicate decisions.** A restore of the operators' storage keeps the judges' kept verdicts and records, so no attempt is judged twice.
+- **Deleted terms.** A restore keeps the signed deletion records, and the terms they cover are pruned again before anything is served.
+- **One test changed.** In crow's `apps/demo-cloud/src/restore.anvil.test.ts`, the case "a deal offered and delivered after the restore point: the judge has lost the key to the work, so a posted delivery ends in a signed reject" recorded the behaviour this decision forbids. It is replaced by a case that expects no record, the deal still Delivered, and an alert before `judgeBy`.
+
+**Litmus tests.** Neutrality: unchanged; the deal ends by its terms when no judge decides. The hold: unchanged. Defended judgment: stronger; an infrastructure fault is never read as the seller's fault, and no panel is run twice.
+
+**Overrule by:** restoring the seller-fault branch in crow's `apps/adjudicator/src/service.ts` (`#lostDealKey`), and dropping the carry from `apps/demo-cloud/src/recovery.ts`.
