@@ -2519,3 +2519,11 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality: stronger; a rewrite by the sequencer no longer undoes an approved payment while its deadline stands. The hold: unchanged. Defended judgment: the same signed decision is sent again, so no panel is re-rolled. The fallback judges only when the primary's decision is off the chain and past its deadline. An escalation that moves after its panel judged ends by the timeout, not by a second panel.
 
 **Overrule by:** making `settledForGood` in crow's `packages/settlement/evm/evm-settlement.ts` answer yes at once.
+
+## D149. Two parties can send each other a sealed note (ADR-0077)
+
+*Rafa, 2026-12-19: "Currently is there a way for a seller like them to send the buyer (us) an encrypted message with this type of coordination information?", then "And add a note type right?"*
+
+- **Decision:** the request inbox also carries a `crow-note`: sealed text with a reply key, which binds nobody. It uses the message, the routes and the limits that exist.
+- **Amends:** ADR-0057, which turned down a general mailbox as bloat. That still holds for new routes or a new signed type.
+- **Why now:** a design partner's report on a second device had to travel by hand.
