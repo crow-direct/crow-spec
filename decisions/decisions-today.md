@@ -2534,16 +2534,20 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 
 *Rafa, 2026-12-23: "Go with your picks", in answer to the coordinator's table of nine picks after the security analysis of Crow's verdict engine. The one for this point, "numbers beyond 2^53 must be sent as text, and the spec-class test is edited", read "Yes to both. A wrong accept is worse than asking sellers to quote big IDs."*
 
+*Rafa, later on 2026-12-23: asked "Should I do that: option D, and park the other three?", he answered "Go with D, park rest".*
+
 - **Decision:**
-  - **A large number is sent as a string.** The coded checks `json_schema`, `unique_key`, `regex_match_rate_min` and `reference_row_match_min` fail a JSON delivery, and a JSON reference file, that holds a number beyond ±(2^53 − 1) anywhere. A seller sends a 64-bit ID, a nanosecond timestamp or any other large number as a string.
+  - **A large number is sent as a string.** The coded checks `json_schema`, `unique_key`, `regex_match_rate_min`, `reference_row_match_min` and `signature_valid` with `jsonEquals` fail a JSON delivery that holds a number beyond ±(2^53 − 1) anywhere. A JSON reference file that holds one fails `reference_row_match_min`, and signed text that holds one fails `signature_valid` with `jsonEquals`. A seller sends a 64-bit ID, a nanosecond timestamp or any other large number as a string.
   - **A CSV names no column twice.** A check that reads a column whose name appears more than once in the header fails.
   - **The checks' laws are edited.** The model in crow's spec-class test `packages/judgment/src/checks/checks.laws.test.ts` read the first of two same-named columns and read 2^53 as text. It is changed to match, and this entry is the decision that edit needs.
+  - **Decimals inside the bound stay a documented limit, and the fix is deferred** (option D). Inside ±(2^53 − 1) a JSON number is read as its nearest 64-bit double, so digits past about 15 to 17 significant ones are not checked. The checks reference says so, and tells a party to carry a field whose exact digits matter as a string with a pattern. The intended fix, when it is taken up, refuses a number literal that a double does not keep: one that is not its double correctly rounded to the literal's own precision.
+  - **Three more gaps found in review are recorded as known issues, and nothing is built for them:** the control characters that `hidden_characters_max` does not count; the injection screen reading only the last copy of a repeated key in a JSON delivery; and the reference verifier for `signature_valid` being laxer than the engine, on a repeated key and on a number beyond the bound.
 - **Amends:** the checks' laws (crow#1096). No schema, signed field, kept policy version or wire format changes.
 - **Why now:** the security analysis confirmed that a delivery could reach an accept the terms do not support (finding VJ-14 in crow's `docs/audit-judgment/known-issues.md`). JSON numbers were compared after rounding, so a 19-digit key matched a different key, and `const`, `enum` and `maximum` accepted a neighbouring integer. A column check read the first of two columns with one name.
 
 **Litmus tests.** Neutrality and the hold: unchanged. Defended judgment: a declarative check no longer passes on a reading that the buyer's own parser would not share.
 
-**Overrule by:** closing crow-direct/crow#1460 unmerged, or reverting it. It changes five signed downloads, so it reaches users only with a signed release. Two parts of VJ-14 stay open after it: decimals that differ past double precision, and the order of keywords in a schema.
+**Overrule by:** closing crow-direct/crow#1460 unmerged, or reverting it. It changes five signed downloads, so it reaches users only with a signed release. What stays open after it is recorded in crow's `docs/audit-judgment/known-issues.md`: the decimals limit above, the order of keywords in a schema, and the three gaps named above.
 
 ## D151. The default policy moves to agg-10 as a pull request, and the deploy is decided later (VJ-19)
 
@@ -2558,3 +2562,21 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality: unchanged; a deal is judged under the policy it bound. The hold: unchanged. Defended judgment: for new deals, a silent seat no longer raises a decision. The cost: one silent seat now escalates a three-seat panel, so work that one provider refuses to read ends in an escalation.
 
 **Overrule by:** not deploying, or setting `default.aggregationVersion` back in crow's `apps/adjudicator/src/kept-policies.json` before the deploy. After a deploy, moving back is another change of the policy hash: sellers republish their standing offers, and parties with open signed-verdict terms sign new ones.
+
+## D153. The Vault's handover fix and its new factory wait for the next Vault version (crow#1452, crow#1468)
+
+**Status:** decided, 2026-12-23.
+
+*Rafa, 2026-12-23: "Go with your picks", in answer to the coordinator's table of nine picks after the security analysis of Crow's contracts. The two for the Vault read "Fix in the next Vault version; it's documented now." and "Hold the Vault factory until the next Vault version, so you deploy once."*
+
+- **Decision:** nothing in the Vault is built or deployed now.
+  - **The handover finding (VA-1, Medium) is fixed in the next Vault version.** Before a handover, the principal's key can take a grant inside an agent's child vault and create a vault under it. Accepting the handover retires that key in the top vault only, so afterwards it still pays from both. It is documented in crow's `vault/docs/audit/known-issues.md` and its design record. Until the fix, a new owner pauses each agent grant it has not reviewed, which stops everything below it.
+  - **No new Vault factory is deployed for the list-gas fix (VA-11).** The fix is in crow's `main` (crow#1452) and reaches vaults only with the next version's factory. Vaults from the deployed factory keep the old margin, which matters only for a merchant list that is an account with delegated code.
+  - **One list of what that version carries:** crow#1468.
+  - **No audit tag is made yet.**
+- **Amends:** nothing. It records one gap against `vault.md` 5.3, I8 and C18, which say the previous principal loses every power in the vault: the deployed contracts meet that in the top vault, and not for a grant or a vault that key holds below an agent's child vault. Whether 5.3 should name every vault of the tree is decided with the fix.
+- **Why now:** the analysis found both on 2026-12-22, and each needed the maintainer. A fix for VA-1 changes what a handover does across vaults and is not designed yet. A factory deployed now would be followed by another with the next version, and vaults do not move between factories.
+
+**Litmus tests.** Neutrality: unchanged; neither item lets any party stop a deal or move held money. The hold: unchanged; a hold is out of the vault's reach before and after a handover, and through the Holdback module no gas value funds a deal that a merchant list refuses, with the old margin or the new one. Defended judgment: not touched.
+
+**Overrule by:** deploying a factory from crow's `main` with `vault/script/Deploy.s.sol`, or building the handover fix ahead of the next Vault version.
