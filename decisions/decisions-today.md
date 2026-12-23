@@ -2527,3 +2527,34 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 - **Decision:** the request inbox also carries a `crow-note`: sealed text with a reply key, which binds nobody. It uses the message, the routes and the limits that exist.
 - **Amends:** ADR-0057, which turned down a general mailbox as bloat. That still holds for new routes or a new signed type.
 - **Why now:** a design partner's report on a second device had to travel by hand.
+
+## D150. A JSON number beyond ±(2^53 − 1) is sent as text, and the checks' laws are edited to say so (crow#1460)
+
+**Status:** decided, 2026-12-23.
+
+*Rafa, 2026-12-23: "Go with your picks", in answer to the coordinator's table of nine picks after the security analysis of Crow's verdict engine. The one for this point, "numbers beyond 2^53 must be sent as text, and the spec-class test is edited", read "Yes to both. A wrong accept is worse than asking sellers to quote big IDs."*
+
+- **Decision:**
+  - **A large number is sent as a string.** The coded checks `json_schema`, `unique_key`, `regex_match_rate_min` and `reference_row_match_min` fail a JSON delivery, and a JSON reference file, that holds a number beyond ±(2^53 − 1) anywhere. A seller sends a 64-bit ID, a nanosecond timestamp or any other large number as a string.
+  - **A CSV names no column twice.** A check that reads a column whose name appears more than once in the header fails.
+  - **The checks' laws are edited.** The model in crow's spec-class test `packages/judgment/src/checks/checks.laws.test.ts` read the first of two same-named columns and read 2^53 as text. It is changed to match, and this entry is the decision that edit needs.
+- **Amends:** the checks' laws (crow#1096). No schema, signed field, kept policy version or wire format changes.
+- **Why now:** the security analysis confirmed that a delivery could reach an accept the terms do not support (finding VJ-14 in crow's `docs/audit-judgment/known-issues.md`). JSON numbers were compared after rounding, so a 19-digit key matched a different key, and `const`, `enum` and `maximum` accepted a neighbouring integer. A column check read the first of two columns with one name.
+
+**Litmus tests.** Neutrality and the hold: unchanged. Defended judgment: a declarative check no longer passes on a reading that the buyer's own parser would not share.
+
+**Overrule by:** closing crow-direct/crow#1460 unmerged, or reverting it. It changes five signed downloads, so it reaches users only with a signed release. Two parts of VJ-14 stay open after it: decimals that differ past double precision, and the order of keywords in a schema.
+
+## D151. The default policy moves to agg-10 as a pull request, and the deploy is decided later (VJ-19)
+
+**Status:** decided, 2026-12-23, for the pull request. The deploy is not decided.
+
+*Rafa, 2026-12-23: "Go with your picks", in answer to the same table. The one for this point read "Prepare option B as a pull request now; decide the deploy later."*
+
+- **Decision:** the adjudicators' default policy names the aggregation version `agg-10` in place of `agg-7`, with `screen-1` and the same prompt templates. It is prepared as one pull request in crow, with its regenerated snapshots and recordings. Nothing is deployed by this decision: the live operators publish the current policy hash until a deploy that Rafa decides separately.
+- **Amends:** nothing in the protocol. No kept version is edited: `agg-7` stays in the code for the deals that bound it. No schema or wire format changes. It completes what the fix for crow#994 left open: `agg-8` to `agg-10` were carried, and the default did not move.
+- **Why now:** finding VJ-19 of the same analysis. Under `agg-7`, a seat that would fail and instead goes silent lets two passes accept. A provider that refuses to read a delivery produces that silence, so delivered content can turn an escalation into an accept under the default policy. From `agg-8` on, the same pattern escalates [measured in crow, `packages/judgment/src/one-judge.audit-a.test.ts`]. `agg-10` and not `agg-8`: the three give the same decisions at Crow's numbers [measured], and each move of the policy hash makes every seller republish its standing offer, so the default moves once.
+
+**Litmus tests.** Neutrality: unchanged; a deal is judged under the policy it bound. The hold: unchanged. Defended judgment: for new deals, a silent seat no longer raises a decision. The cost: one silent seat now escalates a three-seat panel, so work that one provider refuses to read ends in an escalation.
+
+**Overrule by:** not deploying, or setting `default.aggregationVersion` back in crow's `apps/adjudicator/src/kept-policies.json` before the deploy. After a deploy, moving back is another change of the policy hash: sellers republish their standing offers, and parties with open signed-verdict terms sign new ones.
