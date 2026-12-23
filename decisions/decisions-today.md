@@ -2542,6 +2542,6 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 - **Amends:** nothing. It records one gap against `vault.md` 5.3, I8 and C18, which say the previous principal loses every power in the vault: the deployed contracts meet that in the top vault, and not for a grant or a vault that key holds below an agent's child vault. Whether 5.3 should name every vault of the tree is decided with the fix.
 - **Why now:** the analysis found both on 2026-12-22, and each needed the maintainer. A fix for VA-1 changes what a handover does across vaults and is not designed yet. A factory deployed now would be followed by another with the next version, and vaults do not move between factories.
 
-**Litmus tests.** Neutrality: unchanged; neither item lets any party stop a deal or move held money. The hold: unchanged; a hold is out of the vault's reach before and after a handover, and the list-gas margin is checked before any money is committed. Defended judgment: not touched.
+**Litmus tests.** Neutrality: unchanged; neither item lets any party stop a deal or move held money. The hold: unchanged; a hold is out of the vault's reach before and after a handover, and through the Holdback module no gas value funds a deal that a merchant list refuses, with the old margin or the new one. Defended judgment: not touched.
 
 **Overrule by:** deploying a factory from crow's `main` with `vault/script/Deploy.s.sol`, or building the handover fix ahead of the next Vault version.
