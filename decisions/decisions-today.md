@@ -2552,3 +2552,21 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality: STD-1 removes a delay one adjudicator could cause alone on a take with a standing delivery; the other two change nothing a valid deal does. The hold: unchanged; no fix moves money. Together the three add 69 bytes to the rules contract's runtime code, 23,719 to 23,788 under the 24,576-byte limit, so 788 bytes stay free [measured on the merge of the three, 2026-12-23]. Defended judgment: unchanged; a cure draws no panel, and SIG-1 only refuses values no signer uses.
 
 **Overrule by:** tagging a commit of crow's `main` whose `contracts/src` has the tree `bceabab1a2f07b096d9e2e606d4745a120525a5a` for an audit of today's build, or closing any of the three pull requests unmerged.
+
+## D153. The Vault's handover fix and its new factory wait for the next Vault version (crow#1452, crow#1468)
+
+**Status:** decided, 2026-12-23.
+
+*Rafa, 2026-12-23: "Go with your picks", in answer to the coordinator's table of nine picks after the security analysis of Crow's contracts. The two for the Vault read "Fix in the next Vault version; it's documented now." and "Hold the Vault factory until the next Vault version, so you deploy once."*
+
+- **Decision:** nothing in the Vault is built or deployed now.
+  - **The handover finding (VA-1, Medium) is fixed in the next Vault version.** Before a handover, the principal's key can take a grant inside an agent's child vault and create a vault under it. Accepting the handover retires that key in the top vault only, so afterwards it still pays from both. It is documented in crow's `vault/docs/audit/known-issues.md` and its design record. Until the fix, a new owner pauses each agent grant it has not reviewed, which stops everything below it.
+  - **No new Vault factory is deployed for the list-gas fix (VA-11).** The fix is in crow's `main` (crow#1452) and reaches vaults only with the next version's factory. Vaults from the deployed factory keep the old margin, which matters only for a merchant list that is an account with delegated code.
+  - **One list of what that version carries:** crow#1468.
+  - **No audit tag is made yet.**
+- **Amends:** nothing. It records one gap against `vault.md` 5.3, I8 and C18, which say the previous principal loses every power in the vault: the deployed contracts meet that in the top vault, and not for a grant or a vault that key holds below an agent's child vault. Whether 5.3 should name every vault of the tree is decided with the fix.
+- **Why now:** the analysis found both on 2026-12-22, and each needed the maintainer. A fix for VA-1 changes what a handover does across vaults and is not designed yet. A factory deployed now would be followed by another with the next version, and vaults do not move between factories.
+
+**Litmus tests.** Neutrality: unchanged; neither item lets any party stop a deal or move held money. The hold: unchanged; a hold is out of the vault's reach before and after a handover, and through the Holdback module no gas value funds a deal that a merchant list refuses, with the old margin or the new one. Defended judgment: not touched.
+
+**Overrule by:** deploying a factory from crow's `main` with `vault/script/Deploy.s.sol`, or building the handover fix ahead of the next Vault version.
