@@ -2549,13 +2549,13 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 
 **Overrule by:** closing crow-direct/crow#1460 unmerged, or reverting it. It changes five signed downloads, so it reaches users only with a signed release. What stays open after it is recorded in crow's `docs/audit-judgment/known-issues.md`: the decimals limit above, the order of keywords in a schema, and the three gaps named above.
 
-## D151. The default policy moves to agg-10 as a pull request, and the deploy is decided later (VJ-19)
+## D151. The default policy moves to agg-10 as a pull request, and the deploy is decided later (VJ-19, crow#1478)
 
 **Status:** decided, 2026-12-23, for the pull request. The deploy is not decided.
 
 *Rafa, 2026-12-23: "Go with your picks", in answer to the same table. The one for this point read "Prepare option B as a pull request now; decide the deploy later."*
 
-- **Decision:** the adjudicators' default policy names the aggregation version `agg-10` in place of `agg-7`, with `screen-1` and the same prompt templates. It is prepared as one pull request in crow, with its regenerated snapshots and recordings. Nothing is deployed by this decision: the live operators publish the current policy hash until a deploy that Rafa decides separately.
+- **Decision:** the adjudicators' default policy names the aggregation version `agg-10` in place of `agg-7`, with `screen-1` and the same prompt templates. It is prepared as crow-direct/crow#1478, with its regenerated snapshots and recordings. Nothing is deployed by this decision: the live operators publish the current policy hash until a deploy that Rafa decides separately.
 - **Amends:** nothing in the protocol. No kept version is edited: `agg-7` stays in the code for the deals that bound it. No schema or wire format changes. It completes what the fix for crow#994 left open: `agg-8` to `agg-10` were carried, and the default did not move.
 - **Why now:** finding VJ-19 of the same analysis. Under `agg-7`, a seat that would fail and instead goes silent lets two passes accept. A provider that refuses to read a delivery produces that silence, so delivered content can turn an escalation into an accept under the default policy. From `agg-8` on, the same pattern escalates [measured in crow, `packages/judgment/src/one-judge.audit-a.test.ts`]. `agg-10` and not `agg-8`: the three give the same decisions at Crow's numbers [measured], and each move of the policy hash makes every seller republish its standing offer, so the default moves once.
 
