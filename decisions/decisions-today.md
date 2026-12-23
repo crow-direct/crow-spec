@@ -2563,6 +2563,31 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 
 **Overrule by:** not deploying, or setting `default.aggregationVersion` back in crow's `apps/adjudicator/src/kept-policies.json` before the deploy. After a deploy, moving back is another change of the policy hash: sellers republish their standing offers, and parties with open signed-verdict terms sign new ones.
 
+## D152. The outside audit reads the 0.9 contracts once they are frozen, and three small fixes land in 0.9 first (amends D77, D80 and D85)
+
+**Status:** decided, 2026-12-23.
+
+*Rafa, 2026-12-23: "Go with your picks", in answer to the coordinator's table of nine picks after the security analysis of Crow's contracts. The two for the escrow contracts read "Freeze 0.9 first, as the session recommends. Don't pay to audit today's rules contract." and, on the three proposed 0.9 patches, "Yes. None changes a signed field, interface or event."*
+
+- **Decision:**
+  - **The outside audit reads the next contract version, once it is frozen.** That is the code on crow's branch `contracts-next`, whose signing domain has the version `0.9`. Three parts are read together: the rules contract with its types, the seller's standing-offer contract, and the drand verifier.
+  - **Today's rules contract is not sent to an outside audit.** It is the tag `contracts-phase-one-2`, deployed on Sepolia with test tokens. No audit tag is made on crow's `main`. Its audit pages stay as the record of the deployed pilot.
+  - **Three fixes land in 0.9 before the freeze,** each as its own pull request against `contracts-next` with a test that fails before it and passes after. None changes a signed field, an EIP-712 type, an external interface or an event.
+    - **STD-1 (crow#1473):** `decide` refuses a return for cure on a deal whose terms release on the decision alone (`on_decision`). Every take with a standing delivery has that release rule. Before the fix, a primary's cure of a standing delivery left the take waiting until `deliverBy`, because a standing delivery has one hash per take and a returned delivery never lands again.
+    - **SIG-1 (crow#1475):** the hash of a decision's role and of its outcome reverts for a value the contract does not know. Before, every unknown role hashed as "appeal" and every unknown outcome as "escalate", and only the order of two checks in `decide` kept such a value from landing.
+    - **OS-6 (crow#1476):** the constructor's beacon probe also refuses an address with no code, an answer that is not exactly one word, and a round above the largest `uint64` less 1. It uses the error `BadBeacon`, which exists.
+  - **Not decided here:** writing the 12 type hashes as literals to free contract bytes (crow#1348). It is not part of this approval.
+  - **What the freeze still needs:** a decision on the design review crow#1414; the merge of crow's `main` into `contracts-next`; the fuzz, invariant, mutation and formal runs on the merged result; and the tag, which waits for Rafa.
+- **Amends:**
+  - **D77 and D80,** on what the outside audit reads. D77 named the phase-one contracts as deployed, and D80 moved that to the fixed build, the tag `contracts-phase-one-2`. Now it is 0.9. What stays from both: the code under audit does not change during the audit, Crow's own findings go to the auditor as known issues (`docs/audit/known-issues.md`), and the audit is a Crow deal.
+  - **D85,** on what the next contract version carries. D85 names two findings of the fix review. Another finding of that review, the beacon probe's residual (known issue OS-6), was filed in crow's audit pages as left for the next version under D85, though D85 does not name it and chose no fix. The next version now carries the partial fix above. The complete fix, a `triggerFallback` that does not need the beacon, is not built: a beacon that passes the probe and later stops answering still blocks the fallback's turn on that deployment.
+  - **ADR-0062,** on where a cure applies. With STD-1, Crow's 0.9 deployment applies a return for cure only to a deal that releases on the decision and the key. `hold.md` 7.3 rule 7 lets a deployment not apply `cure` and has it reject instead; it does not yet say that a deployment may apply it for one release rule and not the other. That text, and the adjudicator and the reference state machine that still return such a delivery, follow the patch.
+- **Why now:** the security analysis of 2026-12-22 measured three things. On crow's `main` the five source files of the tag `contracts-phase-one-2` are unchanged. 0.9 changes five signed types (`Timing`, `Settlement`, `Delivery`, `EarlyAccept`, `MutualSettlement`) and adds one (`Cancel`), a stage, an outcome and three entry points, so a reading of today's rules contract would be repeated for most of what a deal signs. And the analysis left three small source changes proposed and not applied, which had to be decided before a freeze. It found no way to move held funds outside a deal's signed terms on either version.
+
+**Litmus tests.** Neutrality: STD-1 removes a delay one adjudicator could cause alone on a take with a standing delivery; the other two change nothing a valid deal does. The hold: unchanged; no fix moves money. Together the three add 69 bytes to the rules contract's runtime code, 23,719 to 23,788 under the 24,576-byte limit, so 788 bytes stay free [measured on the merge of the three, 2026-12-23]. Defended judgment: unchanged; a cure draws no panel, and SIG-1 only refuses values no signer uses.
+
+**Overrule by:** tagging a commit of crow's `main` whose `contracts/src` has the tree `bceabab1a2f07b096d9e2e606d4745a120525a5a` for an audit of today's build, or closing any of the three pull requests unmerged.
+
 ## D153. The Vault's handover fix and its new factory wait for the next Vault version (crow#1452, crow#1468)
 
 **Status:** decided, 2026-12-23.
