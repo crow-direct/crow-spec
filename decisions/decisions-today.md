@@ -2620,6 +2620,6 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 - **Amends:** the text of crow#1414, which said that the review blocks the Base deployment. It now blocks the freeze. D130, which chose Base Sepolia for the next version, stands. No protocol text, schema or signed field changes.
 - **Why now:** the deploy script and a rehearsal on a local fork of Base Sepolia are ready (crow#1503), and the review's design proposal is not written.
 
-**Litmus tests.** Neutrality, the hold and defended judgment: unchanged. No contract code changes. The overlaps that crow#1414 lists are in the 0.9 code, so a test deployment carries them until the review is settled.
+**Litmus tests.** Neutrality, the hold and defended judgment: unchanged. No contract code changes. The overlaps that crow#1414 lists as open are in the 0.9 code, so a test deployment carries them until the review is settled.
 
 **Overrule by:** not running the deployment until crow#1414 is decided.
