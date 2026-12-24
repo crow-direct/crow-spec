@@ -2605,3 +2605,21 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality: unchanged; neither item lets any party stop a deal or move held money. The hold: unchanged; a hold is out of the vault's reach before and after a handover, and through the Holdback module no gas value funds a deal that a merchant list refuses, with the old margin or the new one. Defended judgment: not touched.
 
 **Overrule by:** deploying a factory from crow's `main` with `vault/script/Deploy.s.sol`, or building the handover fix ahead of the next Vault version.
+
+## D154. A test deployment of the 0.9 contracts on Base Sepolia may come before the design review (crow#1414)
+
+**Status:** decided, 2026-12-24.
+
+*Rafa, 2026-12-24: asked "May the test deployment on Base Sepolia go ahead before the design review (crow#1414)?", he answered "Yes, deploy first".*
+
+- **Decision:**
+  - **The test deployment need not wait for the review.** Crow's 0.9 contracts may be deployed on Base Sepolia, with test tokens, before the design review in crow#1414 is done.
+  - **The review still comes before the freeze.** D152 lists what the freeze needs, and that list does not change.
+  - **If the review changes the contracts, they are deployed again.** They have no upgrade path, so the new build gets new addresses.
+- **What it does not cover:** operators that serve deals on Base Sepolia, the move of the live service, and any network with real money. Rafa runs the deployment himself.
+- **Amends:** the text of crow#1414, which said that the review blocks the Base deployment. It now blocks the freeze. D130, which chose Base Sepolia for the next version, stands. No protocol text, schema or signed field changes.
+- **Why now:** the deploy script and a rehearsal on a local fork of Base Sepolia are ready (crow#1503), and the review's design proposal is not written.
+
+**Litmus tests.** Neutrality, the hold and defended judgment: unchanged. No contract code changes. The overlaps that crow#1414 lists are in the 0.9 code, so a test deployment carries them until the review is settled.
+
+**Overrule by:** not running the deployment until crow#1414 is decided.
