@@ -1,6 +1,14 @@
 # Changelog
 
-The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.4` followed by a four-digit counter (`v0.2` up to v0.20020, `v0.3` for v0.30001), and those of `vault.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
+The version of `hold.md`, named `protocol.md` up to v0.20015, is `v0.4` followed by a four-digit counter (`v0.2` up to v0.20020, `v0.3` for v0.30001), and those of `vault.md`, `envelope.md`, `proof.md`, `adjudication.md` and `appeals-and-bonds.md` are `v0.1` followed by one; each published change to a document adds one to its counter.
+
+## envelope v0.10001 and proof v0.10001, 2026-12-27
+
+Two new documents (ADR-0078). No rule of another document changes.
+
+- `envelope.md`: sealed work, its readers, its release and its retention period.
+- `proof.md`: statements about sealed work, proofs of them and their results.
+- `figures/`: a drawing of each protocol and of all of them in one system.
 
 ## v0.40003, adjudication v0.10014 and appeals-and-bonds v0.10007, 2026-12-12
 
