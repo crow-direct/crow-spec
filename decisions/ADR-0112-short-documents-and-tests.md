@@ -3,7 +3,7 @@
 - **Status:** Accepted, 2026-12-31 (D155). Rafa asked for it.
 - **Date:** 2026-12-31
 - **Changes:** `hold.md`, `adjudication.md` and `vault.md` become short documents; `envelope.md` and `proof.md` are added in the same form; `formal/` is added; `README.md`, `CONTRIBUTING.md` and `SECURITY.md` follow. No implementation changes: each pins a tag, and no tag moves.
-- **Record numbers:** 0078 to 0111 are taken by records that are not in this repository yet. 0078 is in pull request 60.
+- **Record numbers:** 28 records numbered between 0078 and 0111 are not in this repository yet. 0078 is in pull request 60. This record takes the next number.
 
 ## Context
 
@@ -22,7 +22,7 @@
 
 ## What it changes for a reader
 
-- **The laws follow the redrafts, not the long texts on `main`.** Where a cannot differs from a rule of v0.40003, the decision behind it is in a record numbered 0079 to 0111. Until those records are in this repository, such a cannot rests on a decision that a reader cannot see here.
+- **The laws follow the redrafts, not the long texts on `main`.** Where a cannot differs from a rule of v0.40003, the decision behind it is in one of those 28 records. Until those records are in this repository, such a cannot rests on a decision that a reader cannot see here.
 - **Message formats, signed types and platform bindings are not in the short documents.** An implementation that needs them today reads the long text at the tag or commit it pins.
 - **`lineage.md`, `standards.md` and `appeals-and-bonds.md` cite sections of the long form.** They are unchanged; `README.md` says which commit to read each beside.
 - **Pull requests 52, 53, 59 and 60** were written against the long documents.
