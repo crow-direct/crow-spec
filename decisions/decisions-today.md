@@ -2623,3 +2623,17 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 **Litmus tests.** Neutrality, the hold and defended judgment: unchanged. No contract code changes. The overlaps that crow#1414 lists as open are in the 0.9 code, so a test deployment carries them until the review is settled.
 
 **Overrule by:** not running the deployment until crow#1414 is decided.
+
+## D155. The protocol documents state laws, and tests carry the detail (ADR-0112)
+
+**Status:** decided, 2026-12-31.
+
+*Rafa, 2026-12-31: "update the hold.md, and each subsequent doc to be 1-2 pages max overview summary plus add the TLA / Lean tests in the spec repo".*
+
+- **Decision:**
+  - **Five short documents.** `hold.md`, `envelope.md`, `adjudication.md`, `vault.md` and `proof.md` each say what the protocol is, who acts, and its laws. A law is kept by cannots: one actor, and one thing that actor cannot do.
+  - **Tests in `formal/`.** A TLA+ model of each protocol with one broken version for each cannot, and Lean proofs of the laws about one step.
+  - **A cannot and its tests change together,** in one pull request.
+- **What it does not cover:** message formats, signed types and platform bindings. An implementation reads them in the long text at the tag or commit it pins. No implementation has been run against the tests.
+- **Amends:** the form of `hold.md` (v0.40003), `adjudication.md` (v0.10014) and `vault.md` (v0.10004), which stay in the history at commit `651ac57`. Pull request 60 proposed `envelope.md` and `proof.md` in the long form. No tag moves, and no implementation's pin changes.
+- **Still to land:** decision records 0078 to 0111, which hold the decisions behind the cannots that differ from the long texts.

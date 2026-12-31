@@ -1,27 +1,60 @@
-# The Holdback protocol
+# The Hold, Envelope, Verdict, Vault and Proof protocols
 
-Version: v0.40003. Status: draft, started 2026-11-30.
+Status: draft, started 2026-11-30.
 
-This repository holds three canonical documents, each named by what it covers. Two define the Holdback protocol; the third defines the separate Vault protocol.
+This repository defines five protocols. Each has one short document: what the protocol is, who acts, and its laws. A law is written as cannots. A cannot names one actor and one thing that actor cannot do, so a test can check it. The tests are in [`formal/`](formal/).
 
-| Document | Covers | Version and tags | Precedence |
-| --- | --- | --- | --- |
-| [`hold.md`](hold.md) | The hold: terms both parties sign, a hold no one controls alone, and a verdict from adjudicators the parties chose. Named `protocol.md` up to v0.20015. | `v0.4nnnn` | The one protocol definition. It stands alone and takes precedence over every other part. |
-| [`adjudication.md`](adjudication.md) | What any adjudicator the parties name must do to interoperate (ADR-0061). | `adjudication-v0.1nnnn` | Normative. It refines `hold.md` sections 8.4 to 8.6 and 9 and keeps every rule there; where the two seem to disagree, `hold.md` holds. |
-| [`vault.md`](vault.md) | A second, separate protocol: spending policies for agents, scoped to commerce controls and approvals; Crow Vault runs on it (ADR-0060). | `vault-v0.1nnnn` | It stands alone and takes precedence over every implementation of it. It does not depend on `hold.md`, and `hold.md` does not depend on it. |
+| Document | The protocol | Version and tags |
+| --- | --- | --- |
+| [`hold.md`](hold.md) | **Hold.** A buyer and a seller exchange work for a payment that a program holds. | `v0.5nnnn` |
+| [`envelope.md`](envelope.md) | **Envelope.** Only those the terms name open the work, each in its time. | `envelope-v0.2nnnn` |
+| [`adjudication.md`](adjudication.md) | **Verdict.** An adjudicator decides whether the work meets the terms, and anyone can check how. | `adjudication-v0.2nnnn` |
+| [`vault.md`](vault.md) | **Vault.** Agents spend a principal's assets only within the limits it set. | `vault-v0.2nnnn` |
+| [`proof.md`](proof.md) | **Proof.** The sender shows one fact about encrypted work, and anyone checks it without opening the work. | `proof-v0.2nnnn` |
 
-A fourth document is a reserved module: [`appeals-and-bonds.md`](appeals-and-bonds.md), tagged `appeals-and-bonds-v0.1nnnn`, holds the design of party appeals and adjudicator bonds (ADR-0072). No version of `hold.md` or `adjudication.md` runs it, and it changes no rule in either.
+Each document stands alone. No law in one cites another, and each uses only its own words. Hold is the deal: it locks the work in an Envelope and reads a Verdict. A Vault can fund a deal, and a Proof can show a fact about the work before anyone opens it. Crow is the product that runs on them.
 
-`hold.md` depends on no other document but the external standards it names. It states the minimum rules that agent-to-agent commerce with a work-verifying escrow needs. All three documents are written in BCP 14 keywords (RFC 2119 as RFC 8174 clarifies it). Crow is the product that runs on them.
+Envelope, Verdict and Proof say sender, recipient and reviewer, because they need no payment. In a Hold deal the sender is the seller, the recipient is the buyer, and the reviewer is the adjudicator. The setting is whatever applies the steps; in a Hold deal it is the program.
 
-Two informative companions go with `hold.md`:
+## Where the five meet
 
-- [`lineage.md`](lineage.md): the protocol as a continuation of escrow's history, at machine speed, for agreements between machines;
-- [`standards.md`](standards.md): the external standards the protocol, its EVM binding and the reference implementation use.
+A rule that two protocols share is written in both, each in its own words. A test of one is a test of the other.
 
-[`modules/`](modules/) holds optional guides for buyers and sellers in one field of work. They are not part of the protocol, and no rule refers to them.
+| The rule | Hold | Envelope | Verdict | Vault | Proof |
+| --- | --- | --- | --- | --- | --- |
+| No step without the signature of the one who may take it | 1a | 1a | 5a | 4a | |
+| The way on is always there once a date has passed | 2a | 2a | 5c | | |
+| The recipient opens the work only once the condition is met | 4a | 3b, 3c | | | |
+| Nobody accepts work before the key check has passed | 4c | 4b | 1d | | 3d |
+| Nobody opens the work but those the terms name | 4b | 3a | 5d | | |
+| A reviewer keeps what opens the work only for its time | | 3d | 5d | | |
+| One delivery gets one verdict, by the rules both signed, from a panel nobody picked | 5a, 5b | | 1a, 1c, 2a, 3a, 3b | | |
+| A decision under other rules is refused | 5c | | 1b | | |
+| A mistake is corrected, not rejected | | | 4a, 4b | | 4a, 4b |
 
-It also holds [`decisions/`](decisions/): the decision records (ADRs, `ADR-nnnn-*.md`) and the decision log (`decisions-today.md`, entries D1 onward) for the protocol and its reference implementation. They moved here from the reference implementation's repository on 2026-12-04, byte for byte from its commit `58de63ac`. Links inside them point to paths in that repository as they stood then; task files, research and reviews they cite are kept privately. A record that cites `protocol.md` at a version up to v0.20015 means the file of that name at that tag.
+## The tests
+
+[`formal/`](formal/) holds two tests of every protocol, and one command runs them all: `formal/check.sh`.
+
+- **A model**, in TLA+. A model checker takes every step in every order and finds every cannot true. For each cannot there is a version of the model with that one fault built in; the checker finds the fault, and finds no other cannot broken.
+- **Proofs**, in Lean, of the laws about one step, for every input: every price, every limit, every date.
+
+[`formal/README.md`](formal/README.md) says how to run them, how to read them, and what was last run.
+
+## Up to 2026-12-31
+
+Until this date `hold.md`, `adjudication.md` and `vault.md` were long documents of numbered rules, and `hold.md` was named `protocol.md` up to v0.20015. Their last versions, `hold.md` v0.40003, `adjudication.md` v0.10014 and `vault.md` v0.10004, are in this repository's history at commit `651ac57`, the last one before the change. [ADR-0112](decisions/ADR-0112-short-documents-and-tests.md) records the change.
+
+These documents were written for the long form and cite its sections. Read each beside the long text at that commit:
+
+- [`lineage.md`](lineage.md) and [`standards.md`](standards.md), informative companions of `hold.md` v0.40003;
+- [`appeals-and-bonds.md`](appeals-and-bonds.md), a reserved module tagged `appeals-and-bonds-v0.1nnnn`: the design of party appeals and adjudicator bonds (ADR-0072). No protocol here runs it.
+
+[`modules/`](modules/) holds optional guides for buyers and sellers in one field of work. They are not part of a protocol, and no law refers to them.
+
+## Decisions
+
+[`decisions/`](decisions/) holds the decision records (ADRs, `ADR-nnnn-*.md`) and the decision log (`decisions-today.md`, entries D1 onward) for the protocols and their reference implementation. They moved here from the reference implementation's repository on 2026-12-04, byte for byte from its commit `58de63ac`. Links inside them point to paths in that repository as they stood then; task files, research and reviews they cite are kept privately. A record that cites a section of a document means that document as it stood on the record's date.
 
 A record's `Status` line is the day it was decided and stays as written. A line under it says where the record stands now (D132):
 
@@ -31,26 +64,17 @@ A record's `Status` line is the day it was decided and stays as written. A line 
 
 A file or test that a record names in a "measured" or "as built" line is evidence from the record's date. It does not oblige anyone to keep that file.
 
-## Precedence
-
-`hold.md` is the one protocol definition. Everything else builds on it and must keep every rule in it: `adjudication.md`, the JSON Schemas, the settlement contracts, the operator API, the agent pages and the website. When another part contradicts it, that part is the one to fix.
-
 ## Implementations
 
-An implementation pins a tag of this repository and keeps no copy of these documents. It maps the rules to its own code in its own repository, where that map changes with the code.
+An implementation pins a tag or a commit of this repository and keeps no copy of these documents. It maps the cannots to its own code and its own tests in its own repository, where that map changes with the code. When an implementation and a document disagree, the implementation is the one to fix.
 
 | Implementation | Pin | Where each rule comes from, what runs today, open items |
 | --- | --- | --- |
 | Crow, https://github.com/crow-direct/crow | `spec/protocol.pin.json` | `spec/protocol-sources.md` |
 
-## Status of the draft
-
-- A rule marked "(proposed)" is not settled in this version.
-- Each implementation's map records where that implementation differs today.
-
 ## Changing it
 
-Comment by issue or Discussion; change by pull request. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the wording rules and the version rule. A change to a seed rule (section 4) needs a written decision record in `decisions/` before it lands here.
+Comment by issue or Discussion; change by pull request. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the wording rules, the test rule and the version rule. A change to a law or a cannot needs a written decision record in `decisions/` before it lands here.
 
 ## License
 
