@@ -12,7 +12,7 @@ This repository holds five protocol documents, `hold.md`, `envelope.md`, `adjudi
 
 - **Every change lands by pull request** to `main`. No one pushes to `main` directly.
 - **One change per pull request.** A pull request that changes a cannot changes only that cannot and what must move with it.
-- **A change to a law or a cannot** needs a decision record in `decisions/` that states the rule, the reason and the alternatives, before the change lands.
+- **A change to a law or a cannot** needs an entry in the decision log, `decisions/decisions-today.md`, before the change lands. The entry states the rule, the reason and what was turned down. No new record file (`ADR-nnnn-*.md`) is written, and the existing ones stay as written.
 - **A change to a cannot changes its tests in the same pull request:** its formula in `formal/<name>/<Name>.tla`, its broken version in `formal/<name>/broken/`, and its theorem in `formal/<name>/<Name>.lean` when it is a law about one step. `formal/check.sh` must end with every check met.
 - **A law describes behaviour, not an implementation.** No cannot points to a product or its code, and none states a default. What two parties can agree between themselves belongs in their terms, not in a law.
 - **Each document stands alone.** No cannot in one document cites another document. A rule that two protocols share is written in both, each in its own words; `README.md` lists where they meet.

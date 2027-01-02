@@ -1,10 +1,12 @@
 # Decisions
 
-Status: D1–D9 decided October 30, 2026, after the Phase 0 adversarial review (`docs/reviews/2026-10-30-phase0-interrogate.md`); the options are kept as the record. D10 to D24 decided October 30 and 31, 2026, each after an independent research pass. D25 to D36 decided October 31 and November 1, 2026, D37 to D40 on November 1 and 2, D41 to D44 on November 3, D45 to D49 on November 4, D50 to D52 on November 5, D53 to D55 on November 6, and D56 on November 10 (Rafa's principles and research-backed choices; D4 was updated on November 1 to target Ethereum mainnet via Sepolia, and marked decided by D41 on November 4). Newer entries are appended at the end. Owner: Rafa. Each decision has options, a recommendation and the ADR it settles.
+**One log since 2027-01-02 (D184).** Every new decision is one entry at the end of this file, and no new `ADR-nnnn-*.md` file is written. The ADR files in this folder stay as written; an entry that changes one says so. An entry holds: its status line; Rafa's words and their date, when he decided; the decision, as the rule it sets or changes; the reason, in two or three lines; what was turned down, in one line, when an alternative was weighed; and the litmus tests it affects, in one line. Longer research goes in the pull request that adds the entry.
+
+Status: D1–D9 decided October 30, 2026, after the Phase 0 adversarial review (`docs/reviews/2026-10-30-phase0-interrogate.md`); the options are kept as the record. D10 to D24 decided October 30 and 31, 2026, each after an independent research pass. D25 to D36 decided October 31 and November 1, 2026, D37 to D40 on November 1 and 2, D41 to D44 on November 3, D45 to D49 on November 4, D50 to D52 on November 5, D53 to D55 on November 6, and D56 on November 10 (Rafa's principles and research-backed choices; D4 was updated on November 1 to target Ethereum mainnet via Sepolia, and marked decided by D41 on November 4). Newer entries are appended at the end. Owner: Rafa. Each of these early decisions has options, a recommendation and the ADR it settles.
 
 Still open (2026-11-06): ADR-0025, Proposed, to be decided with T-033's schema bump, in Phase 6 since D53 (schemas 0.9 and 0.10 shipped without it); ADR-0027, Proposed (T-308: judgment report, verifiable inference, tuning releases; four open questions, none needed before Phase 3); the ADR-0023 amendment on fee bundling, Proposed (D37); and dispute clauses as selectable terms, deferred until after the demo (D29).
 
-Each entry opens with one status line, `**Status:** <state>, <YYYY-MM-DD>.`, which Crow Control reads (T-413). The state is one of: `needs Rafa` (it waits for him), `adopted` (an agent adopted it under the autonomy rule, or its last point for Rafa is answered; Rafa may overrule it), `decided` (its "Decided" line records the decision), `deferred` or `superseded`. The date is the day the entry reached that state. A new entry adds its own line; `tests/decisions-status.test.ts` fails on an entry without one.
+Each entry opens with one status line, `**Status:** <state>, <YYYY-MM-DD>.`, which Crow Control reads (T-413). The state is one of: `needs Rafa` (it waits for him), `adopted` (an agent adopted it under the autonomy rule, or its last point for Rafa is answered; Rafa may overrule it), `decided` (its "Decided" line records the decision), `deferred` or `superseded`. The date is the day the entry reached that state. A new entry adds its own line; Crow Control cannot count the open decisions while an entry lacks one.
 
 Shortened on 2026-11-11: D40, D42, D45, D52, D53, D54 and D56, and one passage under D4, state the decision only. The maintainers keep the full text of each privately (`docs/private-materials.md`).
 
@@ -2624,16 +2626,435 @@ Rafa, 2026-12-10: "Seller side cancellation should be in hold.md protocol if it 
 
 **Overrule by:** not running the deployment until crow#1414 is decided.
 
-## D155. The protocol documents state laws, and tests carry the detail (ADR-0112)
+## D155. The protocol documents state laws, and tests carry the detail
 
 **Status:** decided, 2026-12-31.
 
 *Rafa, 2026-12-31: "update the hold.md, and each subsequent doc to be 1-2 pages max overview summary plus add the TLA / Lean tests in the spec repo".*
 
 - **Decision:**
-  - **Five short documents.** `hold.md`, `envelope.md`, `adjudication.md`, `vault.md` and `proof.md` each say what the protocol is, who acts, and its laws. A law is kept by cannots: one actor, and one thing that actor cannot do.
-  - **Tests in `formal/`.** A TLA+ model of each protocol with one broken version for each cannot, and Lean proofs of the laws about one step.
-  - **A cannot and its tests change together,** in one pull request.
-- **What it does not cover:** message formats, signed types and platform bindings. An implementation reads them in the long text at the tag or commit it pins. No implementation has been run against the tests.
-- **Amends:** the form of `hold.md` (v0.40003), `adjudication.md` (v0.10014) and `vault.md` (v0.10004), which stay in the history at commit `651ac57`. Pull request 60 proposed `envelope.md` and `proof.md` in the long form. No tag moves, and no implementation's pin changes.
-- **Still to land:** the 28 decision records numbered between 0078 and 0111, which hold the decisions behind the cannots that differ from the long texts.
+  - **Five short documents.** `hold.md`, `envelope.md`, `adjudication.md`, `vault.md` and `proof.md` each say, in one to two pages, what the protocol is, who acts, and its laws.
+  - **A law is kept by cannots.** A cannot names one real actor and one thing that actor cannot do. It states no default and no detail of a build. What two parties can agree between themselves is in their terms, not in a law.
+  - **Each document stands alone** (Rafa, 2026-12-30: "all documents should be independent of each other"). No cannot in one cites another document. A rule that two protocols share is written in both, and `README.md` lists where they meet.
+  - **Tests in `formal/`.** A TLA+ model of each protocol, which a model checker explores in every order of steps, with one deliberately broken version for each cannot. Lean proofs of the laws about one step, for every input.
+  - **A cannot and its tests change together,** in one pull request, and `formal/check.sh` must pass.
+  - **New version lines.** `hold.md` starts at v0.50001. The other four start at v0.20001, each tagged with its document's name.
+- **Why:** the long documents were lists of numbered rules (428, 333 and 449 lines). The reviews of 2026-12-27 to 2026-12-30 reduced the rules of each of the five protocols to laws: 24 laws in all, kept by 74 cannots. A small model of each protocol was explored in every order of steps. The first run found a fault in each of the five draft lists, and each was corrected.
+- **Turned down:** keeping the long documents and adding the laws as a section, and keeping a long and a short document for each protocol. Either way each rule is stated twice, and the two statements are kept in step by hand.
+- **What it does not cover:** message formats, signed types and platform bindings. An implementation reads them in the long text at the tag or commit it pins. No implementation has been run against the tests. `formal/README.md` says what the tests show and what they do not.
+- **Amends:** the form of `hold.md` (v0.40003), `adjudication.md` (v0.10014) and `vault.md` (v0.10004), which stay in the history at commit `651ac57`. Of the three, only `vault.md` v0.10004 has a tag (`vault-v0.10004`); the newest tags of the other two are `v0.20017` and `adjudication-v0.10008`. No tag moves, and no implementation's pin changes. `lineage.md`, `standards.md` and `appeals-and-bonds.md` cite sections of the long form and are unchanged. Pull requests 52, 53, 59 and 60 were written against the long documents; 60 proposed `envelope.md` and `proof.md` in the long form.
+- **The decisions behind the laws:** the laws follow the redrafts of 2026-12-27 to 2026-12-30, which are not in this repository. D156 to D183 are the decisions taken in those reviews, entered here on 2027-01-02. A section number in those entries is a section of a redraft.
+
+## D156. Sealed work and proofs about it are two documents, `envelope.md` and `proof.md`
+
+**Status:** adopted, 2026-12-27.
+
+*Rafa, 2026-12-27, on the two names: "Approve both".*
+
+- **Decision:**
+  - **`envelope.md` defines sealed work:** who may open it, from when, until when, and how each reader knows it is the work the sender signed.
+  - **Retention is a term.** The terms state a retention period. From final, a store keeps the encrypted work for that long, and the reviewers' keys are gone.
+  - **`proof.md` defines proofs about sealed work:** the statement fixed in the terms, the proof tied to one envelope, the check anyone can run, and three results. It covers facts a program can compute. A verdict covers whether the work meets the terms.
+- **Why:** the rules for sealed work sat inside the deal, in `hold.md` section 8 and `adjudication.md` section 8. A signed verdict with no deal around it (ADR-0074) needs the same rules. No normative text said how long the encrypted work stays after a deal is final. A delivery had a field for a proof of correct encryption, and no text said what such a proof must be tied to.
+- **Turned down:** keeping the rules in `hold.md`, since a verdict without a deal would need them again. The name Sealed Review for the second document, since it would also cover a judge in trusted hardware, which opens the work.
+- **No longer holds:** one point of that day, that `hold.md` takes precedence in a deal. Each document stands alone since 2026-12-30 (D155).
+- **Drafted as:** ADR-0078, in pull request 60 with the long form of both documents.
+
+## D157. The accept comes first and the key second
+
+**Status:** decided, 2026-12-29.
+
+*Rafa, 2026-12-29: "Yes, write accept first, key second into hold.md". On when the buyer may accept: "the buyer should be able to accept anytime".*
+
+- **Decision:**
+  - An accept and a split carry no key. A delivery carries only the hash of the buyer's sealed key, in every deal.
+  - When the program applies an accept, or a split that releases the key, the deal is in KeyDue. From then no one can reject the delivery, ask for a revision of it, split the payment, or refund it by an earlier deadline.
+  - Anyone that has the key submits it within `keyWindow`. In that one step the program releases the key and the payment.
+  - If no key comes, the program refunds the payment.
+  - No one submits the key in the last part of the key window, the *key margin*. The rule binds whoever has the key; the program needs no new check.
+  - The buyer may accept in Backup and Escalated too, until a refund is due.
+- **Why:** an accept carried the buyer's sealed key. Everyone can see a message on a public platform once it is submitted, and it counts only when the program applies it. If a reject, a deadline or a refund came first, the program refused the accept, and the buyer had the key and the refund. A search of every order of events in a model of one deal found 40 such pairs under the old rules and 1 under these, a key submitted too late; it found none when the platform applies the key within the key margin [measured on the model, not on a contract].
+- **Turned down:** a private relay for each message that carries the key, which a platform may not have. No refund in KeyDue, where a seller that never submits the key would hold the payment for good.
+- **Follows:** one more message and one more stage in every deal with an accept, or a split that releases the key. If the seller and every adjudicator that has the key stay silent for the whole key window, accepted work is refunded. The contracts, schemas and tools follow later.
+- **Litmus tests:** neutrality holds: the buyer cannot stop the key step, and the seller and each adjudicator that has the key can do it alone. The hold holds: every path still ends at a timeout. Defended judgment is unchanged: an adjudicator still does the key check before it accepts.
+- **Changes:** `hold.md` sections 1, 3, 4, 5, 7, 8 and 9, and `profile-evm.md`.
+- **Drafted as:** ADR-0079.
+
+## D158. Three rules for a revision
+
+**Status:** decided, 2026-12-29.
+
+*Rafa, 2026-12-29: "Yes, write all three rules into hold.md".*
+
+- **Decision:** a revision is the primary's decision that sends a delivery back to the seller for another try. It was called a return until D166.
+  - **A delivery that was sent back never comes back.** A signed delivery has no expiry and anyone may submit it. Without this rule, someone submits the old delivery again just before `deliverBy`, the program refuses the seller's new one, and the buyer is refunded.
+  - **One decision at a time.** After it signs a revision, the primary signs no other decision on that delivery while the revision could still be applied. It never asks for a revision of a delivery after it signed another decision on it. The program cannot see an unsubmitted revision, so the rule binds the primary.
+  - **A revision can earn the fee.** If the deal enters KeyDue or ends with no accept or reject from an adjudicator, the primary that asked for a revision gets the fee, except at a refund for no decision.
+- **Why:** a search of every order of events in a model of one deal showed three gaps in how `hold.md` described a revision. All three appear under the old rules and in no case under the new ones; with any one rule removed, its gap comes back [measured on the model, not on a contract]. A test on the 0.9 contracts shows the second gap with a held-back message (`ReviewHeldBackCure.t.sol`).
+- **Turned down:** taking the revision and the redelivery after a reject out of the first version. Releasing the fee at the end to the last adjudicator that decided, which pays an accept for certain and a reject not. A fee from the buyer for every attempt, which rewards a reject that leads to a second fee. A fee from the seller for each later attempt, which needs a payment from the seller. Refusing the same work after a reject, which changing one byte avoids.
+- **Follows:** the buyer pays the adjudicator's fee when a seller sends a broken delivery and never comes back. This amends ADR-0062 decision 8, "no fee for a return". The 0.9 contract already refuses a delivery that was sent back (`returnedOf`).
+- **Litmus tests:** neutrality holds: the first rule removes a way for a stranger to block the seller. The hold holds: every path still ends at a timeout. Defended judgment is stronger: if the primary keeps the second rule, the seller never redelivers in an attempt whose panel has been shown.
+- **Changes:** `hold.md` 4.5 (new rule 3), 4.7 rule 3, 6.2 (new rule 5) and 9.3, and `ontology.md`.
+- **Drafted as:** ADR-0080.
+
+## D159. Revision, redelivery and cancel are adopted
+
+**Status:** decided, 2026-12-29.
+
+*Rafa, 2026-12-29: "Yes, remove "(proposed)" from all three in hold.md".*
+
+- **Decision:** every program that follows `hold.md` supports the cancel, at every conformance level. A program at L1 supports redelivery after a reject. A program at L2 supports the revision. The parties still choose, in the terms, how many attempts there are, how long the grace window is, and how many times the primary may ask for a revision.
+- **Why:** the three rules were accepted in their own records (ADR-0054, ADR-0062, ADR-0073, D158), but `hold.md` still called them "not yet adopted" and let a deployment support a revision and a cancel or not. With no option left, an agent that reads the terms knows every step a deal allows. Without a cancel, a seller that cannot deliver makes the buyer wait until `deliverBy` for its refund.
+- **Follows:** a contract that lacks one of the three does not conform. The 0.9 contracts have a revision and a cancel, and allow one attempt.
+- **Litmus tests:** neutrality holds: each step needs the signature of the account it concerns, and the same rules serve every deal. The hold holds: each step ends the deal, or leaves it in a stage with a timeout. Defended judgment is unchanged.
+- **Changes:** `hold.md` 4.9, 6.2, 8.3 and section 10, and `profile-evm.md`.
+- **Drafted as:** ADR-0081.
+
+## D160. An adjudicator erases once the final stage is permanent
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "When a reviewer erases its keys --- in all cases this should be after finalization as a default design."*
+
+- **Decision:** a stage is permanent when nothing can undo it.
+  - An adjudicator MUST keep the secret of its receiving key until the final stage is permanent. It MAY erase the work and the work key earlier, since that secret opens them again.
+  - Once the final stage is permanent, the adjudicator MUST erase the work, the work key and every secret it made for the terms.
+  - An adjudicator keeps the secret of a key it signed for every set of terms, because its other terms need that secret. D180 removes such a key from a deal.
+- **Why:** on some platforms a final stage can still be undone for a time, and the terms then go on. An adjudicator that had already erased its secret could not open the work again, so it signed no decision, and good work could stay without an accept.
+- **Follows:** to erase is now a MUST in `adjudication.md`; it was a SHOULD. An adjudicator can open the work for a little longer: from the final stage until that stage is permanent.
+- **Changes:** `adjudication.md` section 9 rule 6. `envelope.md` 7.1 rules 1 and 2 already said it.
+- **Drafted as:** ADR-0082.
+
+## D161. A module sets its own conditions on what a grantee signs
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "Is there a better way to maybe climb up a layer of abstraction where an implementation decides or not to have that type of switch?" To the rule below: "Yes, write it".*
+
+- **Decision:**
+  - A module may set its own conditions on which buyer messages a grantee may have the vault sign.
+  - These conditions never bind the top principal.
+  - When the module refuses a message, the vault responds no.
+  - `vault.md` names no accept after a reject and no split. Each implementation decides which conditions its module has.
+- **Why:** a vault can be the buyer of a deal, and an agent with a grant then signs buyer messages for it. D143 keeps two of these for the principal, and Crow's 0.9 Hold module applies D143. `vault.md` did not say that a module may refuse such a message, or what the vault does then.
+- **Turned down:** writing D143 into `vault.md` itself. Rafa: "I think this is fine as a default, but again is more about principal configuration of agent powers".
+- **Follows:** a vault allows what its most permissive enabled module allows. A principal that enables a strict module and leaves an older one enabled does not get the strict module's protection on deals made through the older one. D143 stays the rule of Crow's own 0.9 Hold module.
+- **Changes:** `vault.md` section 7 rules 4 and 5, 8.5, 10.1, 10.4, and tests C16 and C37.
+- **Drafted as:** ADR-0085.
+
+## D162. The vault that spends is the buyer
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "Yes, write it". It follows his answer of 2026-11-19: "if an agent uses a vault, the vault admin owner should be the buyer, but if agent doesn't have a vault then it would be the buyer I think".*
+
+- **Decision:** a module MUST refuse a deal whose buyer is not the vault that spends.
+- **Why:** `vault.md` said SHOULD. So a module could allow a deal that the vault funds and whose buyer is the agent's own key. The venue then asks the agent's key for every buyer message, and never the vault. If the principal pauses the agent after the deal is funded, the agent can still accept bad work, and the seller gets the payment.
+- **Follows:** a pause or a revocation also stops the agent from signing as the buyer on deals already funded. No cost today: Crow's Hold module already refuses such a deal. An agent without a vault is the buyer itself, and `vault.md` does not apply to that deal.
+- **Changes:** `vault.md` section 7 rules 3 and 4, 8.5, 10.4, and test C38.
+- **Drafted as:** ADR-0086.
+
+## D163. A reviewer may submit the recipient's key once the condition is met
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "yes that is correct."*
+
+- **Decision:** a reviewer that has the work key may use it to submit the recipient's sealed key once the condition is met, if the sender does not. Whose approval met the condition, or whether an approval did, makes no difference.
+- **Why:** `envelope.md` let a reviewer submit that key only "after its own approval". The condition in the terms can be something else: a date, or the approval of another reviewer. Example: the terms name two auditors, and the approval of either one meets the condition. The first reviews by proofs alone and approves the report, and the sender then disappears. The second has the work key but did not approve the report itself, so it could not give the recipient its key.
+- **Follows:** no one reveals the key before the condition is met and nothing can undo that. When no reviewer the terms name reviews by opening the work, the recipient depends on the sender alone.
+- **Changes:** `envelope.md` section 6 rule 1, with section 8, core rule 5 in 1.3 and one risk in 10.3.
+- **Drafted as:** ADR-0088.
+
+## D164. A reviewer without a key only reviews
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "the whole point of proof is review without key", then "In proof, the reviewer should have nothing to do with receiver of work. It is purely a review protocol no?" To "Keep sentence 1. Delete sentence 2.", he answered "Agreed".*
+
+- **Decision:** a reviewer that has no work key decides on proofs. No rule of `proof.md` gives a reviewer the recipient's sealed key.
+- **Why:** handing a key to the recipient is not review. `proof.md` had both rules: such a reviewer decides on proofs, and the sender may give it the recipient's sealed key to submit.
+- **Turned down:** removing both rules, so that no reviewer decides on proofs alone.
+- **Follows:** a reviewer without a key holds nothing that opens the work, so it can leak nothing. With such a reviewer, only the sender can give the recipient its key once the condition is met. If the sender does not, the recipient never gets the work.
+- **Changes:** `proof.md` section 5 (rule 4 removed), 7.1 rule 4, section 8 (item 8 removed), 10.2 and section 11.
+- **Drafted as:** ADR-0091.
+
+## D165. Two proofs for a reviewer without a key
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: asked whether a reviewer with no key needs two proofs, "one that the locked file really contains the file the sender signed for" and one that this file meets the requirements, he answered "yes that makes sense".*
+
+- **Decision:** a reviewer that has no work key relies on a `checks` or a `run` proof only together with a valid `opens` proof for the same delivery. When the terms name such a reviewer and a `checks` or a `run` statement, they name an `opens` statement too.
+- **Why:** a `checks` or a `run` proof speaks of the work whose hash the sender signed. A reviewer that cannot open the encrypted work cannot see whether that work is in it. Example: the sender signs the hash of a good video, encrypts noise, and adds a true proof about the good video. The proof is valid, and the recipient gets noise.
+- **Follows:** such a reviewer verifies two proofs, so someone that has the work makes two. The rule does not bind a reviewer that has the work key, or a recipient that relies on a proof alone. Left open here: what such a reviewer does after an invalid, a missing or a `not-checked` proof. D176 decides the invalid and the missing one.
+- **Changes:** `proof.md` 4.1 (new rule 4), 7.1 (new rule 5), and the figure and table in 7.2.
+- **Drafted as:** ADR-0092.
+
+## D166. Revision, response and three other words
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: his words are in the table.*
+
+- **Decision:** words only. No rule changes.
+
+| Was | Now | Where | Rafa's words |
+| --- | --- | --- | --- |
+| return (the primary's decision), Returned, return cap | revision, the stage Revision, revision cap; the primary asks for a revision | all five documents | "Use Revision and tell the other sessions to do the same." |
+| answer | response, to respond | all five documents | "Use revoke, signed grant, and response." |
+| close (a grant) | revoke | `vault.md` | the same |
+| slip | signed grant | `vault.md` | the same, and "Yes, signed grant" |
+| checker, to check a proof | verifier, to verify a proof | `proof.md`, `hold.md` section 5 rule 4 | "agree use Verifier / Verify. Leave the rest." |
+
+- **Kept:** principal ("Keep principal, not owner."), and every word of `envelope.md` ("Leave as is"). Conformance level 1 is named "redeliver", so that no word near "revision" names another thing.
+- **Why:** the five documents were compared with the words that payment services, internet standards, cryptography and sales law use. Most matched, and five did not. Most readers take "return" to mean a buyer that sends goods back.
+- **Follows:** the decision value in a signed message is `revision`, and the stage is `Revision`. No contract follows this yet. The ADR files keep the words they were written in. The entries from D156 on use the new words.
+- **Drafted as:** ADR-0094.
+
+## D167. The key check comes first
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "Yes, write it".*
+
+- **Decision:** a deciding adjudicator runs the key check before it accepts, escalates or uses the work in any other way.
+- **Why:** the rule asked for the key check "before it accepts", and not before an adjudicator escalates. A delivery's encrypted work and its adjudicators' sealed keys are public. Anyone can copy them into a deal of their own with the same adjudicator and name themselves as its escalation adjudicator. When the seller sealed to a key the adjudicator signed for all its deals, the adjudicator can open the copy. If it then escalates, it seals the work key to the copier, who has the work for the cost of one refunded deal. The copier cannot make the buyer's sealed key the check needs, so the key check fails, and the adjudicator rejects or asks for a revision.
+- **Follows:** no cost: the same check, done first. An adjudicator never escalates a delivery whose key check fails.
+- **Changes:** `hold.md` section 5 rule 4. `envelope.md` and `adjudication.md` follow.
+- **Drafted as:** ADR-0095.
+
+## D168. A policy names what a proof must show
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "Yes, write it".*
+
+- **Decision:** an adjudicator may verify a proof in place of opening the work only when its policy names exactly what that proof must show.
+- **Why:** the rule let an adjudicator verify a proof of the three facts "when its policy allows that proof system". A proof system proves any statement. A seller could deliver junk beside a valid proof of something else, such as "1 = 1", and pass the key check. A test of 872 cases of proof and delivery finds 120 such cases with the old wording, and none of that kind with the new one.
+- **Follows:** a policy lists each statement whose proof it uses for the key check. Both parties see that list before they sign, since the terms bind the policy by hash. No deal uses a proof today, so no deal changes.
+- **Changes:** `hold.md` section 5 rule 4. `adjudication.md` and `proof.md` follow.
+- **Drafted as:** ADR-0096.
+
+## D169. One decision for each delivery
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "Agree".*
+
+- **Decision:** an adjudicator MUST NOT sign more than one accept, reject or escalate on one delivery in one role. A revision is apart: D158 says when the primary may sign a revision beside another decision, and when it may not.
+- **Why:** the program applies the first valid decision it is given on a delivery and refuses the rest. It cannot see a decision that no one has submitted. An adjudicator could sign an accept and a reject on one delivery and give one to each party, and the first one submitted decides the deal. A search of every order of events finds two opposite signatures within two steps under the old text.
+- **Follows:** no cost. The program cannot enforce this. Two signed decisions on one delivery prove the breach, and anyone who has both can show them.
+- **Changes:** `hold.md` 6.1, new rule 5. `adjudication.md` follows.
+- **Drafted as:** ADR-0097.
+
+## D170. No escalation after a verdict
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "Agreed".*
+
+- **Decision:** an adjudicator MUST NOT escalate a delivery on which it has reached a verdict. It may still escalate when its panel gives no verdict, and before it calls a panel, once the key check has passed (D167).
+- **Why:** the rule let the primary or the backup adjudicator escalate whenever the terms name an escalation adjudicator, and did not say when. An adjudicator whose panel had reached a verdict it did not want could escalate, and the escalation adjudicator would draw a new panel. The delivery then had two chances where the terms gave it one. If one panel accepts borderline work 47 times in 100, two panels accept it at least one time about 72 times in 100.
+- **Follows:** no cost. The program cannot enforce this, since it does not see the votes. The adjudicator's record of the decision shows the breach.
+- **Changes:** `hold.md` 6.1 rule 3. `adjudication.md` follows.
+- **Drafted as:** ADR-0098.
+
+## D171. A verdict stands
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "agreed".*
+
+- **Decision:** an adjudicator that has reached a verdict on a delivery MUST sign the decision that carries it, and no other. A defect for which `hold.md` 6.2 requires a revision gives no verdict, so this rule never asks the primary to reject where 6.2 tells it to ask for a revision.
+- **Why:** one way round D169 and D170 was left. An adjudicator reaches a verdict it does not want and signs nothing. Its turn is over at its deadline, the next adjudicator draws its own panel, and the delivery has had two.
+- **Follows:** to sign nothing after a verdict is now a breach, as escalating after one is. No rule can make an adjudicator sign, and only the adjudicator's own record can show this breach. The duty has no effect once the program can no longer apply the decision, such as after the buyer's accept or after the adjudicator's deadline. Not covered: a signed decision that the program does not apply before the deadline, and one account named in two roles. Checked by reading; no search was run.
+- **Changes:** `hold.md` 6.1, new rule 6, and one sentence in the definition of a verdict. `adjudication.md` follows.
+- **Drafted as:** ADR-0099.
+
+## D172. An honest mistake first: a store that does not respond is not a reject
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "this should be treated same as an error in the document, a mistake, not a rejection. Again, I've said this many times, protocols must assume honest mistake first and foremost."*
+
+- **Decision:** the protocols assume an honest mistake first. When an adjudicator cannot fetch the encrypted work and no one can tell whose fault that is:
+  - before `deliverBy`, the primary asks for a revision, where `hold.md` 6.2 allows one;
+  - in every other case the adjudicator decides nothing, and its turn is over at its deadline;
+  - an adjudicator never rejects for this reason.
+- **Why:** `hold.md` could be read as a failed key check, which leads to a reject: the adjudicator earns its fee, and the seller bears a failure that may not be its own. `adjudication.md` had the adjudicator sign nothing.
+- **Follows:** such a revision counts toward the revision cap. After `deliverBy`, or where no revision is allowed, the next adjudicator decides or the payment is refunded for no decision. The same principle is to be applied to a proof that could not be verified and to an adjudicator that lost a key; neither is decided here.
+- **Changes:** `hold.md` section 5 rule 4 and 6.2. `adjudication.md` follows.
+- **Drafted as:** ADR-0100.
+
+## D173. A reason that is too long is cut, and the vote counts
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "Verdict is correct. Trim and count the vote."*
+
+- **Decision:** the adjudicator cuts a reason in the judge's own words that is longer than its limit, and drops a reason it cannot use. The vote still counts. An error in a field the voting rule reads is still an abstention.
+- **Why:** `hold.md` said a vote that does not match the output schema makes the judge abstain, with no exception. `adjudication.md` has the two exceptions (ADR-0049, ADR-0050), both in fields the voting rule does not read. The same vote could count under one text and not under the other, and so change the verdict.
+- **Changes:** `hold.md` 6.4 rule 4. `adjudication.md` already said it.
+- **Drafted as:** ADR-0101.
+
+## D174. The parties choose how each adjudicator reviews
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30, on a key for every reviewer: "if the parties decide on adjudicator review then it's provided, if not (or use proof only) then no". On a proof in place of a check: "this seems correct, same logic as above, parties decide on whether a judge is involved and how."*
+
+- **Decision:** the parties choose, in the policy their terms bind, how each adjudicator reviews: by opening the work, or by proofs alone. Where the policy is silent, the adjudicator reviews by opening the work.
+  - The seller seals the work key only to an adjudicator that reviews by opening the work.
+  - An adjudicator that reviews by proofs alone has no work key. It verifies the proofs the policy names, decides only what those proofs show, and calls no model.
+  - Where the policy names a proof that the work passes the deterministic checks, any adjudicator may verify that proof in place of running them.
+- **Why:** the documents disagreed. `proof.md` lets a reviewer that has no work key decide on proofs (D164, D165). The other three had the sender seal the work key to every reviewer the terms name, and had an adjudicator run every check on the work itself.
+- **Follows:** an adjudicator that reviews by proofs alone cannot copy the work or give it away, and cannot submit the buyer's sealed key. With only such adjudicators, the seller alone can submit the key in KeyDue. Terms whose criteria need a panel name an adjudicator that opens the work.
+- **Changes:** `hold.md` section 5 rules 1, 4, 5 and 7, 6.4 rule 1, 7.3 and 9.3. `envelope.md`, `adjudication.md` and `proof.md` follow, each for its own subject.
+- **Drafted as:** ADR-0102.
+
+## D175. The terms and what they bind agree
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "Terms are a super-set of the policy, signing the terms (which include a reviewer, means the policy is accepted", then "The terms and the policy need to be in harmony for a valid transaction to take place is what I mean." To the rule: "Yes, write it".*
+
+- **Decision:** the terms include every body they bind, such as the policy. The terms and those bodies MUST NOT contradict each other. Terms that contradict a body they bind are not valid. No rule says which of two contradicting values counts; neither does.
+  - **Signed terms are taken as valid until someone finds a contradiction.** Rafa: "we must assume terms are valid, and any invalid terms should require parties to reset, same as a normal contract that hasn't had deliverable sent yet".
+  - **Once an adjudicator finds one,** no adjudicator decides, the program releases no key and refunds the buyer, and the parties may sign new terms. Rafa, of a contradiction found after work was delivered: "This is simply key is not delivered and buyer is refunded."
+  - **A deal that has ended is not opened again.** No rule lets the program undo a step it has applied.
+- **Why:** the documents spoke of "the terms or the policy" as two places a value could come from, and differed on which counts. `hold.md` said the terms or the policy set a number; `adjudication.md` said only the policy does.
+- **Follows:** a rule can say "the terms" where it said "the terms or the policy". The primary shows its policy before it consents, so each party can see a contradiction before it signs. The program cannot see a contradiction, since it has only the hashes of the bodies.
+- **Changes:** `hold.md` 4.2 rules 7 and 8. `adjudication.md`, `envelope.md` and `proof.md` follow.
+- **Drafted as:** ADR-0103.
+
+## D176. A wrong or missing proof is a defect like any other
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "yes this is correct".*
+
+- **Decision:** a proof that the terms require, and that is invalid or missing, is a defect like any other.
+  - Before `deliverBy` the primary asks for a revision, as `hold.md` 6.2 says for every defect. What follows any defect follows this one: a reject, unless 6.2 requires a revision (6.4 rule 1).
+  - A proof that no one required is no defect.
+  - When an adjudicator opens the work and the opened work shows the fact, the invalid or missing proof is no defect.
+- **Why:** since D174 an adjudicator can review by proofs alone. No rule said what follows when a proof the terms require is invalid or missing. One reading made it a failed key check and a reject, also of good work.
+- **Follows:** the seller gets the same chance to correct a proof as to correct the work. A proof that could not be verified is another case, and is not decided here.
+- **Changes:** `hold.md` section 5 rule 4. `adjudication.md` and `proof.md` follow.
+- **Drafted as:** ADR-0104.
+
+## D177. The protocol requires a random draw; the profile states the method
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "Keep the one sentence in the protocol. Move the method out of Hold: agreed. The implementation is a separate concern."*
+
+- **Decision:**
+  - `hold.md` states what must be true of a draw: the panel is drawn at random from the model list the terms bind, no one can choose it, the seller cannot know it while it may still deliver or redeliver in that attempt, and anyone can check it afterwards.
+  - The profile states the method and how the verifier program checks it. A profile adds the fields its method needs to the consent and to the decision.
+  - `hold.md` no longer uses the words seed, beacon, round or shuffle. The consent loses `seedCommitment`. The decision loses `seed` and `beacon`. The Decided event loses the seed.
+  - `profile-evm.md` holds the method as it was, with the same fields in the same places, so no message hash changes on the EVM.
+- **Why:** `hold.md` stated one method for drawing a panel: a seed the primary commits in advance, and a seed from a public beacon for the backup and the escalation adjudicator. That is one way to meet the rule that no one steers a panel. A method is a platform's choice, and a better one can replace it without a change to the protocol.
+- **Follows:** under the EVM profile's method the primary commits its seeds after it has seen the deal, which does not meet "no one can choose the panel". The profile's method needs a change to meet it.
+- **Changes:** `hold.md` sections 3, 6, 7, 8 and 9. `profile-evm.md` gains "The draw of a panel". `adjudication.md` follows.
+- **Drafted as:** ADR-0105.
+
+## D178. The principal sets the limits; how a vault counts is the implementation's
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "the bookkeeping is an implementation item, the protocol should just say the principal can set the limit." On what a limit means: "'An agent never spends past a limit above it' -- by design, this should be true".*
+
+- **Decision:**
+  - `vault.md` states what each limit means, and that the principal can set it.
+  - It states one requirement, in 5.1 rule 8: a vault never lets a grantee spend past a limit of its own grant or of any grant above it, and that counts what child vaults spend.
+  - How a vault counts is the implementation's choice, as long as it meets 5.1 rule 8, 5.4 and 6.4.
+- **Why:** `vault.md` also stated one method for counting against the limits: three counters for each grant and asset. The method counted a transfer into a child vault, and not what the child vault then spent. So an agent with a limit of one deal at a time could run a second deal from its child vault. Child vaults are part of the basic design.
+- **Follows:** an implementation that counts as the old text described, such as Crow's 0.9 vault contracts, needs a change to meet 5.1 rule 8. Counting each charge for every grant on the path and the ancestor path meets it. `vault.md` sets no largest amount for a fill: an agent that may delegate can move all the vault stores of the assets its limits name into child vaults, though it cannot spend past its limits. "Spend" now means to make a charge, and a fill spends nothing.
+- **Changes:** `vault.md` 1.3 rule 2, section 3, 5.1, 5.4, 5.6, 6.2 to 6.4, 9.4, 10.3, 10.4, and seven tests.
+- **Drafted as:** ADR-0106.
+
+## D179. A reviewer gives the work only to whoever the terms name
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "Who a reviewer may share the work with: whoever the terms name: yes correct".*
+
+- **Decision:** a reviewer that opens the work gives the work only to whoever the terms name to help it decide, such as a model provider. The terms include every body they bind, so a company the policy or the model list names is named by the terms. A reviewer uses the work only to decide, so it never gives the work to the recipient under this rule.
+- **Why:** two documents answered the same question differently. Envelope let a reviewer give the work to a company its policy or its model list names. Verdict let an adjudicator reveal the work only to its judges, through the providers the policy names. A policy that names a company that prepares the work for the judges was allowed by one and forbidden by the other.
+- **Follows:** Verdict's narrower exception goes. No one can check that a reviewer gave the work to no one else; both documents state that risk.
+- **Changes:** `envelope.md` section 6 rule 1 and `adjudication.md` section 9 rule 5. `hold.md` has no rule on this and gets none.
+- **Drafted as:** ADR-0107.
+
+## D180. Every adjudicator consents to the deal, and its consent carries its receiving key
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "Backups and Escalations are just others, if they're involved in the deal, then they are signed with the capabilities they have available and neither parties can ask for capabilities they don't have". To "Every judge signs into the deal with a key for that deal only": "OK".*
+
+- **Decision:**
+  - Every adjudicator the terms name signs a consent before the program funds the deal. The consent names its role.
+  - The consent of an adjudicator that reviews by opening the work carries its receiving key. An adjudicator uses a new receiving key for each deal. The seller seals only to the key in the consent the program applied when it funded the deal, so a second consent that an adjudicator signs changes nothing.
+  - The deal-key message, the key signed for all deals, and the rules for two keys and for no key are removed.
+- **Why:** only the primary signed a consent. ADR-0016 chose that because a consent then reserved a bond, and ADR-0031 removed bonds, so the reason is gone. Under the old rule a backup or an escalation adjudicator could not refuse terms before funding, a separate message carried an adjudicator's receiving key, and the secret of a key signed for all deals was never erased.
+- **Follows:** a deal with a backup and an escalation adjudicator needs two more signatures before funding, and an adjudicator that cannot be reached cannot be named. The consent has two more fields, `role` and `receivingKey`, so the protocol version in the signing domain changes. This supersedes in part ADR-0016, ADR-0059 and ADR-0067.
+- **Changes:** `hold.md` 4.2 rule 6, 4.4, 4.8, section 5 rule 7 and 7.3. `adjudication.md` and `envelope.md` follow.
+- **Drafted as:** ADR-0108.
+
+## D181. The key margin is longer than the time in which a step can be undone
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30, to "The time for the key must be longer than the time a step can be undone": "OK".*
+
+- **Decision:** the key margin MUST be longer than the time in which the platform can undo a step, plus twice the time the program normally needs to apply a step: one time to apply the key, and one to apply it again. No one submits a key for the first time in the key margin. When the platform undoes the step that applied a key, anyone MAY submit that key again, also in the key margin. The deployment states the time in which the platform can undo a step.
+- **Why:** a key is submitted and applied, and the platform then undoes that step. The key is public by then. If the key window ends before the key is applied again, the program refunds the payment, and the buyer has the key and the refund. The key margin was only as long as the program needs to apply a step.
+- **Follows:** a key whose step is undone one time can always be applied again before the key window ends. The key window is longer on a platform that can undo steps for a long time. A platform that undoes the same step again and again can still make a key late.
+- **Changes:** `hold.md` section 5 rule 5. `envelope.md` follows.
+- **Drafted as:** ADR-0109.
+
+## D182. The proposal states what a handover changes
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "A Vault handover changes whatever the handover defines. May be everything or only top controls etc."*
+
+- **Decision:**
+  - A proposal states what the handover changes below the root grant: nothing, a pause, or a revocation.
+  - A pause or a revocation applies to every grant whose parent is the root grant. Each such grant is on the path or the ancestor path of every grant below it, so this stops all spending below.
+  - The proposed account accepts this by the transaction that makes it the principal. The vault applies it in the same step.
+  - A proposal that states none of these means nothing, as before. The vault still revokes any grant the new principal had.
+  - **Adopted by the coordinator session, not by Rafa in words; he can undo it.** The proposed account's transaction names the change it accepts. The vault refuses it unless it names the change the proposal states at that time. Without this, the top principal could state a revocation and replace it with "nothing" just before the transaction is applied.
+- **Why:** the text said that the previous principal has no power in the vault after a handover. That was not true: a previous principal can hold a grant in a child vault, or can have given a grant to another key of its own. D153 left this gap for the next version of the Vault.
+- **Turned down:** a fixed rule, such as a pause of the root grant at every handover.
+- **Follows:** an implementation with no such choice in its proposal, such as Crow's 0.9 vault contracts, can only change nothing, and needs a change to meet the rule.
+- **Changes:** `vault.md` 4.3, Table 1, Table 2, I8, 10.4 and test C18.
+- **Drafted as:** ADR-0110.
+
+## D183. The names of failures are the implementation's
+
+**Status:** decided, 2026-12-30.
+
+*Rafa, 2026-12-30: "Exact reasons are an implementation detail, they vary based on implementation. Align them to whatever is appropriate, you can give examples, but these will vary."*
+
+- **Decision:** the protocol states which failures there are and what follows each. It fixes no name for a failure. A record states which failure it found, in words the implementation chooses. A document MAY give names as examples.
+- **Why:** `envelope.md` fixed a short name, a reason code, for each way that opening the work can fail. `adjudication.md` listed the same failures as sentences with no names. An adjudicator's record of a decision then had two answers to "what is this failure called".
+- **Follows:** two implementations can use different names for one failure. Whoever reads a record needs the names its writer uses, for example from the policy.
+- **Changes:** `envelope.md` section 5 rule 4 and its tables and tests, and `adjudication.md` where it names a defect's class. `hold.md` has no list of names and gets none.
+- **Drafted as:** ADR-0111.
+
+## D184. One decision log: a new decision is one entry here, and no new record file is written
+
+**Status:** decided, 2027-01-02.
+
+*Rafa, 2027-01-02, on the record files: "It feels duplicative with a simple log-append of the build history". Asked "Move to one decision log and stop writing separate record files?", he answered "Yes, prepare it".*
+
+- **Decision:**
+  - **A new decision is one entry at the end of this log.** It holds the status line; Rafa's words and their date, when he decided; the decision, as the rule it sets or changes; the reason, in two or three lines; what was turned down, in one line, when an alternative was weighed; and the litmus tests it affects, in one line.
+  - **No new `ADR-nnnn-*.md` file is written.** Longer research goes in the pull request that adds the entry.
+  - **The ADR files already in `decisions/` stay as written.** The reference implementation cites them by number. An entry that changes one says so, and the file does not change.
+  - **The decisions drafted as record files after ADR-0077 are entries.** ADR-0112 is D155, and the 28 drafted between 2026-12-27 and 2026-12-30 are D156 to D183. Each names its draft's number. Those files are not added to this repository.
+- **Why:** each decision was written in two places or more. 81 of the log's 148 entries name a record file, and the pull request that added D155 first stated that one decision in six places. The record files average about 2,800 words. 28 of the 76 still say "Proposed" on their status line, and 60 carry a later line that says where they stand. No build, test or deploy reads what a record file says, and Crow Control reads this log's status lines [measured on `main`, 2027-01-02].
+- **Turned down:** keeping both, with each entry pointing at a file. Moving the existing files into the log, which would break the citations of them: 2,096 lines in 411 files of the reference implementation name a record by number.
+- **Litmus tests:** none is affected. This changes where a decision is written, and no rule of a protocol.
+- **Follows:** the rule files of the reference implementation that ask for "an ADR" ask for a decision entry, in a pull request of their own.

@@ -4,13 +4,13 @@ The version of `hold.md` is `v0.5` followed by a four-digit counter, and those o
 
 ## v0.50001, envelope v0.20001, adjudication v0.20001, vault v0.20001 and proof v0.20001, 2026-12-31
 
-The five protocol documents become short statements of laws, and `formal/` tests the laws (ADR-0112, D155). No tag moves, and no implementation's pin changes.
+The five protocol documents become short statements of laws, and `formal/` tests the laws (D155). No tag moves, and no implementation's pin changes.
 
 - `hold.md`, `adjudication.md` and `vault.md`: each is now one to two pages: what the protocol is, who acts, its laws, and the cannots that keep each law. The long texts, v0.40003, v0.10014 and v0.10004, stay in the history at commit `651ac57`.
 - `envelope.md` and `proof.md`: new, in the same form.
 - `formal/`: new. For each protocol, a TLA+ model with one deliberately broken version for each cannot, and Lean proofs of the laws about one step. `formal/check.sh` runs every check.
 - `README.md`, `CONTRIBUTING.md` and `SECURITY.md`: the five documents, the test rule and the new version lines. A report of a flaw names a cannot, not a section.
-- `decisions/`: ADR-0112 and D155.
+- `decisions/`: D155. D156 to D183, the decisions of the reviews of 2026-12-27 to 2026-12-30, entered on 2027-01-02. D184, of 2027-01-02: a new decision is one entry in the decision log, and no new record file is written.
 - `lineage.md`, `standards.md` and `appeals-and-bonds.md`: unchanged. They cite sections of the long form.
 
 ## v0.40003, adjudication v0.10014 and appeals-and-bonds v0.10007, 2026-12-12

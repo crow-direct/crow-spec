@@ -43,7 +43,7 @@ A rule that two protocols share is written in both, each in its own words. A tes
 
 ## Up to 2026-12-31
 
-Until this date `hold.md`, `adjudication.md` and `vault.md` were long documents of numbered rules, and `hold.md` was named `protocol.md` up to v0.20015. Their last versions, `hold.md` v0.40003, `adjudication.md` v0.10014 and `vault.md` v0.10004, are in this repository's history at commit `651ac57`, the last one before the change. [ADR-0112](decisions/ADR-0112-short-documents-and-tests.md) records the change.
+Until this date `hold.md`, `adjudication.md` and `vault.md` were long documents of numbered rules, and `hold.md` was named `protocol.md` up to v0.20015. Their last versions, `hold.md` v0.40003, `adjudication.md` v0.10014 and `vault.md` v0.10004, are in this repository's history at commit `651ac57`, the last one before the change. D155 in the [decision log](decisions/decisions-today.md) records the change.
 
 These documents were written for the long form and cite its sections. Read each beside the long text at that commit:
 
@@ -54,7 +54,7 @@ These documents were written for the long form and cite its sections. Read each 
 
 ## Decisions
 
-[`decisions/`](decisions/) holds the decision records (ADRs, `ADR-nnnn-*.md`) and the decision log (`decisions-today.md`, entries D1 onward) for the protocols and their reference implementation. They moved here from the reference implementation's repository on 2026-12-04, byte for byte from its commit `58de63ac`. Links inside them point to paths in that repository as they stood then; task files, research and reviews they cite are kept privately. A record that cites a section of a document means that document as it stood on the record's date.
+[`decisions/`](decisions/) holds the decision log ([`decisions-today.md`](decisions/decisions-today.md), entries D1 onward) and the decision records written up to December 2026 (ADRs, `ADR-nnnn-*.md`), for the protocols and their reference implementation. Every new decision is one entry at the end of the log. No new record file is written, and the existing ones stay as written (D184). Both moved here from the reference implementation's repository on 2026-12-04, byte for byte from its commit `58de63ac`. Links inside them point to paths in that repository as they stood then; task files, research and reviews they cite are kept privately. A record that cites a section of a document means that document as it stood on the record's date.
 
 A record's `Status` line is the day it was decided and stays as written. A line under it says where the record stands now (D132):
 
@@ -74,7 +74,7 @@ An implementation pins a tag or a commit of this repository and keeps no copy of
 
 ## Changing it
 
-Comment by issue or Discussion; change by pull request. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the wording rules, the test rule and the version rule. A change to a law or a cannot needs a written decision record in `decisions/` before it lands here.
+Comment by issue or Discussion; change by pull request. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the wording rules, the test rule and the version rule. A change to a law or a cannot needs an entry in the decision log before it lands here.
 
 ## License
 
