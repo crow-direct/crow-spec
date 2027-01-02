@@ -33,4 +33,4 @@ This repository holds five protocol documents, `hold.md`, `envelope.md`, `adjudi
 - **A pull request that bumps a counter** updates the version in that document and adds a `CHANGELOG.md` entry with the new version, the date and one line per change.
 - **A change to `formal/` alone** moves no counter. It gets a `CHANGELOG.md` line under the date.
 - **`lineage.md`, `standards.md` and `appeals-and-bonds.md`** name the version of the document they were written for. `appeals-and-bonds.md` keeps its own version, `v0.1` followed by a four-digit counter, tagged `appeals-and-bonds-` followed by the version. It is a reserved module: a rule in it applies only once a protocol here adopts it.
-- **Versions up to 2026-12-31** followed the earlier rule: `v0.4nnnn` for `hold.md` (`v0.2` and `v0.3` before that, under the name `protocol.md` up to v0.20015), and `v0.1nnnn` for `adjudication.md` and `vault.md`. Those tags stay.
+- **Versions up to 2027-01-02** followed the earlier rule: `v0.4nnnn` for `hold.md` (`v0.2` and `v0.3` before that, under the name `protocol.md` up to v0.20015), and `v0.1nnnn` for `adjudication.md` and `vault.md`. Those tags stay.

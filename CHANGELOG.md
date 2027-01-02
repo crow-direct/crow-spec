@@ -1,8 +1,8 @@
 # Changelog
 
-The version of `hold.md` is `v0.5` followed by a four-digit counter, and those of `envelope.md`, `adjudication.md`, `vault.md` and `proof.md` are `v0.2` followed by one; each published change to a document adds one to its counter. Up to 2026-12-31 the documents were long: `hold.md`, named `protocol.md` up to v0.20015, was `v0.4` followed by a counter (`v0.2` up to v0.20020, `v0.3` for v0.30001), and `vault.md` and `adjudication.md` were `v0.1` followed by one. `appeals-and-bonds.md` is `v0.1` followed by a counter.
+The version of `hold.md` is `v0.5` followed by a four-digit counter, and those of `envelope.md`, `adjudication.md`, `vault.md` and `proof.md` are `v0.2` followed by one; each published change to a document adds one to its counter. Up to 2027-01-02 the documents were long: `hold.md`, named `protocol.md` up to v0.20015, was `v0.4` followed by a counter (`v0.2` up to v0.20020, `v0.3` for v0.30001), and `vault.md` and `adjudication.md` were `v0.1` followed by one. `appeals-and-bonds.md` is `v0.1` followed by a counter.
 
-## v0.50001, envelope v0.20001, adjudication v0.20001, vault v0.20001 and proof v0.20001, 2026-12-31
+## v0.50001, envelope v0.20001, adjudication v0.20001, vault v0.20001 and proof v0.20001, 2027-01-02
 
 The five protocol documents become short statements of laws, and `formal/` tests the laws (D155). No tag moves, and no implementation's pin changes.
 

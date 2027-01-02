@@ -41,7 +41,7 @@ A rule that two protocols share is written in both, each in its own words. A tes
 
 [`formal/README.md`](formal/README.md) says how to run them, how to read them, and what was last run.
 
-## Up to 2026-12-31
+## Up to 2027-01-02
 
 Until this date `hold.md`, `adjudication.md` and `vault.md` were long documents of numbered rules, and `hold.md` was named `protocol.md` up to v0.20015. Their last versions, `hold.md` v0.40003, `adjudication.md` v0.10014 and `vault.md` v0.10004, are in this repository's history at commit `651ac57`, the last one before the change. D155 in the [decision log](decisions/decisions-today.md) records the change.
 
